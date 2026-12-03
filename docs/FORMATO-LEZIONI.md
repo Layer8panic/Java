@@ -123,7 +123,7 @@ Il confronto degli output ignora gli spazi a fine riga e le righe vuote finali. 
 
 ## Note sui passi «esegui»
 
-Il pulsante «Fallo per me» di un passo `:::run` carica nell'editor l'esempio `java run` della **stessa sezione** il cui output contiene il testo di `expect` (o l'ultimo esempio della sezione) e lo esegue. Metti quindi sempre l'esempio giusto prima del blocco `:::run`.
+Se il passo chiede di modificare l'esempio, scrivi dentro il blocco `:::run` la versione modificata in un blocco ```` ```java solution ````: è quella che carica «Fallo per me», e i test verificano che il suo output contenga `expect`. Altrimenti il pulsante «Fallo per me» di un passo `:::run` carica nell'editor l'esempio `java run` della **stessa sezione** il cui output contiene il testo di `expect` (o l'ultimo esempio della sezione) e lo esegue. Metti quindi sempre l'esempio giusto prima del blocco `:::run`.
 
 Il ripasso lampo all'inizio di ogni lezione riusa le domande `:::quiz` delle lezioni precedenti: scrivi domande che si capiscono anche da sole (evita «E se…», «il programma qui sopra», ecc., che vengono escluse dal ripasso).
 

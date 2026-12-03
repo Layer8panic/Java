@@ -224,11 +224,18 @@ export function parseLesson(src, file) {
     if (t.type === 'quiz') part.steps.push({ quiz: parseQuiz(t.lines, where) });
     else if (t.type === 'run') {
       const txt = [], st = { run: true };
-      t.lines.forEach(l => { const m = l.match(/^expect:\s*(.*)$/); if (m) st.expect = m[1].replace(/\\n/g, '\n'); else txt.push(l); });
+      let own = null;
+      for (let i = 0; i < t.lines.length; i++) {
+        const l = t.lines[i];
+        // ```java solution dentro :::run → il codice caricato da «Fallo per me»
+        if (/^```\w*\s+solution\s*$/.test(l)) { const b = []; i++; while (i < t.lines.length && !/^```\s*$/.test(t.lines[i])) b.push(t.lines[i++]); own = b.join('\n') + '\n'; continue; }
+        const m = l.match(/^expect:\s*(.*)$/); if (m) st.expect = m[1].replace(/\\n/g, '\n'); else txt.push(l);
+      }
       st.do = blocks(txt);
+      if (own) { st.sol = own; L.runs = L.runs || []; L.runs.push({ code: own, expect: st.expect }); }
       // «Fallo per me» di un passo «esegui»: carica l'esempio della sezione che produce l'output atteso
       const src = [...partEx].reverse().find(e => st.expect === undefined || (e.out !== undefined && e.out.includes(st.expect))) || partEx[partEx.length - 1];
-      if (src) { st.sol = src.code; if (src.stdin) st.stdin = src.stdin; }
+      if (src && !own) { st.sol = src.code; if (src.stdin) st.stdin = src.stdin; }
       part.steps.push(st);
     } else if (t.type === 'sfida') { L.sfida = parseSfida(t.lines, `${file} › sfida`); }
     else if (t.type === 'recap') { L.recap = t.lines.filter(l => /^\s*-\s+/.test(l)).map(l => inline(l.replace(/^\s*-\s+/, ''))); }

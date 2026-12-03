@@ -74,7 +74,8 @@ function main() {
     const h = crypto.createHash('sha1');
     files.forEach(f => { const p = path.join(ROOT, f); if (fs.existsSync(p)) h.update(fs.readFileSync(p)); });
     const swp = path.join(ROOT, 'sw.js');
-    if (fs.existsSync(swp)) fs.writeFileSync(swp, fs.readFileSync(swp, 'utf8').replace(/const VERSION = '[^']*';/, `const VERSION = '${h.digest('hex').slice(0, 10)}';`));
+    const extra = JSON.stringify(catalog.slice(1).map(c => c.file)).replace(/","/g, '", "').replace(/"/g, "'");
+    if (fs.existsSync(swp)) fs.writeFileSync(swp, fs.readFileSync(swp, 'utf8').replace(/const VERSION = '[^']*';/, `const VERSION = '${h.digest('hex').slice(0, 10)}';`).replace(/const EXTRA = \[[^\]]*\];/, `const EXTRA = ${extra};`));
   }
   const nL = catalog.reduce((a, c) => a + c.modules.reduce((b, m) => b + m.lessons.length, 0), 0);
   console.log(`✓ ${catalog.length} corsi, ${nL} lezioni (${Math.round(nL * 20 / 60)} ore circa)${CHECK ? ' — solo controllo' : ''}`);
