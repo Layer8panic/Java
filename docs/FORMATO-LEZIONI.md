@@ -1,0 +1,129 @@
+# Come si scrive una lezione
+
+Le lezioni dal Corso 2 in poi sono file **Markdown** in `content/NN-nome-corso/`. Lo script `tools/build.mjs` le trasforma nei file `js/content/cN.js` caricati dall'app; `tools/test-content.mjs` compila con javac ogni esempio e ogni soluzione, li esegue con java e confronta gli output.
+
+Ogni lezione è pensata per **una sessione di attenzione di circa 20 minuti**: 2–3 sezioni di spiegazione, 2–3 domande, una sfida finale.
+
+## Struttura del corso
+
+`content/NN-nome/course.json`:
+
+```json
+{
+  "id": "c9", "title": "Titolo", "icon": "🧪", "level": "Avanzato",
+  "desc": "Descrizione mostrata nella home.",
+  "skills": ["competenze elencate sull'attestato"],
+  "modules": [
+    { "t": "Nome modulo", "icon": "🧩", "badge": "Nome badge", "files": ["01-lezione.md", "02-altra.md"] }
+  ]
+}
+```
+
+L'ordine dei file nel JSON è l'ordine delle lezioni. L'id di ogni lezione è generato (`c9-01`, `c9-02`…) a meno che non sia indicato nel front matter: **non cambiarlo** dopo la pubblicazione, perché i progressi degli studenti sono salvati per id.
+
+## Struttura di una lezione
+
+````markdown
+---
+title: Titolo della lezione
+goal: Obiettivo in una frase.
+minutes: 20
+---
+
+## Prima sezione
+Testo in Markdown: **grassetto**, *corsivo*, `codice`, [link](https://...), elenchi, tabelle.
+
+> Una nota (riquadro azzurro).
+>! Un avvertimento (riquadro giallo).
+
+```java run
+// programma completo (public class Main { public static void main… }):
+// compare il pulsante «▶ Prova nell'editor»
+```
+
+```output
+output atteso dell'esempio precedente (mostrato e verificato dai test)
+```
+
+```java run stdin="riga 1\nriga 2"
+// esempio che legge input con lo Scanner
+```
+
+```java run noverify
+// esempio non deterministico (thread, tempi, numeri casuali): viene solo compilato
+```
+
+```java
+// codice solo da leggere (non compilato)
+```
+
+```java editor
+// codice caricato nell'editor quando lo studente arriva a questa sezione
+```
+
+:::quiz
+? Testo della domanda (si può includere un blocco ```java)
+- risposta sbagliata
+  ! spiegazione mostrata se lo studente sceglie questa risposta
++ risposta giusta (una sola)
+- altra risposta sbagliata
+> spiegazione mostrata dopo la risposta giusta
+:::
+
+:::run
+Consegna di un passo «esegui e osserva».
+expect: testo che deve comparire nell'output
+:::
+
+:::sfida
+Consegna della sfida finale.
+
+```java starter
+// codice di partenza (può anche non compilare)
+```
+
+```test
+input riga 1
+input riga 2
+>>>
+output atteso
+```
+
+```test
+>>>
+output atteso con input vuoto
+```
+
+hint: primo suggerimento
+hint: secondo suggerimento
+
+```java solution
+// soluzione completa: viene compilata ed eseguita su tutti i test
+```
+:::
+
+:::recap
+- punto 1 del riepilogo
+- punto 2
+:::
+````
+
+## Note su Java
+
+Ogni esempio eseguibile è un programma completo. La classe con `main` può chiamarsi come si vuole e può essere `public`: prima di compilare, sia l'app sia i test tolgono `public` dalle classi di primo livello, così il nome del file non conta. I test usano JDK 21, l'app online JDK 25: nelle lezioni si usa solo ciò che esiste già in Java 21 (le novità successive vanno in esempi `noverify` o in blocchi solo da leggere).
+
+## Verifica
+
+```text
+npm run build     # rigenera js/catalog.js e js/content/*.js
+npm test          # compila ed esegue tutto (serve un JDK >= 21)
+```
+
+Il confronto degli output ignora gli spazi a fine riga e le righe vuote finali. Gli esempi che scrivono file vengono eseguiti nella cartella temporanea `.cache/run`.
+
+## Note sui passi «esegui»
+
+Il pulsante «Fallo per me» di un passo `:::run` carica nell'editor l'esempio `java run` della **stessa sezione** il cui output contiene il testo di `expect` (o l'ultimo esempio della sezione) e lo esegue. Metti quindi sempre l'esempio giusto prima del blocco `:::run`.
+
+Il ripasso lampo all'inizio di ogni lezione riusa le domande `:::quiz` delle lezioni precedenti: scrivi domande che si capiscono anche da sole (evita «E se…», «il programma qui sopra», ecc., che vengono escluse dal ripasso).
+

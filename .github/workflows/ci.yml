@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  contenuti:
+    name: Build e verifica di tutte le lezioni
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Build dei corsi (Markdown -> JS)
+        run: node tools/build.mjs
+      - name: I file generati sono aggiornati
+        run: git diff --exit-code -- js/catalog.js js/content || (echo "Esegui 'npm run build' e committa i file generati" && exit 1)
+      - name: Corso 1 - passi guidati, interprete e fuzz
+        run: node tools/test-c1.mjs
+      - name: Compila ed esegue ogni esempio e ogni soluzione con il JDK
+        run: node tools/test-content.mjs

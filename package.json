@@ -1,0 +1,15 @@
+{
+  "name": "java-academy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Corso completo e interattivo di Java in italiano, da zero a esperto, a lezioni da 20 minuti.",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "check": "node tools/build.mjs --check",
+    "test": "node tools/test-c1.mjs && node tools/test-content.mjs",
+    "serve": "python -m http.server 8765",
+    "all": "node tools/build.mjs && node tools/test-c1.mjs && node tools/test-content.mjs"
+  },
+  "engines": { "node": ">=18" }
+}
