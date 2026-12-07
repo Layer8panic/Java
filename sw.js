@@ -2,7 +2,7 @@
    - il Corso 1 funziona interamente senza rete (interprete nel browser);
    - le lezioni degli altri corsi si possono leggere offline, ma per compilare serve internet.
    VERSION viene aggiornata da tools/build.mjs a ogni build. */
-const VERSION = '32be74a2e6';
+const VERSION = '4fab251093';
 const CACHE = 'javaacademy-' + VERSION;
 const CORE = ['./', 'index.html', 'css/app.css', 'js/interpreter.js', 'js/remote.js', 'js/catalog.js', 'js/content/c1.js', 'js/app.js', 'manifest.webmanifest', 'assets/icon.svg'];
 const EXTRA = ['js/content/c2.js', 'js/content/c3.js', 'js/content/c4.js', 'js/content/c5.js', 'js/content/c6.js'];

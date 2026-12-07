@@ -546,7 +546,8 @@ $('#trEnd').onclick = () => traceGo('end');
 let RC = null;
 const EXIT = { 137: 'Il programma è stato fermato dal sistema: forse ha usato troppa memoria o troppo tempo.' };
 const offlineMsg = why => why === 'offline' ? 'Sei offline: per compilare dal Corso 2 serve internet' : why === 'timeout' ? 'Il compilatore online non ha risposto in tempo' : why === 'busy' ? 'Il compilatore online è sovraccarico in questo momento' : 'Non riesco a raggiungere il compilatore online';
-const readsInput = code => /\b(Scanner|nextInt|nextLine|nextDouble|readLine|System\.in)\b/.test(code.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:[^"\\\n]|\\.)*"/g, ''));
+// legge dalla tastiera solo chi usa System.in (un BufferedReader su un file non conta)
+const readsInput = code => /\bSystem\s*\.\s*in\b/.test(code.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:[^"\\\n]|\\.)*"/g, ''));
 // argomenti come li divide il terminale: spazi come separatori, virgolette per tenere insieme più parole
 function splitArgs(s) {
   const out = []; const re = /"([^"]*)"|'([^']*)'|(\S+)/g; let m;
@@ -597,7 +598,7 @@ async function runRemote(opts = {}) {
   if (lastRunFailed) { P.stats.fixes++; lastRunFailed = false; if (P.stats.fixes >= 5) giveBadge('bug'); save(); }
   st.textContent = r.warnings.length ? `▲ ${r.warnings.length} avvisi` : '✓ Compilato senza errori'; st.className = r.warnings.length ? 'live w' : 'live';
   conAdd('ok', `✓ Compilato da ${r.provider}.${stdin.trim() ? ' Input: ' + stdin.trim().split('\n').join(' ⏎ ') : ''}\n`);
-  if (!stdin.trim() && readsInput(code)) conBlock('w', '▲ Il programma legge dati con lo Scanner, ma il riquadro «Input del programma» è vuoto', '💡 Scrivi i valori nel riquadro (uno per riga) e premi di nuovo ▶ Esegui: senza input lo Scanner non riceve nulla e il programma si ferma con NoSuchElementException.');
+  if (!stdin.trim() && readsInput(code)) conBlock('w', '▲ Il programma legge dalla tastiera (System.in), ma il riquadro «Input del programma» è vuoto', '💡 Scrivi i valori nel riquadro (uno per riga) e premi di nuovo ▶ Esegui: senza input lo Scanner si ferma con NoSuchElementException e readLine restituisce null.');
   if (r.out) conAdd('o', r.out.length > 100000 ? r.out.slice(0, 100000) + '\n… (output troppo lungo, tagliato)\n' : (r.out.endsWith('\n') ? r.out : r.out + '\n'));
   if (r.err) conAdd('e', r.err.endsWith('\n') ? r.err : r.err + '\n');
   let ok = true;
