@@ -412,6 +412,7 @@ function runProgram(opts = {}) {
   run.gen = JAVA.start(c, {
     interactive: true, limit: run.trace ? 2e5 : 3e6, trace: !!run.trace,
     out: s => { run.out += s; run.buf += s; },
+    err: s => { flush(run); conAdd('e', s); },
     warn: w => { run.warns.push(w); flush(run); conBlock('w', `▲ Riga ${w.line}: ${w.msg}`, w.tip ? '💡 ' + w.tip : ''); }
   });
   R = run; run.feed = undefined;
@@ -479,7 +480,8 @@ function runtimeError(run, e) {
   traceEnd(run, true);
   const isR = e instanceof JAVA.RErr;
   if (isR && e.line) { marks[e.line] = 'err'; renderEditor(); }
-  conBlock('e', `✖ Errore durante l'esecuzione${isR && e.line ? ' alla riga ' + e.line : ''}: ${isR ? e.message : 'errore interno (' + e.message + ')'}`, isR && e.tip ? '💡 ' + e.tip : '');
+  const javaLine = isR && e.exc ? '\n⚙️ java: Exception in thread "main" ' + e.exc + (e.jmsg !== null && e.jmsg !== undefined ? ': ' + e.jmsg : '') : '';
+  conBlock('e', `✖ Errore durante l'esecuzione${isR && e.line ? ' alla riga ' + e.line : ''}: ${isR ? e.message : 'errore interno (' + e.message + ')'}`, (isR && e.tip ? '💡 ' + e.tip : '') + javaLine);
   conState('err', 'interrotto');
   lastRun = { ok: false, runError: { line: e.line, msg: e.message }, code: run.code, out: run.out, inputs: run.inputs, at: Date.now() };
   announce('Errore durante l\'esecuzione: ' + e.message, true);
@@ -545,6 +547,13 @@ let RC = null;
 const EXIT = { 137: 'Il programma è stato fermato dal sistema: forse ha usato troppa memoria o troppo tempo.' };
 const offlineMsg = why => why === 'offline' ? 'Sei offline: per compilare dal Corso 2 serve internet' : why === 'timeout' ? 'Il compilatore online non ha risposto in tempo' : why === 'busy' ? 'Il compilatore online è sovraccarico in questo momento' : 'Non riesco a raggiungere il compilatore online';
 const readsInput = code => /\b(Scanner|nextInt|nextLine|nextDouble|readLine|System\.in)\b/.test(code.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:[^"\\\n]|\\.)*"/g, ''));
+// argomenti come li divide il terminale: spazi come separatori, virgolette per tenere insieme più parole
+function splitArgs(s) {
+  const out = []; const re = /"([^"]*)"|'([^']*)'|(\S+)/g; let m;
+  s = fixQuotes(String(s || ''));
+  while ((m = re.exec(s))) out.push(m[1] !== undefined ? m[1] : m[2] !== undefined ? m[2] : m[3]);
+  return out.slice(0, 50);
+}
 async function runRemote(opts = {}) {
   stopRun(); if (RC) RC.abort();
   const code = ta.value;
@@ -558,7 +567,8 @@ async function runRemote(opts = {}) {
   $('#btnStop').disabled = false;
   const ac = RC = new AbortController();
   let r;
-  try { r = await JavaRemote.run(code, { stdin: stdin ? stdin.replace(/\n?$/, '\n') : '', signal: ac.signal }); }
+  const args = splitArgs($('#argsIn').value);
+  try { r = await JavaRemote.run(code, { stdin: stdin ? stdin.replace(/\n?$/, '\n') : '', signal: ac.signal, args }); }
   catch (e) { if (ac.signal.aborted) return; r = { offline: true }; }
   if (RC !== ac) return;
   RC = null; $('#btnStop').disabled = true;
@@ -682,7 +692,7 @@ function openLesson(li, opts = {}) {
   traceUI('off');
   $('#tMod').innerHTML = `<span>${MODULES[L.m].icon || ''} Corso ${courseNo()} · Modulo ${L.m + 1} · ${esc(MODULES[L.m].t)}</span><span class="min" title="Durata pensata per una sessione di attenzione di 20 minuti">⏱ ${L.min || 20} min</span>`;
   $('#stdinBox').hidden = !isRemote();
-  if (isRemote()) { $('#stdin').value = ''; $('#edLive').textContent = 'JDK reale · premi ▶ Esegui per compilare'; $('#edLive').className = 'live'; }
+  if (isRemote()) { $('#stdin').value = ''; $('#argsIn').value = ''; $('#edLive').textContent = 'JDK reale · premi ▶ Esegui per compilare'; $('#edLive').className = 'live'; }
   $('#tTitle').textContent = `${li + 1}. ${L.t}`;
   $('#btnBadges').dataset.course = COURSE.id;
   $('#tGoal').textContent = L.goal || '';

@@ -124,9 +124,11 @@
         <span id="edHelp" class="sr">Tab inserisce quattro spazi. Per uscire dall'editor con la tastiera premi Esc e poi Tab. Ctrl+Invio esegue il programma.</span>
       </div>
       <details class="stdin" id="stdinBox" hidden>
-        <summary>⌨️ Input del programma (stdin)</summary>
+        <summary>⌨️ Input del programma (stdin) e argomenti</summary>
         <label for="stdin" class="sr">Testo inviato al programma come input da tastiera</label>
         <textarea id="stdin" rows="3" spellcheck="false" placeholder="Scrivi qui, una riga per ogni valore che il programma legge con lo Scanner, prima di premere ▶ Esegui"></textarea>
+        <label for="argsIn" class="args-l">Argomenti da riga di comando (<code>args</code>), separati da spazi:</label>
+        <input id="argsIn" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder='per esempio: Mario 15 "Reggio Emilia"'>
       </details>
       <section class="console" id="console" aria-label="Console del programma">
         <div class="con-bar">

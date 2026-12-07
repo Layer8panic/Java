@@ -40,25 +40,11 @@ function run(cmd, args, opts = {}) {
   });
 }
 
-// come js/remote.js: si toglie «public» dalle classi di primo livello, così il nome del file non conta
-function prepare(code) {
-  let depth = 0, out = '', i = 0; const n = code.length;
-  while (i < n) {
-    const ch = code[i];
-    if (ch === '/' && code[i + 1] === '/') { const j = code.indexOf('\n', i); const e = j < 0 ? n : j; out += code.slice(i, e); i = e; continue; }
-    if (ch === '/' && code[i + 1] === '*') { const j = code.indexOf('*/', i + 2); const e = j < 0 ? n : j + 2; out += code.slice(i, e); i = e; continue; }
-    if (ch === '"' || ch === "'") {
-      if (code.startsWith('"""', i)) { const j = code.indexOf('"""', i + 3); const e = j < 0 ? n : j + 3; out += code.slice(i, e); i = e; continue; }
-      let j = i + 1; while (j < n && code[j] !== ch && code[j] !== '\n') j += code[j] === '\\' ? 2 : 1;
-      out += code.slice(i, j + 1); i = j + 1; continue;
-    }
-    if (ch === '{') depth++;
-    if (ch === '}') depth--;
-    if (depth === 0 && /^public\s+(?:(?:final|abstract|sealed|non-sealed|strictfp)\s+)*(?:class|interface|enum|record)\b/.test(code.slice(i, i + 80)) && (i === 0 || !/[\w$]/.test(code[i - 1]))) { out += '      '; i += 6; continue; }
-    out += ch; i++;
-  }
-  return out;
-}
+// la stessa trasformazione dell'app (js/remote.js): via «public» dalle classi di primo livello e main avvolto
+// in un main che passa gli argomenti. Così i test verificano anche questa trasformazione.
+const RCTX = { localStorage: { getItem: () => null, setItem() {} } }; vm.createContext(RCTX);
+vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/remote.js'), 'utf8') + ';this.JavaRemote=JavaRemote;', RCTX);
+const appPrepare = code => RCTX.JavaRemote.wrapMain(RCTX.JavaRemote.prepare(code), []);
 function mainClass(code) {
   const re = /\b(?:class|record|enum|interface)\s+(\w+)/g; let m; const names = [];
   while ((m = re.exec(code))) names.push({ name: m[1], at: m.index });
@@ -77,7 +63,7 @@ async function build(code) {
     if (fs.existsSync(path.join(dir, 'ok'))) return { ok: true, dir, cls };
     fs.mkdirSync(dir, { recursive: true });
     const src = path.join(dir, 'Prog.java');
-    fs.writeFileSync(src, prepare(code));
+    fs.writeFileSync(src, appPrepare(code));
     const r = await run(JAVAC, ['-Xlint:all', '-Xlint:-serial', '-encoding', 'UTF-8', '-d', dir, src], { timeout: 120000 });
     if (r.code !== 0) return { ok: false, err: r.stderr.split('\n').slice(0, 14).join('\n') };
     fs.writeFileSync(path.join(dir, 'ok'), '');

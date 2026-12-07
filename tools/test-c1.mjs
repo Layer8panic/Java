@@ -64,7 +64,7 @@ for (const L of LESSONS) {
         if (it.expectError) return; // il passo chiede allo studente di introdurre un errore
         if (it.expectStop) { if (CPP.runSync(code, [], 1e5).ok) bad(tag, 'doveva essere un ciclo infinito'); return; }
         if (!c.ok) return bad(tag, 'il codice non compila: ' + c.error.msg);
-        const last = it.trace ? Object.assign(traceRun(code, it.inputs || []), { code }) : (() => { const r = CPP.runSync(code, (it.inputs || []).slice()); return { ok: r.ok, out: r.out, inputs: it.inputs || [], code }; })();
+        const last = it.trace ? Object.assign(traceRun(code, it.inputs || []), { code }) : (() => { const r = CPP.runSync(code, (it.inputs || []).slice()); return { ok: r.ok, out: r.out, inputs: it.inputs || [], code, runError: r.runError }; })();
         const ok = it.check ? it.check(mkQ(code, last)) : (it.trace ? last.ok && last.traced : last.ok);
         if (!ok) bad(tag, 'esecuzione non superata', JSON.stringify(last).slice(0, 200));
         return;
@@ -96,6 +96,9 @@ const cases = [
   [P('Scanner in = new Scanner(System.in); double t = 0; int n = 0; while (in.hasNextDouble()) { t += in.nextDouble(); n++; } System.out.print(t / n);', S), ['6', '7', '8'], '7.0'],
   [P('int x = Integer.MAX_VALUE; x++; long f = 1; for (int i = 1; i <= 20; i++) f *= i; System.out.print(x + " " + f + " " + (char) (\'A\' + 2) + " " + (\'A\' + 2));'), [], '-2147483648 2432902008176640000 C 67'],
   [P('String g = "x"; String r = switch (g) { case "x" -> "ics"; default -> "?"; }; System.out.print(r + Math.round(2.5) + Math.round(-2.5));'), [], 'ics3-2'],
+  [P('try { int x = 5 / 0; } catch (ArithmeticException e) { System.out.print(e + "|"); } finally { System.out.print("fine"); }'), [], 'java.lang.ArithmeticException: / by zero|fine'],
+  [P('BufferedReader t = new BufferedReader(new InputStreamReader(System.in)); int s = 0; try { String r; while ((r = t.readLine()) != null) s += Integer.parseInt(r.trim()); } catch (IOException e) { } catch (NumberFormatException e) { System.out.print(e.getMessage() + " "); } System.out.print(s);', 'import java.io.*;\n'), ['4', ' 5', 'x', '9'], 'For input string: "x" 9'],
+  [P('Scanner in = new Scanner(System.in); int n = 0; boolean ok = false; while (!ok) { try { n = in.nextInt(); ok = true; } catch (InputMismatchException e) { in.next(); } } System.out.print(n);', 'import java.util.*;\n'), ['ciao', '7'], '7'],
 ];
 for (const [src, inp, exp] of cases) { n++; const r = CPP.runSync(src, inp); if (!r.ok || r.out !== exp) bad('interprete', JSON.stringify(src).slice(0, 70), JSON.stringify(r.out)); }
 

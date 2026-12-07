@@ -84,6 +84,7 @@ const JavaRemote = (() => {
   }
   /* Eccezioni a tempo di esecuzione */
   const EXC = [
+    [/HeadlessException/, 'Il programma vuole aprire una finestra grafica, ma il compilatore online non ha uno schermo', 'Le interfacce grafiche (Swing, AWT, JavaFX) vanno provate sul tuo computer, per esempio con NetBeans o IntelliJ IDEA. Qui online puoi verificare che il codice si compili e provare la parte di logica senza finestre.'],
     [/ArithmeticException: \/ by zero/, 'Divisione intera per zero', 'Controlla il divisore con un if prima di dividere.'],
     [/ArrayIndexOutOfBoundsException: Index (-?\d+) out of bounds for length (\d+)/, m => `Indice ${m[1]} fuori dall'array (lunghezza ${m[2]})`, m => `Gli indici validi vanno da 0 a ${+m[2] - 1}. Spesso il ciclo usa <= al posto di <.`],
     [/(?:StringIndexOutOfBoundsException|IndexOutOfBoundsException): (?:index |Index )?(-?\d+).*?(?:length |size )(\d+)/, m => `Posizione ${m[1]} fuori dai limiti (lunghezza ${m[2]})`, m => `Le posizioni valide vanno da 0 a ${+m[2] - 1}.`],
@@ -109,8 +110,9 @@ const JavaRemote = (() => {
     for (const [re, t, tip] of EXC) {
       const m = err.match(re);
       if (m) {
-        const at = err.match(/\bat \w[\w.$]*\((?:example|prog|Main)?\.?java:(\d+)\)|\(\w+\.java:(\d+)\)/);
-        return { msg: callOr(t, m), tip: callOr(tip, m) || '', line: at ? +(at[1] || at[2]) : 0, en: first.trim() };
+        // la prima riga dello stack trace che appartiene al file dello studente (non alle librerie di Java)
+        const at = err.match(/\((?:example|prog)\.java:(\d+)\)/);
+        return { msg: callOr(t, m), tip: callOr(tip, m) || '', line: at ? +at[1] : 0, en: first.trim() };
       }
     }
     return null;
@@ -163,6 +165,39 @@ const JavaRemote = (() => {
     }
     return out;
   }
+  /* Compiler Explorer passa a main degli argomenti spuri ([-cp, /app]). Per dare a main gli argomenti scelti
+     dallo studente (o nessuno) si rinomina il suo main in main__ e si aggiunge, sull'ultima riga della classe,
+     un main che lo chiama: i numeri di riga del codice dello studente non cambiano. */
+  function skipLit(code, i) {
+    const ch = code[i];
+    if (ch === '/' && code[i + 1] === '/') { const j = code.indexOf('\n', i); return j < 0 ? code.length : j; }
+    if (ch === '/' && code[i + 1] === '*') { const j = code.indexOf('*/', i + 2); return j < 0 ? code.length : j + 2; }
+    if (ch === '"' && code.startsWith('"""', i)) { const j = code.indexOf('"""', i + 3); return j < 0 ? code.length : j + 3; }
+    if (ch === '"' || ch === "'") { let j = i + 1; while (j < code.length && code[j] !== ch && code[j] !== '\n') j += code[j] === '\\' ? 2 : 1; return j + 1; }
+    return -1;
+  }
+  const javaStr = s => '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n').replace(/\r/g, '\\r').replace(/\t/g, '\\t') + '"';
+  function wrapMain(code, args) {
+    const cls = mainClass(code);
+    const cm = new RegExp('\\b(?:class|record|enum)\\s+' + cls + '\\b').exec(code);
+    if (!cm) return code;
+    // apertura e chiusura del corpo della classe, saltando testi e commenti
+    let i = cm.index, open = -1, depth = 0, close = -1;
+    while (i < code.length) {
+      const k = skipLit(code, i);
+      if (k >= 0) { i = k; continue; }
+      if (code[i] === '{') { if (open < 0) open = i; depth++; }
+      else if (code[i] === '}' && open >= 0) { depth--; if (depth === 0) { close = i; break; } }
+      i++;
+    }
+    if (close < 0) return code;
+    const body = code.slice(open, close);
+    const mm = /(\bstatic\b[^;{}()]*?\bvoid\s+)main(\s*\()/.exec(body);
+    if (!mm) return code;
+    const at = open + mm.index + mm[1].length;
+    const wrapped = code.slice(0, at) + 'main__' + code.slice(at + 4, close) + ' public static void main(String[] a__) throws Throwable { main__(new String[]{' + args.map(javaStr).join(', ') + '}); }' + code.slice(close);
+    return wrapped;
+  }
   function mainClass(code) {
     const re = /\b(?:class|record|enum|interface)\s+(\w+)/g; let m; const names = [];
     while ((m = re.exec(code))) names.push({ name: m[1], at: m.index });
@@ -178,8 +213,8 @@ const JavaRemote = (() => {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
   }
-  async function godbolt(code, stdin, signal) {
-    const body = JSON.stringify({ source: prepare(code), lang: 'java', allowStoreCodeDebug: false,
+  async function godbolt(code, stdin, signal, args) {
+    const body = JSON.stringify({ source: wrapMain(prepare(code), args), lang: 'java', allowStoreCodeDebug: false,
       options: { userArguments: '-Xlint:all -Xlint:-serial -encoding UTF-8', executeParameters: { args: [], stdin }, compilerOptions: { executorRequest: true, skipAsm: true }, filters: { execute: true }, tools: [], libraries: [] } });
     const ids = gbId ? [gbId, ...GB_IDS.filter(x => x !== gbId)] : GB_IDS;
     let j = null, lastErr = null;
@@ -192,37 +227,37 @@ const JavaRemote = (() => {
     const comp = fromLines([...(b.stdout || []), ...(b.stderr || [])].map(x => x.text));
     const so = j.stdout || [];
     const out = so.map(x => x.text).join('\n');
-    const err = (j.stderr || []).map(x => String(x.text).replace(ANSI, '')).join('\n');
+    const err = (j.stderr || []).map(x => String(x.text).replace(ANSI, '').replace(/\bmain__\b/g, 'main')).join('\n').replace(/\n\s*at \w[\w.$]*\.main\(example\.java:\d+\)\s*$/, '');
     const built = b.code === 0 || (b.code === undefined && !comp.diags.some(d => d.sev === 'error'));
     return { built, comp, out: out && (so.length ? out + '\n' : ''), err, exit: j.code, timedOut: !!j.timedOut, ran: !!j.didExecute };
   }
-  async function wandbox(code, stdin, signal) {
+  async function wandbox(code, stdin, signal, args) {
     // Wandbox salva il sorgente in prog.java ed esegue la classe prog: si rinomina la classe con il main
     const main = mainClass(code);
-    const src = prepare(code).replace(new RegExp('\\b' + main + '\\b', 'g'), 'prog');
+    const src = wrapMain(prepare(code), args).replace(new RegExp('\\b' + main + '\\b', 'g'), 'prog');
     const body = { compiler: 'openjdk-jdk-22+36', code: src, stdin, options: '', 'compiler-option-raw': '-Xlint:all\n-encoding\nUTF-8', save: false };
     const r = await fetch(WANDBOX, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json();
     const comp = fromLines(String(j.compiler_message || j.compiler_error || '').split('\n'));
     const built = !comp.diags.some(d => d.sev === 'error') && !/error:/.test(j.compiler_error || '');
-    const fix = s => String(s || '').replace(/\bprog\b/g, main);
+    const fix = s => String(s || '').replace(/\bprog\b(?!\.java)/g, main).replace(/\bmain__\b/g, 'main');
     return { built, comp, out: fix(j.program_output), err: fix(j.program_error), exit: +j.status || 0, timedOut: !!j.signal, ran: built };
   }
 
   /** Compila ed esegue. Restituisce { ok, compileError, warnings, out, err, exit, timedOut, provider, exception } */
-  async function run(code, { stdin = '', signal } = {}) {
-    const key = stdin + '\0' + code;
+  async function run(code, { stdin = '', signal, args = [] } = {}) {
+    const key = JSON.stringify(args) + '\0' + stdin + '\0' + code;
     if (cache.has(key)) return cache.get(key);
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return { ok: false, offline: true, reason: 'offline', out: '', err: '', warnings: [], errors: [] };
     let r, provider = 'Compiler Explorer · JDK', busy = false;
     const T = withTimeout(signal, TIMEOUT);
     try {
-      try { r = await godbolt(code, stdin, T.signal); }
+      try { r = await godbolt(code, stdin, T.signal, args); }
       catch (e) {
         if (signal && signal.aborted) throw e;
         busy = !!e.busy;
-        try { r = await wandbox(code, stdin, T.signal); provider = 'Wandbox · OpenJDK'; }
+        try { r = await wandbox(code, stdin, T.signal, args); provider = 'Wandbox · OpenJDK'; }
         catch (e2) {
           if (signal && signal.aborted) throw e2;
           const timeout = T.signal.aborted;
@@ -242,5 +277,5 @@ const JavaRemote = (() => {
     if (r.built) { if (cache.size > 60) cache.clear(); cache.set(key, res); }
     return res;
   }
-  return { run, explain, explainExc, prepare };
+  return { run, explain, explainExc, prepare, wrapMain };
 })();

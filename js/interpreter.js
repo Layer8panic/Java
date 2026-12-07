@@ -14,7 +14,8 @@ const JAVA = (() => {
     constructor(line, col, msg, tip) { super(msg); this.line = line; this.col = col; this.tip = tip || ''; }
   }
   class RErr extends Error {
-    constructor(line, msg, tip, exc) { super(msg); this.line = line; this.tip = tip || ''; this.exc = exc || ''; }
+    // exc: nome completo dell'eccezione Java (vuoto = errore non catturabile, es. ciclo infinito); jmsg: il getMessage() di Java
+    constructor(line, msg, tip, exc, jmsg) { super(msg); this.line = line; this.tip = tip || ''; this.exc = exc || ''; this.jmsg = jmsg === undefined ? null : jmsg; }
   }
   class Exit { constructor(code) { this.code = code; } }
 
@@ -24,7 +25,7 @@ const JAVA = (() => {
     'new', 'package', 'private', 'protected', 'public', 'return', 'short', 'static', 'strictfp', 'super', 'switch', 'synchronized', 'this', 'throw', 'throws',
     'transient', 'try', 'void', 'volatile', 'while', 'true', 'false', 'null']);
   const TNAME = { int: 'int', long: 'long', double: 'double', float: 'float', char: 'char', boolean: 'boolean', byte: 'byte', short: 'short', String: 'String', void: 'void', Scanner: 'Scanner', null: 'null', out: 'System.out', instream: 'System.in' };
-  const tn = t => TNAME[t] || t;
+  const tn = t => TNAME[t] || (typeof t === 'string' && t.startsWith('exc:') ? t.slice(4) : t);
 
   /* ---------- utilità ---------- */
   function lev(a, b) {
@@ -49,7 +50,23 @@ const JAVA = (() => {
   const RANK = { byte: 1, short: 2, char: 2, int: 3, long: 4, float: 5, double: 6 };
   const isNum = t => t in RANK;
   const isIntT = t => t === 'int' || t === 'long' || t === 'char' || t === 'short' || t === 'byte';
-  const isRef = t => t === 'String' || t === 'Scanner' || t === 'null';
+  /* Gerarchia delle eccezioni (nome semplice → superclasse) e pacchetto di appartenenza */
+  const EXC = {
+    Throwable: null, Exception: 'Throwable', Error: 'Throwable', RuntimeException: 'Exception', IOException: 'Exception', FileNotFoundException: 'IOException',
+    ArithmeticException: 'RuntimeException', IllegalArgumentException: 'RuntimeException', NumberFormatException: 'IllegalArgumentException',
+    IllegalStateException: 'RuntimeException', NullPointerException: 'RuntimeException', IndexOutOfBoundsException: 'RuntimeException',
+    StringIndexOutOfBoundsException: 'IndexOutOfBoundsException', ArrayIndexOutOfBoundsException: 'IndexOutOfBoundsException',
+    NoSuchElementException: 'RuntimeException', InputMismatchException: 'NoSuchElementException', UnsupportedOperationException: 'RuntimeException',
+    ClassCastException: 'RuntimeException', IllegalFormatException: 'IllegalArgumentException', MissingFormatArgumentException: 'IllegalFormatException',
+    IllegalFormatConversionException: 'IllegalFormatException', StackOverflowError: 'Error',
+  };
+  const EXC_PKG = { IOException: 'java.io', FileNotFoundException: 'java.io', NoSuchElementException: 'java.util', InputMismatchException: 'java.util', IllegalFormatException: 'java.util', MissingFormatArgumentException: 'java.util', IllegalFormatConversionException: 'java.util' };
+  const fqn = x => (EXC_PKG[x] || 'java.lang') + '.' + x;
+  const isSubExc = (a, b) => { for (let x = a; x; x = EXC[x]) if (x === b) return true; return false; };
+  // eccezioni «controllate»: il compilatore obbliga a gestirle (catch) o dichiararle (throws)
+  const isChecked = x => isSubExc(x, 'Exception') && !isSubExc(x, 'RuntimeException') || x === 'Throwable';
+  const IO_T = ['BufferedReader', 'InputStreamReader'];
+  const isRef = t => t === 'String' || t === 'Scanner' || t === 'null' || IO_T.includes(t) || (typeof t === 'string' && t.startsWith('exc:'));
   function promote(a, b) { // promozione numerica binaria
     if (a === 'double' || b === 'double') return 'double';
     if (a === 'float' || b === 'float') return 'float';
@@ -238,13 +255,14 @@ const JAVA = (() => {
       err({ line: pt.line, col: pt.col + String(pt.raw || pt.v).length }, `Manca il punto e virgola ; alla fine della riga ${pt.line}`, `In Java ogni istruzione${what ? ' (' + what + ')' : ''} finisce con ;`);
     };
     const expect = (v, msg, tip) => { if (isOp(v)) return next(); err(peek(), msg || `Qui serviva «${v}» ma ho trovato ${tokStr(peek())}`, tip); };
-    const imports = new Set(); let wildUtil = false;
+    const imports = new Set(); let wildUtil = false, wildIo = false;
 
-    const TYPEWORDS = [...PRIMS, 'String', 'Scanner', 'var', 'void'];
+    const TYPEWORDS = [...PRIMS, 'String', 'Scanner', 'var', 'void', ...IO_T, ...Object.keys(EXC)];
     const isTypeStart = (o = 0) => {
       const t = peek(o);
       if (t.k !== 'id') return false;
-      if (PRIMS.includes(t.v) || t.v === 'String' || t.v === 'Scanner') return true;
+      if (PRIMS.includes(t.v) || t.v === 'String' || t.v === 'Scanner' || IO_T.includes(t.v)) return true;
+      if (t.v in EXC && peek(o + 1).k === 'id') return true;
       if (t.v === 'var' && peek(o + 1).k === 'id') return true;
       return false;
     };
@@ -285,6 +303,7 @@ const JAVA = (() => {
           const full = parts.join('.');
           if (isStatic) { imports.add('static:' + full); continue; }
           if (full === 'java.util.*') { wildUtil = true; continue; }
+          if (full === 'java.io.*') { wildIo = true; continue; }
           if (/^java\.(lang|io|text|math|time|util)(\.[\w*]+)*$/.test(full)) { imports.add(parts[parts.length - 1]); continue; }
           const s = full.startsWith('Java.') || full.startsWith('java.Util') ? 'Il nome del pacchetto è tutto minuscolo: java.util.Scanner' : '';
           err(t, `Non conosco il pacchetto «${full}»`, s || 'Per leggere dalla tastiera serve: import java.util.Scanner;');
@@ -302,7 +321,7 @@ const JAVA = (() => {
       }
       if (!classes.length) err(peek(), 'Manca la classe', 'Ogni programma Java vive dentro una classe: public class Main { public static void main(String[] args) { … } }');
       if (classes.length > 1) err({ line: classes[1].line, col: 1 }, 'Nel Corso 1 il programma ha una sola classe', 'Più classi insieme le vedrai nel corso di programmazione a oggetti.');
-      return { cls: classes[0], imports, wildUtil, warnings };
+      return { cls: classes[0], imports, wildUtil, wildIo, warnings };
     }
     function parseMods() {
       const m = { line: peek().line };
@@ -379,14 +398,24 @@ const JAVA = (() => {
         if (!isOp(')')) err(peek(), 'Tra i parametri serve una virgola , oppure la parentesi ) di chiusura');
       }
       next();
-      if (isId('throws')) { next(); while (peek().k === 'id') { next(); if (isOp(',')) next(); else break; } }
+      const throwsList = [];
+      if (isId('throws')) {
+        next();
+        while (peek().k === 'id') {
+          const xt = next();
+          if (!(xt.v in EXC)) err(xt, `«${xt.v}» non è un'eccezione conosciuta`, 'Dopo throws si scrivono nomi di eccezioni, per esempio throws IOException');
+          throwsList.push({ name: xt.v, line: xt.line, col: xt.col });
+          if (isOp(',')) next(); else break;
+        }
+        if (!throwsList.length) err(peek(), 'Dopo throws serve il nome di un\'eccezione', 'Per esempio: throws IOException');
+      }
       if (isOp(';')) err(peek(), 'Un metodo senza corpo { … } non va bene qui', 'Dopo la parentesi ) scrivi le graffe con le istruzioni del metodo.');
       if (!isOp('{')) {
         if (nameT.v === 'main') err(peek(), 'Dopo main(String[] args) serve la graffa aperta {', 'Scrivi: public static void main(String[] args) {');
         err(peek(), `Dopo ${nameT.v}(...) serve la graffa aperta {`);
       }
       const body = parseBlock(nameT.v);
-      return { k: 'method', mods, type: ty, name: nameT.v, params, body, line: nameT.line, endLine: prev().line };
+      return { k: 'method', mods, type: ty, name: nameT.v, params, body, throwsList, line: nameT.line, endLine: prev().line };
     }
     function parseBlock(fname) {
       const open = expect('{');
@@ -420,7 +449,10 @@ const JAVA = (() => {
           case 'public': case 'private': case 'static':
             if (/^(public|static|private)$/.test(t.v)) err(t, `«${t.v}» non si usa per le variabili dentro un metodo`, isId('void', 1) || isId('static', 1) ? 'Sembra un metodo scritto dentro un altro metodo: probabilmente manca la } che chiude il metodo precedente (spesso main).' : 'Dentro un metodo scrivi solo tipo e nome: int x = 5;');
             break;
-          case 'try': case 'throw': err(t, `«${t.v}» (le eccezioni) lo vedrai nel corso «Memoria, file ed errori»`);
+          case 'try': return parseTry();
+          case 'throw': { next(); if (isOp(';')) err(peek(), 'Dopo throw serve l\'eccezione da lanciare', 'Per esempio: throw new IllegalArgumentException("valore non valido");'); const e = parseExpr(); semi('throw'); return { k: 'throw', e, line: t.line }; }
+          case 'catch': err(t, 'Questo catch non ha un try prima', 'La forma è: try { … } catch (Exception e) { … }. Controlla le graffe.');
+          case 'finally': err(t, 'Questo finally non ha un try prima');
           case 'class': err(t, 'Una classe non si scrive dentro un metodo');
           case 'final': {
             next();
@@ -468,6 +500,35 @@ const JAVA = (() => {
       }
       semi('dichiarazione');
       return { k: 'decl', type: ty, decls, fin: !!isFinal, line: ty.line };
+    }
+    function parseTry() {
+      const t = next();
+      if (isOp('(')) err(peek(), 'Il try con le risorse, try (…), lo vedrai nel corso su file e flussi', 'Qui usa la forma semplice: try { … } catch (Exception e) { … }');
+      if (!isOp('{')) err(peek(), 'Dopo try serve un blocco tra graffe { }', 'Forma: try { istruzioni } catch (Exception e) { … }');
+      const body = parseBlock();
+      const catches = [];
+      while (isId('catch')) {
+        const ct = next();
+        expect('(', 'Dopo catch servono le parentesi con il tipo di eccezione', 'Per esempio: catch (Exception e)');
+        const types = [];
+        for (;;) {
+          const tt = peek();
+          if (tt.k !== 'id') err(tt, 'Nel catch serve il tipo di eccezione', 'Per esempio: catch (NumberFormatException e)');
+          next(); types.push({ name: tt.v, line: tt.line, col: tt.col });
+          if (isOp('|')) { next(); continue; }
+          break;
+        }
+        const nm = peek();
+        if (nm.k !== 'id') err(nm, 'Nel catch, dopo il tipo, serve il nome della variabile', 'Per esempio: catch (Exception e)');
+        next();
+        expect(')', 'Manca la parentesi ) che chiude il catch');
+        if (!isOp('{')) err(peek(), 'Dopo catch (…) serve un blocco tra graffe { }');
+        catches.push({ types, name: nm.v, nline: nm.line, ncol: nm.col, body: parseBlock(), line: ct.line });
+      }
+      let fin = null;
+      if (isId('finally')) { next(); if (!isOp('{')) err(peek(), 'Dopo finally serve un blocco tra graffe { }'); fin = parseBlock(); }
+      if (!catches.length && !fin) err(peek(), 'Dopo il blocco try serve almeno un catch (oppure un finally)', 'Forma: try { … } catch (Exception e) { … }');
+      return { k: 'try', body, catches, fin, line: t.line };
     }
     function parseCond(what) {
       if (!isOp('(')) err(peek(), `Dopo ${what} serve la condizione tra parentesi tonde ( )`, `Per esempio: ${what} (x > 0)`);
@@ -737,6 +798,19 @@ const JAVA = (() => {
     const decls = [];
     const cls = prog.cls;
     const hasScanner = prog.imports.has('Scanner') || prog.wildUtil;
+    const imported = name => { const pk = name in EXC ? (EXC_PKG[name] || 'java.lang') : IO_T.includes(name) ? 'java.io' : name === 'Scanner' ? 'java.util' : 'java.lang'; return pk === 'java.lang' || prog.imports.has(name) || (pk === 'java.util' && prog.wildUtil) || (pk === 'java.io' && prog.wildIo); };
+    const needImport = (n, name) => { if (!imported(name)) { const pk = name in EXC ? EXC_PKG[name] : IO_T.includes(name) ? 'java.io' : 'java.util'; err(n, `${name} non è stato importato`, `Aggiungi in cima al file: import ${pk}.${name}; (oppure import ${pk}.*;)`); } };
+    let tryStack = []; // per le eccezioni controllate: { catches: [nomi], thrown: Set }
+    function raise(n, x) {
+      if (!isChecked(x)) return;
+      for (let i = tryStack.length - 1; i >= 0; i--) {
+        const f = tryStack[i];
+        f.thrown.add(x);
+        if (f.catches.some(c => isSubExc(x, c))) return;
+      }
+      if ((curM.throwsList || []).some(d => isSubExc(x, d.name))) return;
+      err(n, `L'eccezione ${x} va gestita: non è né catturata né dichiarata`, x === 'IOException' ? 'readLine() può lanciare IOException. Metti la lettura dentro try { … } catch (IOException e) { … } (oppure catch (Exception e)), o aggiungi throws IOException dopo main(String[] args).' : `Metti l'istruzione dentro try { … } catch (${x} e) { … }, oppure aggiungi throws ${x} alla dichiarazione del metodo.`);
+    }
     const err = (n, msg, tip) => { throw new CErr(n.line, n.col || 1, msg, tip); };
     // campi static
     const fields = new Map();
@@ -794,6 +868,7 @@ const JAVA = (() => {
       if (to === 'var') return;
       if (from === 'void') err(n, 'Questo metodo non restituisce nessun valore (è void): non puoi usarlo in un calcolo', 'Un metodo void si chiama da solo, su una riga a sé.');
       if (from === 'null' && isRef(to)) return;
+      if (from.startsWith('exc:') && to.startsWith('exc:') && isSubExc(from.slice(4), to.slice(4))) return;
       if (widens(from, to)) return;
       // costanti intere che ci stanno in byte/short/char
       if ((to === 'byte' || to === 'short' || to === 'char') && (from === 'int' || from === 'char' || from === 'short' || from === 'byte')) {
@@ -934,6 +1009,25 @@ const JAVA = (() => {
             return 'Scanner';
           }
           if (n.cls === 'String') { if (n.args.length) err(n, 'new String(…) non serve: scrivi direttamente il testo tra virgolette'); return 'String'; }
+          if (n.cls === 'InputStreamReader') {
+            needImport(n, 'InputStreamReader');
+            if (n.args.length !== 1 || ty(n.args[0], scope) !== 'instream') err(n, 'InputStreamReader per la tastiera si crea così: new InputStreamReader(System.in)');
+            return 'InputStreamReader';
+          }
+          if (n.cls === 'BufferedReader') {
+            needImport(n, 'BufferedReader');
+            if (n.args.length !== 1) err(n, 'BufferedReader si crea così: new BufferedReader(new InputStreamReader(System.in))');
+            const t = ty(n.args[0], scope);
+            if (t === 'instream') err(n.args[0], 'BufferedReader non legge direttamente System.in', 'Mettilo dentro un InputStreamReader: new BufferedReader(new InputStreamReader(System.in))');
+            if (t !== 'InputStreamReader') err(n.args[0], 'BufferedReader vuole un InputStreamReader', 'Scrivi: new BufferedReader(new InputStreamReader(System.in))');
+            return 'BufferedReader';
+          }
+          if (n.cls in EXC) {
+            needImport(n, n.cls);
+            if (n.args.length > 1) err(n, `new ${n.cls}(…) accetta al massimo un messaggio`, `Per esempio: new ${n.cls}("valore non valido")`);
+            if (n.args.length && ty(n.args[0], scope) !== 'String') err(n.args[0], 'Il messaggio di un\'eccezione è un testo (String)');
+            return 'exc:' + n.cls;
+          }
           if (n.cls === 'scanner') err(n, 'Scanner si scrive con la S maiuscola');
           if (n.cls === 'Random' || n.cls === 'ArrayList' || n.cls === 'StringBuilder') err(n, `${n.cls} lo vedrai nei corsi successivi`);
           err(n, `Non conosco la classe «${n.cls}»`, near(n.cls, ['Scanner']) ? 'Forse intendevi Scanner?' : '');
@@ -970,6 +1064,8 @@ const JAVA = (() => {
       if (op === '==' || op === '!=') {
         if (isNum(a) && isNum(b)) return 'boolean';
         if (a === 'boolean' && b === 'boolean') return 'boolean';
+        if (isRef(a) && isRef(b) && a !== b && a !== 'null' && b !== 'null') err(n, `Non si può confrontare ${tn(a)} con ${tn(b)}`);
+        if (isRef(a) && isRef(b) && !(a === 'String' && b === 'String')) return 'boolean';
         if ((a === 'String' || a === 'null') && (b === 'String' || b === 'null')) {
           if (a === 'String' && b === 'String') warnings.push({ line: n.line, msg: `Stai confrontando due testi con ${op}`, tip: `In Java ${op} tra String controlla se sono lo stesso oggetto, non se hanno le stesse lettere: con testi letti dalla tastiera dà risultati sbagliati. Usa ${op === '!=' ? '!a.equals(b)' : 'a.equals(b)'}.` });
           return 'boolean';
@@ -1035,6 +1131,22 @@ const JAVA = (() => {
         if (n.m === 'flush') return 'void';
         const s = near(n.m, ['println', 'print', 'printf']);
         err(n, `System.out.${n.m} non esiste`, s ? `Forse intendevi ${s}? Si scrive tutto minuscolo.` : 'I metodi per stampare sono print, println e printf.');
+      }
+      if (ot === 'BufferedReader') {
+        if (n.m === 'readLine' || n.m === 'close' || n.m === 'read') {
+          if (n.args.length) err(n, `${n.m}() non vuole valori tra parentesi`);
+          raise(n, 'IOException');
+          return n.m === 'readLine' ? 'String' : n.m === 'read' ? 'int' : 'void';
+        }
+        const s = near(n.m, ['readLine', 'close']);
+        err(n, `BufferedReader non ha il metodo ${n.m}`, s ? `Forse intendevi ${s}? (readLine: L maiuscola)` : 'Per leggere una riga si usa readLine().');
+      }
+      if (ot === 'InputStreamReader') err(n, 'Per leggere le righe usa un BufferedReader', 'BufferedReader tastiera = new BufferedReader(input); poi tastiera.readLine()');
+      if (typeof ot === 'string' && ot.startsWith('exc:')) {
+        if (n.args.length) err(n, `${n.m}() non vuole valori tra parentesi`);
+        if (n.m === 'getMessage' || n.m === 'toString' || n.m === 'getLocalizedMessage') return 'String';
+        if (n.m === 'printStackTrace') return 'void';
+        err(n, `Un'eccezione non ha il metodo ${n.m}`, 'I metodi più usati sono getMessage() e printStackTrace().');
       }
       if (ot === 'Scanner') {
         if (!(n.m in SCANNER_M)) { const s = near(n.m, Object.keys(SCANNER_M)); err(n, `Lo Scanner non ha il metodo ${n.m}`, s ? `Forse intendevi ${s}? Attenzione a maiuscole e minuscole (nextInt, nextLine).` : 'I metodi più usati sono nextInt(), nextDouble(), next() e nextLine().'); }
@@ -1153,6 +1265,8 @@ const JAVA = (() => {
         case 'empty': return true;
         case 'decl': {
           let t = s.type.base;
+          if (t in EXC || IO_T.includes(t)) needImport(s.type, t);
+          if (t in EXC) t = 'exc:' + t;
           for (const d of s.decls) {
             let tt = t;
             if (d.init) {
@@ -1192,6 +1306,54 @@ const JAVA = (() => {
           DA = ALL; return false;
         }
         case 'continue': if (!loopStack.length) err(s, 'continue si può usare solo dentro un ciclo'); DA = ALL; return false;
+        case 'throw': {
+          const t = ty(s.e, scope);
+          if (t === 'null') err(s.e, 'Non si può lanciare null');
+          if (!(typeof t === 'string' && t.startsWith('exc:'))) err(s.e, 'Con throw si lancia un\'eccezione', 'Per esempio: throw new IllegalArgumentException("età non valida");');
+          raise(s, t.slice(4));
+          DA = ALL; return false;
+        }
+        case 'try': {
+          const before = DA === ALL ? ALL : new Set(DA);
+          const names = [];
+          s.catches.forEach(c => c.types.forEach(tp => {
+            if (!(tp.name in EXC)) { const sg = near(tp.name, Object.keys(EXC)); err(tp, `«${tp.name}» non è un'eccezione conosciuta`, sg ? `Forse intendevi ${sg}?` : 'L\'eccezione più generale è Exception: catch (Exception e)'); }
+            needImport(tp, tp.name);
+            const prevC = names.find(x => isSubExc(tp.name, x));
+            if (prevC) err(tp, `${tp.name} è già catturata dal catch di ${prevC} più sopra`, 'Metti prima i catch delle eccezioni più specifiche e per ultimo quello di Exception.');
+            names.push(tp.name);
+          }));
+          const frame = { catches: names, thrown: new Set() };
+          tryStack.push(frame);
+          const rTry = stmt(s.body, scope);
+          tryStack.pop();
+          const ends = [rTry ? DA : ALL];
+          let anyNormal = rTry;
+          s.catches.forEach(c => {
+            c.types.forEach(tp => {
+              if (isChecked(tp.name) && tp.name !== 'Exception' && tp.name !== 'Throwable' && ![...frame.thrown].some(x => isSubExc(x, tp.name) || isSubExc(tp.name, x)))
+                err(tp, `Nel try non c'è niente che possa lanciare ${tp.name}`, 'javac lo considera un errore: togli questo catch oppure usa catch (Exception e).');
+            });
+            DA = before === ALL ? ALL : new Set(before);
+            const cs = { vars: new Map(), parent: scope };
+            const ct = c.types.length === 1 ? c.types[0].name : 'Exception';
+            declare(cs, c.name, 'exc:' + ct, { line: c.nline, col: c.ncol });
+            if (DA !== ALL) DA.add(cs.vars.get(c.name));
+            c.cell = cs.vars.get(c.name); c.ct = ct;
+            const r = block(c.body.stmts, cs);
+            if (r) anyNormal = true;
+            ends.push(r ? DA : ALL);
+          });
+          let after = ends.reduce((a, b) => inter(a, b), ALL);
+          if (s.fin) {
+            DA = before === ALL ? ALL : new Set(before);
+            const rf = stmt(s.fin, scope);
+            if (!rf) { DA = ALL; return false; }
+            if (after !== ALL && DA !== ALL) DA.forEach(v => after.add(v));
+          }
+          DA = after === ALL ? (anyNormal ? new Set() : ALL) : after;
+          return anyNormal;
+        }
         case 'return': {
           const rt = curM.type.base;
           if (!s.e) { if (rt !== 'void') err(s, `Il metodo ${curM.name} deve restituire un valore ${tn(rt)}`, `Scrivi return seguito da un valore, per esempio: return 0;`); }
@@ -1335,7 +1497,8 @@ const JAVA = (() => {
     for (const m of cls.methods) {
       curM = m;
       const ms = { vars: new Map(), parent: classScope };
-      DA = new Set(); loopStack = []; switchStack = [];
+      DA = new Set(); loopStack = []; switchStack = []; tryStack = [];
+      (m.throwsList || []).forEach(d => needImport(d, d.name));
       for (const p of m.params) { declare(ms, p.name, p.type.base, p, { fin: p.fin }); DA.add(ms.vars.get(p.name)); }
       const reach = block(m.body.stmts, ms);
       if (reach && m.type.base !== 'void') err({ line: m.endLine, col: 1 }, `Manca il return alla fine del metodo ${m.name}`, `Un metodo ${tn(m.type.base)} deve restituire un valore in ogni caso: aggiungi return …; prima della }`);
@@ -1386,9 +1549,14 @@ const JAVA = (() => {
       case 'long': return v.toString();
       case 'String': case 'null': return v === null ? 'null' : String(v);
       case 'Scanner': return v === null ? 'null' : 'java.util.Scanner';
-      default: return String(v);
+      case 'BufferedReader': return v === null ? 'null' : 'java.io.BufferedReader@1b6d3586';
+      case 'InputStreamReader': return v === null ? 'null' : 'java.io.InputStreamReader@4554617c';
+      default:
+        if (typeof t === 'string' && t.startsWith('exc:')) return v === null ? 'null' : excStr(v);
+        return String(v);
     }
   }
+  const excStr = v => fqn(v.exc) + (v.msg !== null && v.msg !== undefined ? ': ' + v.msg : '');
   // printf / String.format
   function jformat(fmt, args, types, line) {
     let k = 0;
@@ -1450,8 +1618,12 @@ const JAVA = (() => {
         case 'boolean': return c.v ? 'true' : 'false';
         case 'String': { if (c.v === null) return 'null'; const t = JSON.stringify(String(c.v)); return t.length > 60 ? t.slice(0, 57) + '…"' : t; }
         case 'Scanner': return c.v === null ? 'null' : 'tastiera';
+        case 'BufferedReader': return c.v === null ? 'null' : 'tastiera';
+        case 'InputStreamReader': return c.v === null ? 'null' : 'System.in';
         case 'String[]': return '[]';
-        default: return String(c.v);
+        default:
+          if (c.t.startsWith('exc:')) return c.v === null ? 'null' : c.v.exc + (c.v.msg !== null ? ': ' + c.v.msg : '');
+          return String(c.v);
       }
     };
     function snap(env) {
@@ -1495,7 +1667,7 @@ const JAVA = (() => {
     function* scan(m, line) {
       if (m === 'close') return;
       if (m === 'nextLine') {
-        if (inp.pos >= inp.buf.length && !(yield* needInput())) throw new RErr(line, 'nextLine(): non c\'è più nessuna riga da leggere (NoSuchElementException)', 'L\'input è finito prima che il programma smettesse di leggere.', 'java.util.NoSuchElementException');
+        if (inp.pos >= inp.buf.length && !(yield* needInput())) throw new RErr(line, 'nextLine(): non c\'è più nessuna riga da leggere (NoSuchElementException)', 'L\'input è finito prima che il programma smettesse di leggere.', 'java.util.NoSuchElementException', 'No line found');
         const k = inp.buf.indexOf('\n', inp.pos);
         if (k >= 0) { const s = inp.buf.slice(inp.pos, k); inp.pos = k + 1; return new String(s.replace(/\r$/, '')); }
         const s = inp.buf.slice(inp.pos); inp.pos = inp.buf.length; return new String(s);
@@ -1542,8 +1714,8 @@ const JAVA = (() => {
         let r;
         switch (op) {
           case '+': r = a + b; break; case '-': r = a - b; break; case '*': r = a * b; break;
-          case '/': if (b === 0n) throw new RErr(n.line, 'Divisione per zero (ArithmeticException: / by zero)', 'Non si può dividere un intero per 0: il programma si blocca. Controlla il divisore con un if prima di dividere.', 'java.lang.ArithmeticException'); r = a / b; break;
-          case '%': if (b === 0n) throw new RErr(n.line, 'Resto di una divisione per zero (ArithmeticException: / by zero)', 'Con % il secondo numero non può essere 0.', 'java.lang.ArithmeticException'); r = a % b; break;
+          case '/': if (b === 0n) throw new RErr(n.line, 'Divisione per zero (ArithmeticException: / by zero)', 'Non si può dividere un intero per 0: il programma si blocca. Controlla il divisore con un if prima di dividere.', 'java.lang.ArithmeticException', '/ by zero'); r = a / b; break;
+          case '%': if (b === 0n) throw new RErr(n.line, 'Resto di una divisione per zero (ArithmeticException: / by zero)', 'Con % il secondo numero non può essere 0.', 'java.lang.ArithmeticException', '/ by zero'); r = a % b; break;
           case '&': r = a & b; break; case '|': r = a | b; break; case '^': r = a ^ b; break;
           case '<<': r = a << (b & 63n); break; case '>>': r = a >> (b & 63n); break; case '>>>': r = BigInt.asIntN(64, BigInt.asUintN(64, a) >> (b & 63n)); break;
         }
@@ -1558,8 +1730,8 @@ const JAVA = (() => {
         case '+': return (a + b) | 0;
         case '-': return (a - b) | 0;
         case '*': return Math.imul(a, b);
-        case '/': if (b === 0) throw new RErr(n.line, 'Divisione per zero (ArithmeticException: / by zero)', 'Non si può dividere un intero per 0: il programma si blocca. Controlla il divisore con un if prima di dividere.', 'java.lang.ArithmeticException'); return (a / b) | 0;
-        case '%': if (b === 0) throw new RErr(n.line, 'Resto di una divisione per zero (ArithmeticException: / by zero)', 'Con % il secondo numero non può essere 0.', 'java.lang.ArithmeticException'); return (a % b) | 0;
+        case '/': if (b === 0) throw new RErr(n.line, 'Divisione per zero (ArithmeticException: / by zero)', 'Non si può dividere un intero per 0: il programma si blocca. Controlla il divisore con un if prima di dividere.', 'java.lang.ArithmeticException', '/ by zero'); return (a / b) | 0;
+        case '%': if (b === 0) throw new RErr(n.line, 'Resto di una divisione per zero (ArithmeticException: / by zero)', 'Con % il secondo numero non può essere 0.', 'java.lang.ArithmeticException', '/ by zero'); return (a % b) | 0;
         case '&': return a & b; case '|': return a | b; case '^': return a ^ b;
         case '<<': return a << (b & 31); case '>>': return a >> (b & 31); case '>>>': return (a >>> (b & 31)) | 0;
       }
@@ -1613,7 +1785,12 @@ const JAVA = (() => {
         case 'bin': return yield* evBin(n, env);
         case 'call': return yield* evCall(n, env);
         case 'mcall': return yield* evM(n, env);
-        case 'new': if (n.cls === 'Scanner') { yield* ev(n.args[0], env); return { scanner: true }; } return '';
+        case 'new':
+          if (n.cls === 'Scanner') { yield* ev(n.args[0], env); return { scanner: true }; }
+          if (n.cls === 'InputStreamReader') { yield* ev(n.args[0], env); return { isr: true }; }
+          if (n.cls === 'BufferedReader') { const r = yield* ev(n.args[0], env); if (r === null) throw NPE(n.line, 'new BufferedReader'); return { br: true }; }
+          if (n.cls in EXC) { let m = null; if (n.args.length) { const a = yield* ev(n.args[0], env); m = a === null ? null : String(a); } return { exc: n.cls, msg: m }; }
+          return '';
         case 'switchx': {
           const r = yield* execSwitch(n.sw, env, true);
           return conv(r.v, r.t, n.t);
@@ -1652,10 +1829,11 @@ const JAVA = (() => {
         const v = yield* ev(n.args[i], env);
         env2.vars.set(p.name, mk(p.type.base, conv(v, n.args[i].t, p.type.base), true));
       }
+      if (depth >= 2500) throw new RErr(n.line, 'Troppe chiamate di metodo una dentro l\'altra (StackOverflowError)', 'Se il metodo chiama sé stesso (ricorsione), controlla che ci sia un caso in cui si ferma.', 'java.lang.StackOverflowError');
       depth++; callStack.push(f.name);
-      if (depth > 2500) throw new RErr(n.line, 'Troppe chiamate di metodo una dentro l\'altra (StackOverflowError)', 'Se il metodo chiama sé stesso (ricorsione), controlla che ci sia un caso in cui si ferma.', 'java.lang.StackOverflowError');
-      const r = yield* execBlock(f.body.stmts, env2);
-      depth--; callStack.pop();
+      let r;
+      try { r = yield* execBlock(f.body.stmts, env2); }
+      finally { depth--; callStack.pop(); }
       if (r instanceof Sig && r.k === 'r') return conv(r.v, r.t, f.type.base);
       return undefined;
     }
@@ -1667,6 +1845,24 @@ const JAVA = (() => {
         if (n.m === 'print') { out(jstr(A[0], n.args[0].t)); return; }
         if (n.m === 'printf' || n.m === 'format') { if (A[0] === null) throw NPE(n.line, 'printf'); out(jformat(String(A[0]), A.slice(1), n.args.slice(1).map(a => a.t), n.line)); return; }
         return;
+      }
+      if (ot === 'BufferedReader') {
+        const br = yield* ev(n.obj, env);
+        if (br === null) throw NPE(n.line, n.m + '()');
+        if (n.m === 'close') return;
+        if (n.m === 'read') { if (inp.pos >= inp.buf.length && !(yield* needInput())) return -1; return inp.buf.charCodeAt(inp.pos++); }
+        // readLine: una riga intera, null quando l'input è finito (non lancia eccezioni come lo Scanner)
+        if (inp.pos >= inp.buf.length && !(yield* needInput())) return null;
+        const k = inp.buf.indexOf('\n', inp.pos);
+        if (k >= 0) { const s = inp.buf.slice(inp.pos, k); inp.pos = k + 1; return new String(s.replace(/\r$/, '')); }
+        const s = inp.buf.slice(inp.pos); inp.pos = inp.buf.length; return new String(s);
+      }
+      if (typeof ot === 'string' && ot.startsWith('exc:')) {
+        const x = yield* ev(n.obj, env);
+        if (x === null) throw NPE(n.line, n.m + '()');
+        if (n.m === 'getMessage' || n.m === 'getLocalizedMessage') return x.msg === null ? null : new String(x.msg);
+        if (n.m === 'toString') return new String(excStr(x));
+        if (n.m === 'printStackTrace') { if (io.err) io.err(excStr(x) + '\n\tat Main.main(Main.java)\n'); return; }
       }
       if (ot === 'Scanner') {
         const sc = yield* ev(n.obj, env);
@@ -1684,7 +1880,7 @@ const JAVA = (() => {
     }
     function strMethod(n, s, A) {
       const L = s.length;
-      const oob = (i, what) => { throw new RErr(n.line, `${what}: la posizione ${i} è fuori dal testo, che ha ${L} caratter${L === 1 ? 'e' : 'i'} (StringIndexOutOfBoundsException)`, L ? `Le posizioni di una String vanno da 0 a ${L - 1} (cioè length() - 1).` : 'Il testo è vuoto: non ha nessuna posizione.', 'java.lang.StringIndexOutOfBoundsException'); };
+      const oob = (i, what) => { throw new RErr(n.line, `${what}: la posizione ${i} è fuori dal testo, che ha ${L} caratter${L === 1 ? 'e' : 'i'} (StringIndexOutOfBoundsException)`, L ? `Le posizioni di una String vanno da 0 a ${L - 1} (cioè length() - 1).` : 'Il testo è vuoto: non ha nessuna posizione.', 'java.lang.StringIndexOutOfBoundsException', `Index ${i} out of bounds for length ${L}`); };
       const S = i => n.args[i].t === 'char' ? chrS(A[i]) : A[i];
       switch (n.m) {
         case 'length': return L;
@@ -1693,7 +1889,7 @@ const JAVA = (() => {
         case 'charAt': if (A[0] < 0 || A[0] >= L) oob(A[0], 'charAt'); return s.charCodeAt(A[0]);
         case 'substring': {
           const a = A[0], b = A.length > 1 ? A[1] : L;
-          if (a < 0 || b > L || a > b) throw new RErr(n.line, `substring(${a}${A.length > 1 ? ', ' + b : ''}): posizioni non valide per un testo di ${L} caratteri (StringIndexOutOfBoundsException)`, 'substring(inizio, fine) prende i caratteri da inizio (compreso) a fine (escluso): 0 ≤ inizio ≤ fine ≤ length().', 'java.lang.StringIndexOutOfBoundsException');
+          if (a < 0 || b > L || a > b) throw new RErr(n.line, `substring(${a}${A.length > 1 ? ', ' + b : ''}): posizioni non valide per un testo di ${L} caratteri (StringIndexOutOfBoundsException)`, 'substring(inizio, fine) prende i caratteri da inizio (compreso) a fine (escluso): 0 ≤ inizio ≤ fine ≤ length().', 'java.lang.StringIndexOutOfBoundsException', `Range [${a}, ${b}) out of bounds for length ${L}`);
           return s.slice(a, b);
         }
         case 'indexOf': return s.indexOf(S(0), A.length > 1 ? Math.max(0, A[1]) : 0);
@@ -1715,7 +1911,7 @@ const JAVA = (() => {
         case 'startsWith': return s.startsWith(A[0]);
         case 'endsWith': return s.endsWith(A[0]);
         case 'replace': return s.split(S(0)).join(S(1));
-        case 'repeat': if (A[0] < 0) throw new RErr(n.line, 'repeat con un numero negativo (IllegalArgumentException)', '', 'java.lang.IllegalArgumentException'); return s.repeat(A[0]);
+        case 'repeat': if (A[0] < 0) throw new RErr(n.line, 'repeat con un numero negativo (IllegalArgumentException)', '', 'java.lang.IllegalArgumentException', 'count is negative: ' + A[0]); return s.repeat(A[0]);
         case 'concat': return s + A[0];
       }
       throw new RErr(n.line, 'Metodo non disponibile');
@@ -1745,8 +1941,8 @@ const JAVA = (() => {
           }
           case 'floorDiv': case 'floorMod': {
             const t = n.t; const a = conv(A[0], T[0], t), b = conv(A[1], T[1], t);
-            if (t === 'long') { if (b === 0n) throw new RErr(n.line, 'Divisione per zero (ArithmeticException)', '', 'java.lang.ArithmeticException'); let q = a / b; if ((a % b !== 0n) && ((a < 0n) !== (b < 0n))) q -= 1n; return n.m === 'floorDiv' ? q : a - q * b; }
-            if (b === 0) throw new RErr(n.line, 'Divisione per zero (ArithmeticException)', '', 'java.lang.ArithmeticException');
+            if (t === 'long') { if (b === 0n) throw new RErr(n.line, 'Divisione per zero (ArithmeticException)', '', 'java.lang.ArithmeticException', '/ by zero'); let q = a / b; if ((a % b !== 0n) && ((a < 0n) !== (b < 0n))) q -= 1n; return n.m === 'floorDiv' ? q : a - q * b; }
+            if (b === 0) throw new RErr(n.line, 'Divisione per zero (ArithmeticException)', '', 'java.lang.ArithmeticException', '/ by zero');
             const q = Math.floor(a / b); return n.m === 'floorDiv' ? q | 0 : (a - q * b) | 0;
           }
         }
@@ -1755,10 +1951,10 @@ const JAVA = (() => {
         switch (n.m) {
           case 'parseInt': case 'parseLong': case 'valueOf': {
             const s = A[0];
-            if (s === null || !/^[+-]?\d+$/.test(s)) throw new RErr(n.line, `${c}.${n.m}: il testo ${s === null ? 'null' : '«' + s + '»'} non è un numero intero (NumberFormatException)`, /\s/.test(s || '') ? 'Il testo contiene degli spazi: toglili con trim().' : 'Funziona solo con testi fatti di cifre, per esempio "42" (niente spazi, lettere o virgole).', 'java.lang.NumberFormatException');
+            if (s === null || !/^[+-]?\d+$/.test(s)) throw new RErr(n.line, `${c}.${n.m}: il testo ${s === null ? 'null' : '«' + s + '»'} non è un numero intero (NumberFormatException)`, /\s/.test(s || '') ? 'Il testo contiene degli spazi: toglili con trim().' : 'Funziona solo con testi fatti di cifre, per esempio "42" (niente spazi, lettere o virgole).', 'java.lang.NumberFormatException', s === null ? 'Cannot parse null string' : `For input string: "${s}"`);
             if (n.t === 'long') return BigInt.asIntN(64, BigInt(s));
             const v = +s; const [lo, hi] = LIM[n.t] || LIM.int;
-            if (v < lo || v > hi) throw new RErr(n.line, `${c}.${n.m}: il numero ${s} è fuori dall'intervallo di un ${n.t} (NumberFormatException)`, '', 'java.lang.NumberFormatException');
+            if (v < lo || v > hi) throw new RErr(n.line, `${c}.${n.m}: il numero ${s} è fuori dall'intervallo di un ${n.t} (NumberFormatException)`, '', 'java.lang.NumberFormatException', `For input string: "${s}"`);
             return v;
           }
           case 'toString': return new String(jstr(A[0], T[0]));
@@ -1771,7 +1967,7 @@ const JAVA = (() => {
         switch (n.m) {
           case 'parseDouble': case 'parseFloat': {
             const s = A[0] === null ? null : A[0].trim();
-            if (s === null || !/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?[dDfF]?$/.test(s) && !/^[+-]?(NaN|Infinity)$/.test(s)) throw new RErr(n.line, `${c}.${n.m}: il testo ${A[0] === null ? 'null' : '«' + A[0] + '»'} non è un numero (NumberFormatException)`, /,/.test(s || '') ? 'I decimali si scrivono con il punto: "3.5"' : 'Funziona con testi come "3.5" o "42".', 'java.lang.NumberFormatException');
+            if (s === null || !/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?[dDfF]?$/.test(s) && !/^[+-]?(NaN|Infinity)$/.test(s)) throw new RErr(n.line, `${c}.${n.m}: il testo ${A[0] === null ? 'null' : '«' + A[0] + '»'} non è un numero (NumberFormatException)`, /,/.test(s || '') ? 'I decimali si scrivono con il punto: "3.5"' : 'Funziona con testi come "3.5" o "42".', 'java.lang.NumberFormatException', A[0] === null ? null : s === '' ? 'empty String' : `For input string: "${s}"`);
             const v = parseFloat(s.replace(/[dDfF]$/, '')); return c === 'Float' ? Math.fround(v) : v;
           }
           case 'toString': return jstr(A[0], T[0] === 'float' ? 'float' : 'double');
@@ -1897,6 +2093,35 @@ const JAVA = (() => {
           }
         }
         case 'switch': return yield* execSwitch(s, env, false);
+        case 'throw': {
+          const x = yield* ev(s.e, env);
+          if (x === null) throw NPE(s.line, 'throw');
+          const e = new RErr(s.line, `Eccezione ${x.exc}${x.msg !== null ? ': ' + x.msg : ''} (lanciata con throw e non gestita)`, 'Nessun catch l\'ha gestita, quindi il programma si ferma. Per gestirla metti la chiamata dentro try { … } catch.', fqn(x.exc), x.msg);
+          e.val = x; throw e;
+        }
+        case 'try': {
+          let res = null, pending = null;
+          try {
+            res = yield* exec(s.body, env);
+          } catch (e) {
+            if (!(e instanceof RErr) || !e.exc) throw e;  // System.exit, limiti del tutor, errori interni: non catturabili
+            const simple = e.exc.split('.').pop();
+            const c = s.catches.find(cc => cc.types.some(tp => isSubExc(simple, tp.name)));
+            if (!c) pending = e;
+            else {
+              const ce = { vars: new Map(), parent: env };
+              ce.vars.set(c.name, mk('exc:' + c.ct, e.val || { exc: simple, msg: e.jmsg }, true));
+              try { res = yield* execBlock(c.body.stmts, ce); }
+              catch (e2) { if (!(e2 instanceof RErr) || !s.fin) throw e2; pending = e2; }
+            }
+          }
+          if (s.fin) {
+            const rf = yield* exec(s.fin, env);
+            if (rf) return rf;   // un return/break nel finally vince su tutto
+          }
+          if (pending) throw pending;
+          return res;
+        }
         case 'break': return BRK;
         case 'continue': return CNT;
         case 'return': {

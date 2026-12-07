@@ -1,11 +1,62 @@
 {
-  "id": "c2", "title": "Metodi e dati", "icon": "🧩", "level": "Base",
+  "id": "c2",
+  "title": "Metodi e dati",
+  "icon": "🧩",
+  "level": "Base",
   "desc": "Spezzare i problemi in metodi riutilizzabili, gestire elenchi di dati con array e ArrayList, lavorare con le String e la ricorsione.",
-  "skills": ["scrivere metodi static con parametri e valori di ritorno", "capire il passaggio per valore e cosa cambia con gli array", "usare array, matrici e ArrayList", "elaborare testi con String, char e StringBuilder", "risolvere problemi con la ricorsione", "compilare con javac sul proprio computer e leggere uno stack trace"],
+  "skills": [
+    "scrivere metodi static con parametri e valori di ritorno",
+    "capire il passaggio per valore e cosa cambia con gli array",
+    "usare array, matrici e ArrayList",
+    "elaborare testi con String, char e StringBuilder",
+    "risolvere problemi con la ricorsione",
+    "compilare con javac sul proprio computer e leggere uno stack trace",
+    "usare args, gli operatori su bit e l'operatore ternario"
+  ],
   "modules": [
-    { "t": "Metodi", "icon": "🧩", "badge": "Architetto di metodi", "files": ["01-metodi.md", "02-parametri-return.md", "03-passaggio-valore.md", "04-scope-static.md", "05-overload-varargs.md"] },
-    { "t": "Collezioni di dati", "icon": "📚", "badge": "Collezionista", "files": ["06-array.md", "07-arraylist.md", "08-algoritmi-elenchi.md", "09-matrici.md"] },
-    { "t": "Testi e caratteri", "icon": "🔤", "badge": "Manipolatore di testi", "files": ["10-string.md", "11-char-stringbuilder.md"] },
-    { "t": "Ricorsione, debug e progetto", "icon": "🐞", "badge": "Risolutore", "files": ["12-ricorsione.md", "13-debug-compilare.md", "14-progetto-voti.md"] }
+    {
+      "t": "Metodi",
+      "icon": "🧩",
+      "badge": "Architetto di metodi",
+      "files": [
+        "01-metodi.md",
+        "02-parametri-return.md",
+        "03-passaggio-valore.md",
+        "04-scope-static.md",
+        "05-overload-varargs.md"
+      ]
+    },
+    {
+      "t": "Collezioni di dati",
+      "icon": "📚",
+      "badge": "Collezionista",
+      "files": [
+        "06-array.md",
+        "06b-argomenti.md",
+        "07-arraylist.md",
+        "08-algoritmi-elenchi.md",
+        "09-matrici.md"
+      ]
+    },
+    {
+      "t": "Testi, caratteri e bit",
+      "icon": "🔤",
+      "badge": "Manipolatore di testi",
+      "files": [
+        "10-string.md",
+        "11-char-stringbuilder.md",
+        "11b-bit-ternario.md"
+      ]
+    },
+    {
+      "t": "Ricorsione, debug e progetto",
+      "icon": "🐞",
+      "badge": "Risolutore",
+      "files": [
+        "12-ricorsione.md",
+        "13-debug-compilare.md",
+        "14-progetto-voti.md"
+      ]
+    }
   ]
 }

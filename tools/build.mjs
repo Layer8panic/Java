@@ -26,7 +26,12 @@ export function loadCourses() {
         const file = path.join(dir, d, f);
         if (!fs.existsSync(file)) { if (process.env.DRAFT) { console.warn(`  (manca ${rel(file)})`); return; } throw new Error(`manca il file ${rel(file)}`); }
         const L = parseLesson(fs.readFileSync(file, 'utf8'), rel(file));
-        L.id = L.id || `${C.id}-${String(C.lessons.length + 1).padStart(2, '0')}`;
+        // id stabile: le lezioni senza «id:» sono numerate in ordine; quelle aggiunte dopo hanno un id proprio,
+        // così i progressi salvati degli studenti non si spostano
+        const autoId = !L.id;
+        L.id = L.id || `${C.id}-${String(C.lessons.filter(x => x.autoId).length + 1).padStart(2, '0')}`;
+        if (!L.id.startsWith(C.id + '-') || C.lessons.some(x => x.id === L.id)) throw new Error(`${rel(file)}: id «${L.id}» non valido o ripetuto`);
+        L.autoId = autoId;
         L.m = mi; L.file = rel(file);
         C.lessons.push(L);
       });

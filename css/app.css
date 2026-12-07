@@ -421,3 +421,5 @@ body[data-engine="remote"] #btnTrace{display:none}
 /* comparsa morbida del passo corrente */
 @keyframes stepIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .item.cur,.item.ex[tabindex]{animation:stepIn .28s ease-out}
+details.stdin .args-l{display:block;font-size:.8rem;color:var(--muted);margin:.1em 0 .2em}
+details.stdin input#argsIn{width:100%;font-family:var(--mono);font-size:.86rem;border:1px solid var(--line);border-radius:8px;padding:.4em .55em;background:var(--ed-bg);color:var(--ed-text);margin:0 0 .5em;min-height:36px}
