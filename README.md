@@ -1,6 +1,6 @@
 # Java Academy · da zero a esperto
 
-Corso completo e interattivo di **Java in italiano**, che funziona nel browser senza installare nulla. Parte da chi non ha mai scritto una riga di codice e arriva fino al livello esperto: oggetti, collezioni, stream, generics, concorrenza, JVM e Java moderno.
+Corso completo e interattivo di **Java in italiano**, che funziona nel browser senza installare nulla. Parte da chi non ha mai scritto una riga di codice e arriva fino alle applicazioni complete: oggetti, strutture dati, file, interfacce grafiche, database, web e app Android. Copre tutti gli argomenti del libro di testo *Syntax – Linguaggio Java* (Atlas, Tomo B), con spiegazioni, esempi ed esercizi originali.
 
 Lezioni da **circa 20 minuti**, la durata di una sessione di attenzione piena: ogni lezione si completa in una seduta, e un timer propone una pausa di 5 minuti ogni 20.
 
@@ -10,10 +10,27 @@ Lezioni da **circa 20 minuti**, la durata di una sessione di attenzione piena: o
 
 | # | Corso | Lezioni | Livello | Esecuzione del codice |
 |---|---|---|---|---|
-| 1 | Fondamenti | 29 | principiante assoluto | interprete Java didattico nel browser, tutor passo passo |
-| 2 | Metodi e dati | 14 | base | JDK reale (javac + java) |
+| 1 | Fondamenti | 31 | principiante assoluto | interprete Java didattico nel browser, tutor passo passo |
+| 2 | Metodi e dati | 16 | base | JDK reale (javac + java) |
+| 3 | Classi e oggetti | 14 | intermedio | JDK reale |
+| 4 | Strutture di dati e file | 13 | avanzato | JDK reale |
+| 5 | Interfacce grafiche ed eventi | 9 | avanzato | JDK reale (le finestre si compilano online e si aprono sul tuo computer) |
+| 6 | Database, web e app | 7 | avanzato | JDK reale (JDBC si compila online; servlet, JSP e Android si leggono e si provano negli IDE) |
 
-I corsi successivi (programmazione a oggetti, eccezioni e file, collezioni e algoritmi, Java moderno e professionale, avanzato, esperto) seguono lo stesso formato e si aggiungono come cartelle in `content/`.
+### Corrispondenza con il libro
+
+| Capitolo del libro | Dove si trova |
+|---|---|
+| 1. Java: argomenti da riga di comando, operatori sui bit, ternario, javadoc, eccezioni, input con BufferedReader, strutture di controllo, array | Corso 1 (lezioni su eccezioni e BufferedReader), Corso 2 (argomenti, bit e ternario), Corso 3 (javadoc) |
+| 2. Classi e oggetti: classi, costruttori, information hiding, ereditarietà, polimorfismo, classi astratte, interfacce, librerie | Corso 3 |
+| 3. Strutture di dati e file: Vector, garbage collector, pila, coda, lista concatenata, albero binario, flussi, file di testo e strutturati, StringTokenizer, Collection framework | Corso 4 |
+| 4. Interfacce grafiche: AWT, Swing, layout, componenti, JavaFX, editor visuali | Corso 5, modulo 1 e lezione su JavaFX |
+| 5. Eventi: modello a delega, listener, adapter, MVC, Graphics | Corso 5, moduli 2 e 3 |
+| 6. Database: SQL, JDBC, PreparedStatement, transazioni | Corso 6, modulo 1 (con il pattern DAO) |
+| 7. Applicazioni web: HTTP, servlet, JSP | Corso 6, modulo 2 |
+| 8-9. Android: activity, layout, eventi, ciclo di vita | Corso 6, modulo 3 |
+
+Online il codice gira su una macchina senza schermo, senza rete e senza thread aggiuntivi: le finestre Swing e il disegno con Graphics si compilano ma non si aprono (l'app lo spiega e i passi guidati controllano che il codice compili). Per questo ogni lezione su grafica, database e web ha la parte di logica (eventi, modello MVC, query, HTTP, escape HTML, ciclo di vita) eseguibile e verificata da test.
 
 Ogni lezione ha lo stesso ritmo: **capisci** (spiegazione breve con esempi eseguibili con un clic), **prova** (domande con spiegazione degli errori), **dimostra** (una sfida verificata da test automatici). Il Corso 1 ha in più un tutor che controlla ogni passo mentre scrivi e spiega gli errori in italiano.
 
@@ -43,6 +60,7 @@ Dal Corso 2 il codice viene compilato ed eseguito da un vero **JDK 25** tramite 
 - tema chiaro/scuro, alto contrasto, testo ingrandibile, modalità leggibile per la dislessia, riduzione delle animazioni, piena navigazione da tastiera e screen reader;
 - layout a schede per smartphone, barra dei simboli di Java sopra la tastiera;
 - installabile come app (PWA) e utilizzabile offline per il Corso 1;
+- argomenti da riga di comando nel riquadro dell'input (passati davvero a `main`);
 - link diretti alle lezioni (`?c=c2&l=3`).
 
 ## Struttura del progetto

@@ -119,11 +119,13 @@ npm run build     # rigenera js/catalog.js e js/content/*.js
 npm test          # compila ed esegue tutto (serve un JDK >= 21)
 ```
 
-Il confronto degli output ignora gli spazi a fine riga e le righe vuote finali. Gli esempi che scrivono file vengono eseguiti nella cartella temporanea `.cache/run`.
+Il confronto degli output ignora gli spazi a fine riga e le righe vuote finali. Ogni esecuzione dei test avviene in una cartella vuota tutta sua dentro `.cache/run` (come online), quindi i programmi che scrivono file devono crearli e rileggerli nella stessa esecuzione.
 
 ## Note sui passi «esegui»
 
 Se il passo chiede di modificare l'esempio, scrivi dentro il blocco `:::run` la versione modificata in un blocco ```` ```java solution ````: è quella che carica «Fallo per me», e i test verificano che il suo output contenga `expect`. Altrimenti il pulsante «Fallo per me» di un passo `:::run` carica nell'editor l'esempio `java run` della **stessa sezione** il cui output contiene il testo di `expect` (o l'ultimo esempio della sezione) e lo esegue. Metti quindi sempre l'esempio giusto prima del blocco `:::run`.
+
+Per i programmi grafici (Swing, Graphics) che online non possono aprire finestre usa al posto di `expect` la riga `compila: testo`: il passo è superato quando javac accetta il codice e il codice contiene `testo` (che può mancare). Gli esempi grafici si scrivono come ```` ```java run noverify ````: i test li compilano senza eseguirli. Il codice che richiede librerie esterne al JDK (JavaFX, Jakarta Servlet, Android) va in blocchi ```` ```java ```` solo da leggere.
 
 Il ripasso lampo all'inizio di ogni lezione riusa le domande `:::quiz` delle lezioni precedenti: scrivi domande che si capiscono anche da sole (evita «E se…», «il programma qui sopra», ecc., che vengono escluse dal ripasso).
 

@@ -1,0 +1,282 @@
+---
+title: App Android
+goal: Conoscere la struttura di un'app Android, le activity e il loro ciclo di vita, layout e gestione degli eventi.
+minutes: 25
+---
+
+## Android e Java
+**Android** è il sistema operativo per dispositivi mobili più diffuso. Le app si scrivono in **Java** o in **Kotlin** (il linguaggio oggi consigliato da Google, che gira sulla stessa piattaforma e usa le stesse librerie) con **Android Studio**, che include l'emulatore per provarle senza telefono.
+
+Un'app è fatta di:
+
+| Parte | Che cos'è |
+|---|---|
+| **Activity** | una schermata con la sua logica (una classe Java) |
+| **layout** | il disegno della schermata, in XML (`res/layout/activity_main.xml`) |
+| **risorse** | testi, colori, immagini in `res/` (`res/values/strings.xml` per le traduzioni) |
+| **Manifest** | `AndroidManifest.xml`: nome dell'app, activity, permessi (Internet, fotocamera…) |
+| **Intent** | il messaggio per aprire un'altra activity o un'altra app |
+
+## Layout e activity
+Il layout in XML, simile all'FXML di JavaFX:
+
+```xml
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="16dp">
+
+    <EditText android:id="@+id/nome" android:hint="Il tuo nome"
+        android:layout_width="match_parent" android:layout_height="wrap_content"/>
+    <Button android:id="@+id/saluta" android:text="Saluta"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+    <TextView android:id="@+id/risposta"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+</LinearLayout>
+```
+
+E l'activity, in Java:
+
+```java
+public class MainActivity extends AppCompatActivity {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);              // carica il layout
+
+        EditText nome = findViewById(R.id.nome);              // collega i componenti
+        TextView risposta = findViewById(R.id.risposta);
+        Button saluta = findViewById(R.id.saluta);
+
+        saluta.setOnClickListener(v -> {                      // lo stesso modello a eventi di Swing
+            String n = nome.getText().toString().trim();
+            if (n.isEmpty()) {
+                nome.setError("Scrivi il nome");
+            } else {
+                risposta.setText(getString(R.string.saluto, n));
+            }
+        });
+    }
+}
+```
+
+`R` è una classe generata automaticamente: `R.layout.activity_main` e `R.id.nome` sono i riferimenti alle risorse.
+
+> Questo codice usa le librerie di Android, che non fanno parte del JDK: si prova in Android Studio, con l'emulatore o con il tuo telefono collegato.
+
+## Il ciclo di vita di un'activity
+Su un telefono l'utente cambia app di continuo, riceve chiamate, ruota lo schermo. Il sistema avvisa l'activity con dei metodi di callback:
+
+```text
+          onCreate ──▶ onStart ──▶ onResume ──▶ [ ATTIVA: l'utente la usa ]
+                                     ▲                    │ arriva una chiamata
+                                     │                    ▼
+                                     └───────────────  onPause
+                                       torna l'utente     │ non più visibile
+                                                          ▼
+              onRestart ◀────────────────────────────  onStop
+                                                          │ chiusa o memoria scarsa
+                                                          ▼
+                                                      onDestroy
+```
+
+| Callback | Cosa fare |
+|---|---|
+| `onCreate` | preparare il layout e i listener (una volta) |
+| `onResume` / `onPause` | avviare e fermare ciò che serve solo quando è in primo piano (fotocamera, animazioni) |
+| `onStop` | salvare i dati (l'app potrebbe essere chiusa dal sistema senza avvisi) |
+| `onDestroy` | liberare le risorse |
+
+>! Quando ruoti lo schermo, Android **distrugge e ricrea** l'activity: i dati che erano solo negli attributi vanno persi, se non li salvi (in `onSaveInstanceState` o in un ViewModel).
+
+:::quiz
+? Arriva una telefonata mentre usi l'app. Quale callback viene chiamata per prima?
++ onPause
+- onStop
+- onDestroy
+> L'activity perde il primo piano: onPause; se non è più visibile anche onStop.
+:::
+
+## Il ciclo di vita come macchina a stati
+Il ciclo di vita è una **macchina a stati**: un insieme di stati e di transizioni permesse. Possiamo modellarla in Java puro con un `enum`:
+
+```java run
+enum Stato { CREATA, AVVIATA, ATTIVA, IN_PAUSA, FERMATA, DISTRUTTA }
+
+public class Main {
+    public static void main(String[] args) {
+        Stato s = Stato.CREATA;
+        System.out.println(s + " ordine=" + s.ordinal());
+        for (Stato x : Stato.values()) {
+            System.out.print(x.name().toLowerCase() + " ");
+        }
+        System.out.println();
+        System.out.println(Stato.valueOf("ATTIVA") == Stato.ATTIVA);
+    }
+}
+```
+
+```output
+CREATA ordine=0
+creata avviata attiva in_pausa fermata distrutta 
+true
+```
+
+:::run
+Premi **▶ Prova nell'editor** e stampa quanti stati ha l'enum con `Stato.values().length`.
+expect: 6
+
+```java solution
+enum Stato { CREATA, AVVIATA, ATTIVA, IN_PAUSA, FERMATA, DISTRUTTA }
+
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(Stato.values().length);
+    }
+}
+```
+:::
+
+## Sfida
+:::sfida
+Simula il sistema Android: l'activity parte da **non creata**. Ogni riga è un evento dell'utente o del sistema; stampa le callback chiamate, nell'ordine giusto, una per riga.
+
+- `apri`: da non creata → `onCreate`, `onStart`, `onResume`; da fermata → `onRestart`, `onStart`, `onResume`
+- `chiamata` (l'app va in secondo piano ma resta visibile): da attiva → `onPause`
+- `fine chiamata`: da in pausa → `onResume`
+- `home` (l'app non è più visibile): da attiva → `onPause`, `onStop`; da in pausa → `onStop`
+- `ruota`: da attiva → `onPause`, `onStop`, `onDestroy`, poi `onCreate`, `onStart`, `onResume` (l'activity viene ricreata)
+- `chiudi`: da attiva → `onPause`, `onStop`, `onDestroy`; da fermata → `onDestroy`
+- ogni evento non permesso nello stato corrente → `Ignorato: evento (stato)` con lo stato in minuscolo
+
+Alla fine stampa `Stato finale: …`.
+
+```java starter
+import java.util.Scanner;
+
+enum Stato { NON_CREATA, ATTIVA, IN_PAUSA, FERMATA, DISTRUTTA }
+
+public class Main {
+    static Stato s = Stato.NON_CREATA;
+
+    static void cb(String... nomi) {
+        for (String n : nomi) System.out.println(n);
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        while (in.hasNextLine()) {
+            String ev = in.nextLine().trim();
+            if (ev.isEmpty()) continue;
+            // gestisci l'evento in base allo stato
+        }
+        System.out.println("Stato finale: " + s.name().toLowerCase());
+    }
+}
+```
+
+```test
+apri
+chiamata
+home
+apri
+ruota
+chiamata
+fine chiamata
+chiudi
+apri
+>>>
+onCreate
+onStart
+onResume
+onPause
+onStop
+onRestart
+onStart
+onResume
+onPause
+onStop
+onDestroy
+onCreate
+onStart
+onResume
+onPause
+onResume
+onPause
+onStop
+onDestroy
+Ignorato: apri (distrutta)
+Stato finale: distrutta
+```
+
+```test
+chiamata
+apri
+apri
+>>>
+Ignorato: chiamata (non_creata)
+onCreate
+onStart
+onResume
+Ignorato: apri (attiva)
+Stato finale: attiva
+```
+
+hint: Scrivi uno `switch (ev)` e dentro ogni caso controlla lo stato con degli `if`; quando la transizione è permessa chiama `cb(…)` e aggiorna `s`.
+hint: Tieni un `boolean ok = false;` messo a true quando l'evento è stato gestito; se resta false stampa `Ignorato`.
+
+```java solution
+import java.util.Scanner;
+
+enum Stato { NON_CREATA, ATTIVA, IN_PAUSA, FERMATA, DISTRUTTA }
+
+public class Main {
+    static Stato s = Stato.NON_CREATA;
+
+    static void cb(String... nomi) {
+        for (String n : nomi) System.out.println(n);
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        while (in.hasNextLine()) {
+            String ev = in.nextLine().trim();
+            if (ev.isEmpty()) continue;
+            boolean ok = false;
+            switch (ev) {
+                case "apri" -> {
+                    if (s == Stato.NON_CREATA) { cb("onCreate", "onStart", "onResume"); s = Stato.ATTIVA; ok = true; }
+                    else if (s == Stato.FERMATA) { cb("onRestart", "onStart", "onResume"); s = Stato.ATTIVA; ok = true; }
+                }
+                case "chiamata" -> {
+                    if (s == Stato.ATTIVA) { cb("onPause"); s = Stato.IN_PAUSA; ok = true; }
+                }
+                case "fine chiamata" -> {
+                    if (s == Stato.IN_PAUSA) { cb("onResume"); s = Stato.ATTIVA; ok = true; }
+                }
+                case "home" -> {
+                    if (s == Stato.ATTIVA) { cb("onPause", "onStop"); s = Stato.FERMATA; ok = true; }
+                    else if (s == Stato.IN_PAUSA) { cb("onStop"); s = Stato.FERMATA; ok = true; }
+                }
+                case "ruota" -> {
+                    if (s == Stato.ATTIVA) { cb("onPause", "onStop", "onDestroy", "onCreate", "onStart", "onResume"); ok = true; }
+                }
+                case "chiudi" -> {
+                    if (s == Stato.ATTIVA) { cb("onPause", "onStop", "onDestroy"); s = Stato.DISTRUTTA; ok = true; }
+                    else if (s == Stato.FERMATA) { cb("onDestroy"); s = Stato.DISTRUTTA; ok = true; }
+                }
+            }
+            if (!ok) System.out.println("Ignorato: " + ev + " (" + s.name().toLowerCase() + ")");
+        }
+        System.out.println("Stato finale: " + s.name().toLowerCase());
+    }
+}
+```
+:::
+
+:::recap
+- Un'app Android: activity (logica in Java o Kotlin), layout XML, risorse, Manifest, Intent.
+- setContentView carica il layout, findViewById collega i componenti, setOnClickListener gestisce i tocchi.
+- Ciclo di vita: onCreate, onStart, onResume, onPause, onStop, onRestart, onDestroy.
+- La rotazione dello schermo ricrea l'activity: i dati vanno salvati.
+- Un enum con le transizioni permesse modella una macchina a stati.
+:::

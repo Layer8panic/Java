@@ -1,0 +1,10 @@
+{
+  "id": "c6", "title": "Database, web e app", "icon": "🌐", "level": "Avanzato",
+  "desc": "Java fuori dalla console: database con JDBC e il pattern DAO, il protocollo HTTP, servlet e JSP per le applicazioni web, le basi delle app Android.",
+  "skills": ["interrogare un database con JDBC e PreparedStatement", "difendersi dalla SQL injection", "separare l'accesso ai dati con il pattern DAO", "capire richieste e risposte HTTP", "conoscere servlet, JSP e il loro ciclo di vita", "conoscere la struttura e il ciclo di vita di un'app Android"],
+  "modules": [
+    { "t": "Database con JDBC", "icon": "🗄️", "badge": "Interrogatore di database", "files": ["01-database.md", "02-prepared.md", "03-dao.md"] },
+    { "t": "Applicazioni web", "icon": "🌐", "badge": "Sviluppatore web", "files": ["04-http.md", "05-servlet-jsp.md"] },
+    { "t": "App e progetto finale", "icon": "📱", "badge": "Sviluppatore completo", "files": ["06-android.md", "07-progetto-biblioteca.md"] }
+  ]
+}
