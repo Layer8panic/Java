@@ -49,7 +49,7 @@ public class Main {
 }
 ```
 
->! **Qui online non c'è uno schermo.** Il compilatore online compila il codice (così scopri subito gli errori), ma all'esecuzione Java segnala `HeadlessException`: non può aprire finestre. Per vedere la finestra copia il programma sul tuo computer, salvalo come `Main.java` e lancia `java Main.java`, oppure usa un IDE come NetBeans, IntelliJ IDEA o Visual Studio Code.
+>! **Qui online non c'è uno schermo.** Il compilatore online compila il codice (così scopri subito gli errori), ma all'esecuzione si ferma con un errore (`HeadlessException`, oppure un errore sui thread): non può aprire finestre. Per vedere la finestra copia il programma sul tuo computer, salvalo come `Main.java` e lancia `java Main.java`, oppure usa un IDE come NetBeans, IntelliJ IDEA o Visual Studio Code.
 
 Tre dettagli importanti:
 
@@ -92,7 +92,7 @@ public class Main {
 ```
 
 :::run
-Premi **▶ Prova nell'editor** sul primo esempio ed esegui: leggi la spiegazione dell'errore che ricevi online. Poi aggiungi al pannello un secondo pulsante `Esci` ed esegui di nuovo: il passo è superato quando il programma si compila.
+Premi **▶ Prova nell'editor** sull'esempio della prima finestra (quello con `invokeLater`) ed esegui: leggi la spiegazione dell'errore che ricevi online. Poi aggiungi al pannello un secondo pulsante `Esci` ed esegui di nuovo: il passo è superato quando il programma si compila.
 compila: "Esci"
 
 ```java solution
