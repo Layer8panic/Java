@@ -88,6 +88,7 @@ async function buildKotlin(code, h) {
 }
 const builds = new Map();
 async function build(code, lang) {
+  if (lang === 'kotlin') code = RCTX.JavaRemote.ktSource(code);   // lo stesso sorgente che l'app manda a Compiler Explorer
   const h = crypto.createHash('sha1').update((lang || '') + code).digest('hex').slice(0, 16);
   if (builds.has(h)) return builds.get(h);
   if (lang === 'kotlin') { const pr = buildKotlin(code, h); builds.set(h, pr); return pr; }
@@ -108,7 +109,8 @@ async function build(code, lang) {
 // ogni esecuzione ha una cartella vuota tutta sua, come online: i file scritti non si pestano i piedi
 const exec = async (b, stdin) => {
   const cwd = fs.mkdtempSync(path.join(RUNDIR, 'r'));
-  try { return await run(JAVA, ['-Xss8m', '-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-cp', b.cp || b.dir, b.cls], { stdin, timeout: 30000, cwd }); }
+  // stesso stack della JVM di Compiler Explorer (-Xss136K): i programmi che lo esauriscono online falliscono anche qui
+  try { return await run(JAVA, [`-Xss${process.env.TEST_XSS || '136k'}`, '-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-cp', b.cp || b.dir, b.cls], { stdin, timeout: 30000, cwd }); }
   finally { fs.rmSync(cwd, { recursive: true, force: true }); }
 };
 

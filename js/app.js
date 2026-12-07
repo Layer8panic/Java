@@ -29,6 +29,7 @@ function useCourse(id) {
   const kt = isKotlin();
   $('#fileName').textContent = kt ? 'Main.kt' : 'Main.java';
   $('#code').setAttribute('aria-label', `Editor del codice ${kt ? 'Kotlin' : 'Java'}, file ${kt ? 'Main.kt' : 'Main.java'}`);
+  $('#keys').setAttribute('aria-label', `Simboli di ${kt ? 'Kotlin' : 'Java'}`);
 }
 const isKotlin = () => !!(COURSE && COURSE.lang === 'kotlin');
 const compilerName = () => isKotlin() ? 'kotlinc' : 'javac';

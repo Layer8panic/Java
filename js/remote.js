@@ -284,8 +284,18 @@ const JavaRemote = (() => {
   const KT_IDS = ['kotlinc2421', 'kotlinc2420', 'kotlinc2410', 'kotlinc2400', 'kotlinc2321', 'kotlinc2320', 'kotlinc2310', 'kotlinc2300', 'kotlinc2221', 'kotlinc2100'];
   let ktId = null;
   try { ktId = localStorage.getItem('javaacademy.gbkt') || null; } catch (e) { }
+  // Compiler Explorer avvia la JVM con -Xss136K e non concede altri thread: le classi «facciata» della libreria
+  // standard di Kotlin (CollectionsKt, StringsKt…) ereditano da una catena di 10-13 classi, e caricarle in un colpo
+  // solo esaurisce lo stack (StackOverflowError su listOf, split…). Le si carica prima dal basso, una per volta,
+  // con una proprietà di primo livello aggiunta in fondo al file: viene inizializzata prima che parta main.
+  // In fondo al file non sposta i numeri di riga del codice dello studente.
+  const KT_PRELOAD_NAMES = 'collections.CollectionsKt__CollectionsJVMKt collections.CollectionsKt__CollectionsKt collections.CollectionsKt__IterablesKt collections.CollectionsKt__IteratorsJVMKt collections.CollectionsKt__IteratorsKt collections.CollectionsKt__MutableCollectionsJVMKt collections.CollectionsKt__MutableCollectionsKt collections.CollectionsKt__ReversedViewsKt collections.CollectionsKt___CollectionsJvmKt collections.CollectionsKt___CollectionsKt collections.CollectionsKt collections.ArraysKt__ArraysJVMKt collections.ArraysKt__ArraysKt collections.ArraysKt___ArraysJvmKt collections.ArraysKt___ArraysKt collections.ArraysKt text.StringsKt__AppendableKt text.StringsKt__IndentKt text.StringsKt__RegexExtensionsJVMKt text.StringsKt__RegexExtensionsKt text.StringsKt__StringBuilderJVMKt text.StringsKt__StringBuilderKt text.StringsKt__StringNumberConversionsJVMKt text.StringsKt__StringNumberConversionsKt text.StringsKt__StringsJVMKt text.StringsKt__StringsKt text.StringsKt___StringsJvmKt text.StringsKt___StringsKt text.StringsKt collections.MapsKt__MapWithDefaultKt collections.MapsKt__MapsJVMKt collections.MapsKt__MapsKt collections.MapsKt___MapsJvmKt collections.MapsKt___MapsKt collections.MapsKt collections.SetsKt__SetsJVMKt collections.SetsKt__SetsKt collections.SetsKt___SetsKt collections.SetsKt sequences.SequencesKt__SequenceBuilderKt sequences.SequencesKt__SequencesJVMKt sequences.SequencesKt__SequencesKt sequences.SequencesKt___SequencesJvmKt sequences.SequencesKt___SequencesKt sequences.SequencesKt ranges.RangesKt__RangesKt ranges.RangesKt___RangesKt ranges.RangesKt text.CharsKt__CharJVMKt text.CharsKt__CharKt text.CharsKt comparisons.ComparisonsKt__ComparisonsKt comparisons.ComparisonsKt___ComparisonsJvmKt comparisons.ComparisonsKt___ComparisonsKt comparisons.ComparisonsKt collections.GroupingKt__GroupingJVMKt collections.GroupingKt__GroupingKt collections.GroupingKt'.split(' ').map(n => '"kotlin.' + n + '"');
+  const KT_PRELOAD = '\n\nprivate val javaAcademyPreload__: Int = run {\n    val l = ClassLoader.getSystemClassLoader()\n    for (c in arrayOf(' + KT_PRELOAD_NAMES.join(', ') +
+    ')) { try { Class.forName(c, false, l) } catch (e: Throwable) { } }\n    0\n}\n';
+  const ktSource = code => code + KT_PRELOAD;
   async function godboltKotlin(code, stdin, signal, args) {
-    const body = JSON.stringify({ source: code, lang: 'kotlin', allowStoreCodeDebug: false,
+    const righe = code.split('\n').length;
+    const body = JSON.stringify({ source: ktSource(code), lang: 'kotlin', allowStoreCodeDebug: false,
       options: { userArguments: '', executeParameters: { args, stdin }, compilerOptions: { executorRequest: true, skipAsm: true }, filters: { execute: true }, tools: [], libraries: [] } });
     const ids = ktId ? [ktId, ...KT_IDS.filter(x => x !== ktId)] : KT_IDS;
     let j = null, lastErr = null;
@@ -296,6 +306,8 @@ const JavaRemote = (() => {
     if (!j) throw lastErr || new Error('nessun compilatore');
     const b = j.buildResult || {};
     const comp = fromLines([...(b.stdout || []), ...(b.stderr || [])].map(x => x.text), 'kotlin');
+    comp.diags = comp.diags.filter(d => !(d.line > righe && d.sev !== 'error'));   // avvisi sul codice aggiunto in fondo
+    comp.diags.forEach(d => { if (d.line > righe) d.line = righe; });              // es. una graffa non chiusa
     const so = j.stdout || [];
     const out = so.map(x => x.text).join('\n');
     const err = (j.stderr || []).map(x => String(x.text).replace(ANSI, '')).join('\n');
@@ -350,5 +362,5 @@ const JavaRemote = (() => {
     if (r.built) { if (cache.size > 60) cache.clear(); cache.set(key, res); }
     return res;
   }
-  return { run, explain, explainExc, prepare, wrapMain, diag };
+  return { run, explain, explainExc, prepare, wrapMain, diag, ktSource };
 })();
