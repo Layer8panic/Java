@@ -149,6 +149,13 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Persistenza** (persistence): la conservazione dei dati dopo la chiusura del programma, per esempio su file.
+- **Formato di salvataggio** (file format): il modo in cui i dati sono scritti nel file, che chi li rilegge deve conoscere.
+- **Separazione dei livelli** (layered architecture): la divisione del programma in parti distinte per dati, logica e interfaccia.
+- **Validazione** (validation): il controllo che i dati inseriti o letti siano corretti prima di usarli.
+:::
+
 ## Sfida
 :::sfida
 Completa l'agenda: i comandi arrivano da tastiera, uno per riga, fino a `esci`.

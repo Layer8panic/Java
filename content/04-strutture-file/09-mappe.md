@@ -105,6 +105,58 @@ public class Main {
 ```
 :::
 
+
+## Come funziona una tabella hash: HashMap e Hashtable
+Perché `get` è così veloce anche con milioni di chiavi? `HashMap` è una **tabella hash**: un array di «cassetti» (*bucket*). Per sapere in quale cassetto mettere una chiave, Java calcola il suo **codice hash** con `hashCode()` e lo riduce alla dimensione dell'array. Per cercare la chiave si rifà lo stesso calcolo e si guarda subito nel cassetto giusto, senza scorrere tutto: in media O(1).
+
+```text
+ chiave "Ada"  → hashCode → 2  ┐      0: [ ]
+ chiave "Bob"  → hashCode → 5  │      1: [ ]
+ chiave "Cleo" → hashCode → 2  ┘      2: [ Ada → 333…  ,  Cleo → 347… ]   ← collisione: due chiavi nello stesso cassetto
+                                      …
+                                      5: [ Bob → 320… ]
+```
+
+Quando due chiavi finiscono nello stesso cassetto c'è una **collisione**: il cassetto tiene una piccola lista e si confronta con `equals`. Per questo le chiavi devono avere `equals` e `hashCode` coerenti (lezione sulla classe Object).
+
+La versione storica di `HashMap` si chiama **`Hashtable`**: stessi metodi (`put`, `get`, `containsKey`, `remove`), ma è sincronizzata (più lenta) e non accetta `null` né come chiave né come valore. La trovi nel codice vecchio, come `Vector`.
+
+```java run
+import java.util.Hashtable;
+import java.util.Map;
+import java.util.TreeMap;
+
+public class Main {
+    public static void main(String[] args) {
+        Hashtable<String, String> rubrica = new Hashtable<>();
+        rubrica.put("Ada", "333 1111111");
+        rubrica.put("Bob", "347 2222222");
+        rubrica.put("Ada", "333 9999999");            // la chiave esiste: il numero viene sostituito
+        System.out.println(rubrica.get("Ada") + " " + rubrica.containsKey("Cleo") + " " + rubrica.size());
+        try {
+            rubrica.put("Cleo", null);
+        } catch (NullPointerException e) {
+            System.out.println("Hashtable non accetta null");
+        }
+        Map<String, String> ordinata = new TreeMap<>(rubrica);
+        System.out.println(ordinata);
+    }
+}
+```
+
+```output
+333 9999999 false 2
+Hashtable non accetta null
+{Ada=333 9999999, Bob=347 2222222}
+```
+
+:::lessico
+- **Tabella hash** (hash table): una struttura che usa il codice hash della chiave per trovare subito il posto dove è memorizzato il valore.
+- **Funzione hash** (hash function): il calcolo che trasforma una chiave in un numero, come `hashCode()`.
+- **Collisione** (collision): il caso in cui due chiavi diverse finiscono nello stesso cassetto della tabella.
+- **Coppia chiave-valore** (key-value pair): l'elemento di una mappa, formato da una chiave unica e dal valore associato.
+:::
+
 ## Sfida
 :::sfida
 Registro dei voti: ogni riga è `Nome voto`, fino a `fine`. Raggruppa i voti per studente in una `Map<String, List<Integer>>` e stampa, in ordine alfabetico, `Nome: [voti] media X.XX`. Se un voto non è un numero tra 1 e 10 stampa subito `Riga ignorata: …` con la riga intera. Infine stampa il nome dello studente con la media più alta.

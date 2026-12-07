@@ -108,6 +108,14 @@ Mettere insieme in un'unica classe i dati e le operazioni che li riguardano si c
 - una classe ben fatta si **riusa** in altri programmi;
 - chi usa l'oggetto non deve sapere come è fatto dentro: gli basta conoscere i suoi metodi (lo approfondirai nella lezione sull'information hiding).
 
+:::lessico
+- **Programmazione orientata agli oggetti** (object-oriented programming, OOP): il modo di programmare che organizza il codice in oggetti con dati e comportamenti.
+- **Classe** (class): il modello che descrive attributi e metodi comuni a tutti gli oggetti di un tipo.
+- **Oggetto** (object, instance): un esemplare concreto creato a partire da una classe.
+- **Attributo** (attribute, field): un dato che descrive lo stato di un oggetto.
+- **Incapsulamento** (encapsulation): il principio per cui dati e metodi che li usano stanno insieme nell'oggetto.
+:::
+
 ## Sfida
 :::sfida
 Completa la classe `Lampadina` con l'attributo `boolean accesa` e i metodi `accendi()`, `spegni()` e `stato()` (che stampa `Accesa` o `Spenta`). Il `main` è già scritto.

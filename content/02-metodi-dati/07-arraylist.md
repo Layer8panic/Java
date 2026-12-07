@@ -117,6 +117,14 @@ public class Main {
 
 > `ArrayList` fa parte delle **Collezioni** di Java, insieme a `HashMap`, `HashSet` e altre: le studierai a fondo nel Corso 5. Più avanti scriverai spesso `List<String> nomi = new ArrayList<>();`, usando il tipo più generale `List` a sinistra.
 
+:::lessico
+- **Lista dinamica** (dynamic list): una sequenza di elementi che cresce e si riduce durante l'esecuzione, come ArrayList.
+- **Classe wrapper** (wrapper class): la classe che rappresenta come oggetto un tipo primitivo, come Integer per int.
+- **Autoboxing** (autoboxing): la conversione automatica di un valore primitivo nel corrispondente oggetto wrapper e viceversa.
+- **Tipo generico** (generic type): un tipo che si completa indicando tra parentesi angolari il tipo degli elementi, come ArrayList<String>.
+- **Dimensione** (size): il numero di elementi presenti in una lista, letto con il metodo size().
+:::
+
 ## Sfida
 :::sfida
 Il programma legge parole finché arriva la parola `fine`. Le parole **ripetute** vanno ignorate. Alla fine stampa l'elenco e quante parole diverse ci sono.

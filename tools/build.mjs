@@ -46,7 +46,7 @@ function course1() {
   const src = fs.readFileSync(path.join(ROOT, 'js/content/c1.js'), 'utf8');
   const ctx = {}; vm.createContext(ctx);
   vm.runInContext(src + '\n;this.MODULES = MODULES; this.LESSONS = LESSONS;', ctx);
-  return { id: 'c1', title: 'Fondamenti', icon: '🚀', level: 'Principiante assoluto', engine: 'local', file: 'js/content/c1.js',
+  return { id: 'c1', title: 'Fondamenti', icon: '🚀', level: 'Principiante assoluto', engine: 'local', file: 'js/content/c1.js', lessons: ctx.LESSONS,
     desc: 'Dal primo programma ai cicli: le basi per pensare come un programmatore. Nessuna conoscenza richiesta.',
     modules: ctx.MODULES.map((m, mi) => ({ t: m.t, icon: m.icon, badge: m.badge, lessons: ctx.LESSONS.filter(l => l.m === mi).map(l => ({ id: l.id, t: l.t, min: 20 })) })) };
 }
@@ -54,23 +54,31 @@ function course1() {
 function main() {
   const courses = loadCourses();
   const ids = new Set();
-  const catalog = [course1()];
+  const c1 = course1();
+  const c1Lessons = c1.lessons; delete c1.lessons;
+  const catalog = [c1];
   catalog[0].modules.forEach(m => m.lessons.forEach(l => ids.add(l.id)));
+  // dizionario: i termini delle schede «Il linguaggio tecnico» di tutte le lezioni, con il corso e la lezione di origine
+  const lexicon = [];
+  const addLex = (cid, li, L, terms) => (terms || []).forEach(x => lexicon.push({ t: x.t, en: x.en || '', d: x.d, c: cid, l: li + 1, lt: L.t }));
+  c1Lessons.forEach((L, li) => { if (!(L.lessico && L.lessico.length)) throw new Error(`js/content/c1.js ${L.id}: manca il lessico (il linguaggio tecnico)`); addLex('c1', li, L, L.lessico); });
+  for (const C of courses) C.lessons.forEach((L, li) => addLex(C.id, li, L, L.lex));
   for (const C of courses) {
     for (const L of C.lessons) { if (ids.has(L.id)) throw new Error(`id duplicato: ${L.id} (${L.file})`); ids.add(L.id); }
     const lessons = C.lessons.map(L => {
       const o = { id: L.id, m: L.m, t: L.t, goal: L.goal, min: L.min, parts: L.parts, sfida: L.sfida, recap: L.recap, snips: L.snips };
+      if (!process.env.DRAFT && !(L.lex && L.lex.length)) throw new Error(`${L.file}: manca la scheda :::lessico (il linguaggio tecnico)`);
       return o;
     });
     const modules = C.modules.map(m => ({ t: m.t, icon: m.icon, badge: m.badge }));
-    const payload = { id: C.id, title: C.title, icon: C.icon, engine: C.engine, skills: C.skills || [], modules, lessons };
+    const payload = { id: C.id, title: C.title, icon: C.icon, engine: C.engine, lang: C.lang || 'java', skills: C.skills || [], modules, lessons };
     const js = `/* File generato da tools/build.mjs a partire da content/${C.dir}/ — non modificare a mano. */\nJAVAA.addCourse(${JSON.stringify(payload)});\n`;
     const out = path.join(ROOT, 'js/content', C.id + '.js');
     if (!CHECK) fs.writeFileSync(out, js);
-    catalog.push({ id: C.id, title: C.title, icon: C.icon, level: C.level, engine: C.engine, desc: C.desc, skills: C.skills || [], file: `js/content/${C.id}.js`,
+    catalog.push({ id: C.id, title: C.title, icon: C.icon, level: C.level, engine: C.engine, lang: C.lang || 'java', desc: C.desc, skills: C.skills || [], file: `js/content/${C.id}.js`,
       modules: C.modules.map((m, mi) => ({ t: m.t, icon: m.icon, badge: m.badge, lessons: C.lessons.filter(l => l.m === mi).map(l => ({ id: l.id, t: l.t, min: l.min })) })) });
   }
-  const catJs = `/* File generato da tools/build.mjs — non modificare a mano. */\nwindow.CATALOG = ${JSON.stringify(catalog)};\n`;
+  const catJs = `/* File generato da tools/build.mjs — non modificare a mano. */\nwindow.CATALOG = ${JSON.stringify(catalog)};\nwindow.LEXICON = ${JSON.stringify(lexicon)};\n`;
   if (!CHECK) fs.writeFileSync(path.join(ROOT, 'js/catalog.js'), catJs);
 
   // versione del service worker = hash di tutti i file statici

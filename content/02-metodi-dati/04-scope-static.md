@@ -109,6 +109,14 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Visibilità** (scope): la parte del programma in cui una variabile esiste e si può usare.
+- **Variabile locale** (local variable): una variabile dichiarata dentro un metodo o un blocco, che sparisce quando il blocco finisce.
+- **Durata** (lifetime): il periodo di esecuzione durante il quale una variabile occupa memoria.
+- **Campo statico** (static field): una variabile che appartiene alla classe ed è condivisa da tutto il programma.
+- **Oscuramento** (shadowing): la situazione in cui una variabile locale ha lo stesso nome di un campo e lo nasconde.
+:::
+
 ## Sfida
 :::sfida
 Il programma legge numeri interi finché arriva 0. Completa il metodo `registra(int x)`: deve aggiornare i campi `static` `somma` e `quanti`. Alla fine `main` stampa `Numeri: … Somma: …`.

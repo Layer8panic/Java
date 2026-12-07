@@ -19,7 +19,9 @@ Ogni lezione è pensata per **una sessione di attenzione di circa 20 minuti**: 2
 }
 ```
 
-L'ordine dei file nel JSON è l'ordine delle lezioni. L'id di ogni lezione è generato (`c9-01`, `c9-02`…) a meno che non sia indicato nel front matter: **non cambiarlo** dopo la pubblicazione, perché i progressi degli studenti sono salvati per id.
+L'ordine dei file nel JSON è l'ordine delle lezioni. L'id di ogni lezione è generato (`c9-01`, `c9-02`…) a meno che non sia indicato nel front matter: **non cambiarlo** dopo la pubblicazione, perché i progressi degli studenti sono salvati per id. Le lezioni aggiunte a un corso già pubblicato devono avere un `id:` esplicito nel front matter (per esempio `id: c6-jsp`), altrimenti la numerazione automatica delle lezioni successive cambierebbe.
+
+Un corso in Kotlin ha in più `"lang": "kotlin"`: l'editor diventa `Main.kt`, il pulsante ▶ usa il compilatore Kotlin e i test compilano esempi e soluzioni con `kotlinc` (blocchi ```` ```kotlin run ````, ```` ```kotlin starter ````, ```` ```kotlin solution ````).
 
 ## Struttura di una lezione
 
@@ -72,7 +74,13 @@ output atteso dell'esempio precedente (mostrato e verificato dai test)
 
 :::run
 Consegna di un passo «esegui e osserva».
+input: 150\n40
 expect: testo che deve comparire nell'output
+:::
+
+:::lessico
+- **Termine italiano** (termine inglese): spiegazione in una frase, da scrivere dopo che l'argomento è stato spiegato.
+- **Altro termine** (other term): un'altra spiegazione.
 :::
 
 :::sfida
@@ -107,6 +115,12 @@ hint: secondo suggerimento
 - punto 2
 :::
 ````
+
+## Il linguaggio tecnico
+
+Ogni lezione ha almeno una scheda `:::lessico` (la build si ferma se manca): va messa **dopo** la spiegazione dell'argomento, perché prima si capisce con parole semplici e poi si impara il nome preciso. Ogni riga ha il termine in grassetto, il termine inglese tra parentesi e una spiegazione di almeno 15 caratteri; nella stessa lezione un termine non si ripete. L'app mostra la scheda come passo «Il linguaggio tecnico», genera da lì un mini quiz di vocabolario e raccoglie tutti i termini nel dizionario 📘.
+
+La riga `input:` di un passo `:::run` è l'input da tastiera usato da «Fallo per me» e dai test (`\n` separa le righe).
 
 ## Note su Java
 

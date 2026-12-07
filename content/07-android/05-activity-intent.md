@@ -1,20 +1,21 @@
 ---
-title: App Android
-goal: Conoscere la struttura di un'app Android, le activity e il loro ciclo di vita, layout e gestione degli eventi.
+id: c7-activity
+title: Activity, Intent e ciclo di vita
+goal: Capire la classe Activity, passare da una schermata all'altra con gli Intent e i loro extra, aprire altre app e gestire il ciclo di vita.
 minutes: 25
 ---
 
-## Android e Java
-**Android** è il sistema operativo per dispositivi mobili più diffuso. Le app si scrivono in **Java** o in **Kotlin** (il linguaggio oggi consigliato da Google, che gira sulla stessa piattaforma e usa le stesse librerie) con **Android Studio**, che include l'emulatore per provarle senza telefono.
+## La classe Activity
+In Swing ogni finestra era un `JFrame`. In Android il ruolo del contenitore lo fa l'**Activity**: ogni schermata dell'app è una sottoclasse di `Activity` (in pratica di `AppCompatActivity`, che mantiene la compatibilità con le versioni vecchie di Android) e ridefinisce `onCreate`.
 
-Un'app è fatta di:
+Riassumendo, un'app è fatta di:
 
 | Parte | Che cos'è |
 |---|---|
 | **Activity** | una schermata con la sua logica (una classe Java) |
 | **layout** | il disegno della schermata, in XML (`res/layout/activity_main.xml`) |
-| **risorse** | testi, colori, immagini in `res/` (`res/values/strings.xml` per le traduzioni) |
-| **Manifest** | `AndroidManifest.xml`: nome dell'app, activity, permessi (Internet, fotocamera…) |
+| **risorse** | testi, colori, immagini in `res/` |
+| **Manifest** | `AndroidManifest.xml`: nome dell'app, activity, permessi |
 | **Intent** | il messaggio per aprire un'altra activity o un'altra app |
 
 ## Layout e activity
@@ -63,6 +64,64 @@ public class MainActivity extends AppCompatActivity {
 
 > Questo codice usa le librerie di Android, che non fanno parte del JDK: si prova in Android Studio, con l'emulatore o con il tuo telefono collegato.
 
+:::lessico
+- **Activity** (activity): la classe che rappresenta una schermata dell'app con la sua logica.
+- **Classe generata R** (R class): la classe creata automaticamente con i riferimenti numerici a tutte le risorse dell'app.
+- **Trovare una vista** (findViewById): collegare un componente del layout a una variabile Java tramite il suo identificativo.
+:::
+
+## Passare da una schermata all'altra: gli Intent
+Un **Intent** è una richiesta al sistema: «apri questa activity», «componi questo numero», «condividi questo testo». Quello **esplicito** indica proprio la classe da aprire; i dati da passare si aggiungono come **extra**, coppie chiave-valore:
+
+```java
+// nella prima activity, al clic su «Calcola»
+public static final String PARAM_CONSUMO = "it.scuola.carburante.CONSUMO";
+
+Intent intent = new Intent(this, ConsumoActivity.class);
+intent.putExtra(PARAM_CONSUMO, consumo);          // double
+intent.putExtra("veicolo", "Panda");              // String
+startActivity(intent);
+```
+
+```java
+// nella seconda activity
+@Override
+protected void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    setContentView(R.layout.activity_consumo);
+    Intent intent = getIntent();                                  // l'Intent che l'ha aperta
+    double consumo = intent.getDoubleExtra(MainActivity.PARAM_CONSUMO, 0);   // 0 se manca
+    String veicolo = intent.getStringExtra("veicolo");            // null se manca
+    // ...
+}
+```
+
+La seconda activity va dichiarata nel Manifest (`<activity android:name=".ConsumoActivity"/>`). Il pulsante *Indietro* la chiude e torna alla prima; da codice si chiude con `finish()`.
+
+Un Intent **implicito** invece descrive un'**azione** e lascia al sistema la scelta dell'app che la sa fare:
+
+```java
+startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:0212345678")));     // apre il tastierino con il numero
+startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.example.org")));  // apre il browser
+```
+
+`ACTION_DIAL` prepara la chiamata ma lascia all'utente il tasto verde; `ACTION_CALL` chiamerebbe subito, e per questo richiede il permesso `CALL_PHONE`.
+
+:::quiz
+? La seconda activity legge `getStringExtra("veicolo")` ma la prima non l'ha messo. Che cosa succede?
+- L'app si chiude con un errore
++ Restituisce null, che va controllato prima di usarlo
+- Restituisce una stringa vuota
+> I metodi get…Extra per gli oggetti restituiscono null se la chiave manca; quelli per i numeri restituiscono il valore predefinito passato come secondo parametro.
+:::
+
+:::lessico
+- **Intent esplicito** (explicit intent): un Intent che indica la classe precisa dell'activity da aprire.
+- **Intent implicito** (implicit intent): un Intent che descrive un'azione, come chiamare o aprire un sito, e lascia scegliere al sistema l'app adatta.
+- **Extra** (extra): un dato aggiunto a un Intent come coppia chiave-valore con `putExtra`.
+- **URI** (Uniform Resource Identifier): la stringa che identifica una risorsa, come `tel:…` o `https://…`.
+:::
+
 ## Il ciclo di vita di un'activity
 Su un telefono l'utente cambia app di continuo, riceve chiamate, ruota lo schermo. Il sistema avvisa l'activity con dei metodi di callback:
 
@@ -94,6 +153,12 @@ Su un telefono l'utente cambia app di continuo, riceve chiamate, ruota lo scherm
 - onStop
 - onDestroy
 > L'activity perde il primo piano: onPause; se non è più visibile anche onStop.
+:::
+
+:::lessico
+- **Ciclo di vita** (lifecycle): la sequenza di stati che un'activity attraversa dalla creazione alla distruzione.
+- **Metodo di callback** (callback): un metodo che non chiami tu, ma che il sistema chiama quando succede qualcosa.
+- **Primo piano** (foreground): la condizione di un'activity visibile e in uso; il contrario è il secondo piano (background).
 :::
 
 ## Il ciclo di vita come macchina a stati
@@ -134,6 +199,11 @@ public class Main {
     }
 }
 ```
+:::
+
+:::lessico
+- **Macchina a stati** (state machine): un modello fatto di stati e di transizioni permesse da uno stato all'altro.
+- **Transizione** (transition): il passaggio da uno stato a un altro, provocato da un evento.
 :::
 
 ## Sfida
@@ -274,8 +344,10 @@ public class Main {
 :::
 
 :::recap
-- Un'app Android: activity (logica in Java o Kotlin), layout XML, risorse, Manifest, Intent.
+- Ogni schermata è una sottoclasse di Activity (AppCompatActivity) che ridefinisce onCreate.
 - setContentView carica il layout, findViewById collega i componenti, setOnClickListener gestisce i tocchi.
+- Intent esplicito + putExtra per aprire un'altra activity e passarle dati; getIntent e get…Extra per leggerli.
+- Intent implicito (ACTION_DIAL, ACTION_VIEW) per chiedere un'azione a un'altra app.
 - Ciclo di vita: onCreate, onStart, onResume, onPause, onStop, onRestart, onDestroy.
 - La rotazione dello schermo ricrea l'activity: i dati vanno salvati.
 - Un enum con le transizioni permesse modella una macchina a stati.

@@ -148,6 +148,13 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Array di oggetti** (array of objects): un array i cui elementi sono riferimenti a oggetti, inizialmente tutti null.
+- **Responsabilità** (responsibility): il compito che una classe svolge nel programma.
+- **Collaborazione tra classi** (class collaboration): il lavoro comune di più classi che si chiamano i metodi a vicenda.
+- **Classe contenitore** (container class): una classe che gestisce un elenco di altri oggetti, come un registro di studenti.
+:::
+
 ## Sfida
 :::sfida
 Il programma legge dei dischi rigidi, uno per riga, nel formato `modello capacitàGB prezzo`, fino a `fine`. Completa la classe `Disco` con il metodo `double prezzoPerGB()` e stampa il modello con il **miglior rapporto prezzo/GB** (il più basso) e il suo valore con 4 decimali.

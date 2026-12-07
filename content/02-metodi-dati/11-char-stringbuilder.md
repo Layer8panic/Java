@@ -134,6 +134,14 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Carattere** (character): un singolo simbolo di testo, rappresentato dal tipo char.
+- **Codice Unicode** (Unicode code point): il numero che identifica ogni carattere nello standard Unicode.
+- **Tabella ASCII** (ASCII table): la vecchia codifica a 7 bit dei caratteri inglesi, che coincide con i primi 128 codici Unicode.
+- **StringBuilder** (StringBuilder): la classe che costruisce un testo modificabile senza creare una nuova stringa a ogni aggiunta.
+- **Concatenazione** (concatenation): l'unione di due o più testi in uno solo.
+:::
+
 ## Sfida
 :::sfida
 Il cifrario di Cesare sposta ogni lettera di 3 posti in avanti: a→d, b→e, … x→a, y→b, z→c. Leggi una riga in minuscolo e stampala cifrata; i caratteri che non sono lettere minuscole (spazi, punteggiatura) restano uguali. Usa uno `StringBuilder`.

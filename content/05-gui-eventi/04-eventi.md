@@ -172,6 +172,14 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Programmazione guidata dagli eventi** (event-driven programming): il modello in cui il programma reagisce alle azioni dell'utente invece di seguire una sequenza fissa.
+- **Evento** (event): l'oggetto che descrive qualcosa che è successo, come un clic.
+- **Sorgente dell'evento** (event source): il componente su cui l'evento si è verificato.
+- **Ascoltatore** (listener): l'oggetto registrato su un componente che riceve gli eventi e li gestisce.
+- **Classe anonima** (anonymous class): una classe senza nome scritta e istanziata in un solo punto, spesso usata per i listener.
+:::
+
 ## Sfida
 :::sfida
 Una calcolatrice a pulsanti, senza finestra: ogni riga dell'input è il pulsante premuto (`0`–`9`, `+`, `-`, `*`, `=`, `C`). Un **unico** `ActionListener` riceve tutti i clic e aggiorna il display, che viene stampato dopo ogni `=` e `C`. Regole: le cifre si accodano al numero corrente; un operatore memorizza il numero e l'operazione; `=` calcola (se non c'è un'operazione mostra il numero corrente); `C` azzera tutto e mostra 0. Dopo `=` il risultato diventa il numero corrente: un operatore lo usa, una cifra invece comincia un numero nuovo.

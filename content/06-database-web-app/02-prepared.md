@@ -110,6 +110,14 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Iniezione SQL** (SQL injection): l'attacco che inserisce comandi SQL dentro i dati scritti dall'utente.
+- **Istruzione preparata** (prepared statement): una query precompilata con segnaposto ? a cui i valori vengono passati separatamente.
+- **Segnaposto** (placeholder, bind parameter): il punto interrogativo che nella query indica dove andrà un valore.
+- **Transazione** (transaction): un gruppo di operazioni sul database che vengono confermate tutte insieme o annullate tutte.
+- **Conferma e annullamento** (commit and rollback): le operazioni che rendono definitive o cancellano le modifiche di una transazione.
+:::
+
 ## Sfida
 :::sfida
 Che cosa fa un PreparedStatement con i valori? Scrivi `static String prepara(String sql, List<String> valori)` che sostituisce ogni `?` con il valore corrispondente **messo tra apici e con gli apici interni raddoppiati** (`l'ape` → `'l''ape'`), così nessun valore può uscire dalla stringa SQL. Se il numero di `?` e di valori è diverso lancia `IllegalArgumentException("attesi N valori, ricevuti M")`. Il main legge la query (prima riga) e i valori (una riga ciascuno) fino a `fine`.

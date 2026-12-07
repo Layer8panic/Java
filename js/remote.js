@@ -77,9 +77,33 @@ const JavaRemote = (() => {
     [/^modifier (\w+) not allowed here/, n => `«${n[1]}» non si può usare qui`, ''],
     [/^invalid method declaration; return type required/, 'Manca il tipo di ritorno del metodo', 'Scrivi void se il metodo non restituisce nulla, oppure il tipo (int, String…). Se è un costruttore, il nome deve essere identico a quello della classe.'],
   ];
+  /* Spiegazioni degli errori più frequenti di kotlinc (Corso 8) */
+  const KEXPLAIN = [
+    [/^unresolved reference:? '?([\w$]+)'?/i, n => `Nome sconosciuto: «${n[1]}»`, 'Controlla l\'ortografia (maiuscole comprese) e che la variabile o la funzione sia dichiarata.'],
+    [/^type mismatch:? (?:inferred type is|actual type is) '?([^']+?)'?,? but '?([^']+?)'? was expected/i, n => `Tipi diversi: hai ${n[1]}, serve ${n[2]}`, n => /String/.test(n[1]) && /Int|Double/.test(n[2]) ? 'Per trasformare un testo in numero usa toInt() o toDouble().' : /\?/.test(n[1]) ? 'Il valore può essere null: gestiscilo con ?: oppure con un controllo if.' : 'Converti il valore con toInt(), toDouble() o toString().'],
+    [/^(?:assignment type mismatch|initializer type mismatch|argument type mismatch|type mismatch)/i, 'Tipi diversi', 'Il valore non è del tipo che la variabile o il parametro si aspetta.'],
+    [/^val cannot be reassigned|^'val' cannot be reassigned/i, 'Una val non si può riassegnare', 'Se il valore deve cambiare, dichiara la variabile con var invece di val.'],
+    [/only safe \(\?\.\) or non-null asserted \(!!\.\) calls are allowed on a nullable receiver/i, 'Il valore può essere null', 'Usa ?. (chiamata sicura), ?: (valore di riserva) oppure controlla con if (x != null).'],
+    [/^null can not be a value of a non-null type (\S+)|^null cannot be a value of a non-null type/i, 'null non è ammesso per questo tipo', 'Per permettere null aggiungi ? al tipo (per esempio String?).'],
+    [/^expecting '\)'|^expecting '\)'/i, 'Manca una parentesi tonda )', ''],
+    [/^expecting '\}'|^missing '\}'/i, 'Manca una graffa }', 'Conta le graffe aperte e chiuse.'],
+    [/^expecting an element|^expecting an expression/i, 'Manca qualcosa in questa espressione', 'Controlla operatori, virgole e parentesi.'],
+    [/^variable '(\w+)' must be initialized/i, n => `La variabile «${n[1]}» non ha ancora un valore`, 'Assegnale un valore prima di usarla.'],
+    [/^no value passed for parameter '(\w+)'/i, n => `Manca il valore per il parametro «${n[1]}»`, 'Passa tutti gli argomenti richiesti, oppure dai al parametro un valore di default.'],
+    [/^too many arguments/i, 'Troppi argomenti', 'Controlla quanti parametri ha la funzione.'],
+    [/^(?:'when' expression must be exhaustive|when' expression must be exhaustive)/i, 'Il when non copre tutti i casi', 'Aggiungi un ramo else.'],
+    [/^none of the following (?:candidates|functions) (?:is|can be) (?:applicable|called)/i, 'Nessuna versione della funzione accetta questi argomenti', 'Controlla numero e tipo degli argomenti.'],
+    [/^unresolved reference/i, 'Nome sconosciuto', 'Controlla l\'ortografia e che sia dichiarato.'],
+    [/^the integer literal does not conform to the expected type (\w+)/i, n => `Il numero intero non va bene come ${n[1]}`, 'Per un Double scrivi il numero con il punto: 5.0'],
+    [/^this class does not have a constructor|^cannot create an instance of an abstract class/i, 'Non si può creare questo oggetto così', ''],
+    [/^this type is final, so it cannot be (?:inherited from|extended)/i, 'Questa classe non si può estendere', 'In Kotlin le classi sono chiuse per default: aggiungi open davanti a class.'],
+    [/^'(\w+)' hides member of supertype '(\w+)' and needs 'override' modifier/i, n => `«${n[1]}» deve avere override`, 'Quando ridefinisci una funzione della superclasse scrivi override fun.'],
+    [/^'(\w+)' in '(\w+)' is final and cannot be overridden/i, n => `«${n[1]}» non si può ridefinire`, 'Nella superclasse la funzione deve essere open.'],
+    [/^condition type mismatch|^type mismatch: inferred type is (\w+) but Boolean was expected/i, 'La condizione deve essere vera o falsa', 'Forse hai scritto = invece di ==?'],
+  ];
   const callOr = (x, m) => typeof x === 'function' ? x(m) : x;
-  function explain(msg) {
-    for (const [re, t, tip] of EXPLAIN) { const m = msg.match(re); if (m) return { it: callOr(t, m), tip: callOr(tip, m) || '' }; }
+  function explain(msg, lang) {
+    for (const [re, t, tip] of (lang === 'kotlin' ? KEXPLAIN : EXPLAIN)) { const m = msg.match(re); if (m) return { it: callOr(t, m), tip: callOr(tip, m) || '' }; }
     return null;
   }
   /* Eccezioni a tempo di esecuzione */
@@ -113,14 +137,23 @@ const JavaRemote = (() => {
       const m = err.match(re);
       if (m) {
         // la prima riga dello stack trace che appartiene al file dello studente (non alle librerie di Java)
-        const at = err.match(/\((?:example|prog)\.java:(\d+)\)/);
+        const at = err.match(/\((?:example|prog)\.(?:java|kt):(\d+)\)/);
         return { msg: callOr(t, m), tip: callOr(tip, m) || '', line: at ? +at[1] : 0, en: first.trim() };
       }
     }
     return null;
   }
 
-  function diag(text) {
+  function diag(text, lang) {
+    if (lang === 'kotlin') {
+      // kotlinc: «example.kt:3:5: error: …» (oppure «e: file:///…/example.kt:3:5 …» nelle versioni nuove)
+      const k = text.match(/^(?:<source>|[\w./\\-]*\.kts?):(\d+):(\d+):\s*(error|warning|info):\s*(.*)$/) || text.match(/^([ew]):\s*(?:file:\/\/)?[^\s]*\.kts?:(\d+):(\d+)\s+(.*)$/);
+      if (!k) return null;
+      const d = k.length === 5 && /^[ew]$/.test(k[1]) ? { line: +k[2], col: +k[3], sev: k[1] === 'e' ? 'error' : 'warning', raw: k[4] } : { line: +k[1], col: +k[2], sev: k[3] === 'info' ? 'note' : k[3], raw: k[4] };
+      const e = explain(d.raw.replace(/\.$/, ''), 'kotlin');
+      d.msg = e ? e.it : d.raw; d.tip = e ? e.tip : ''; d.en = d.raw;
+      return d;
+    }
     const m = text.match(/^(?:<source>|[\w./\\-]*\.java):(\d+):\s*(error|warning|note):\s*(.*)$/);
     if (!m) return null;
     const d = { line: +m[1], col: 0, sev: m[2], raw: m[3] };
@@ -128,12 +161,12 @@ const JavaRemote = (() => {
     d.msg = e ? e.it : d.raw; d.tip = e ? e.tip : ''; d.en = d.raw;
     return d;
   }
-  function fromLines(lines) {
+  function fromLines(lines, lang) {
     const diags = []; const raw = [];
     let last = null;
     lines.forEach(l => {
       const t = String(l).replace(ANSI, ''); raw.push(t);
-      const d = diag(t);
+      const d = diag(t, lang);
       if (d) { if (d.sev !== 'note') { diags.push(d); last = d; } else last = null; return; }
       // javac mette sotto il messaggio la riga di codice, il segno ^ e i dettagli «symbol:», «location:»
       if (last) {
@@ -201,11 +234,25 @@ const JavaRemote = (() => {
     return wrapped;
   }
   function mainClass(code) {
-    const re = /\b(?:class|record|enum|interface)\s+(\w+)/g; let m; const names = [];
-    while ((m = re.exec(code))) names.push({ name: m[1], at: m.index });
+    // la classe che contiene main: l'ultima dichiarata al livello più esterno (profondità 0) prima di main;
+    // stringhe, caratteri e commenti non contano per le graffe
     const mainAt = code.search(/\bstatic\s+void\s+main\s*\(/);
-    let best = null; for (const x of names) if (x.at < mainAt) best = x.name;
-    return best || (names[0] && names[0].name) || 'Main';
+    const re = /\b(?:class|record|enum|interface)\s+(\w+)/y;
+    let depth = 0, best = null, first = null;
+    for (let i = 0; i < code.length; i++) {
+      const c = code[i], n = code[i + 1];
+      if (c === '/' && n === '/') { const e = code.indexOf('\n', i); i = e < 0 ? code.length : e; continue; }
+      if (c === '/' && n === '*') { const e = code.indexOf('*/', i + 2); i = e < 0 ? code.length : e + 1; continue; }
+      if (c === '"' && code.startsWith('"""', i)) { const e = code.indexOf('"""', i + 3); i = e < 0 ? code.length : e + 2; continue; }
+      if (c === '"' || c === "'") { let j = i + 1; while (j < code.length && code[j] !== c && code[j] !== '\n') j += code[j] === '\\' ? 2 : 1; i = j; continue; }
+      if (c === '{') { depth++; continue; }
+      if (c === '}') { depth = Math.max(0, depth - 1); continue; }
+      if (/[a-z]/.test(c) && (i === 0 || !/\w/.test(code[i - 1]))) {
+        re.lastIndex = i; const m = re.exec(code);
+        if (m) { if (!first) first = m[1]; if (depth === 0 && (mainAt < 0 || i < mainAt)) best = m[1]; i = re.lastIndex - 1; }
+      }
+    }
+    return best || first || 'Main';
   }
 
   async function godboltWith(id, body, signal) {
@@ -233,6 +280,28 @@ const JavaRemote = (() => {
     const built = b.code === 0 || (b.code === undefined && !comp.diags.some(d => d.sev === 'error'));
     return { built, comp, out: out && (so.length ? out + '\n' : ''), err, exit: j.code, timedOut: !!j.timedOut, ran: !!j.didExecute };
   }
+  // Kotlin (Corso 8): kotlinc di Compiler Explorer; il main è una funzione di primo livello, niente da trasformare
+  const KT_IDS = ['kotlinc2421', 'kotlinc2420', 'kotlinc2410', 'kotlinc2400', 'kotlinc2321', 'kotlinc2320', 'kotlinc2310', 'kotlinc2300', 'kotlinc2221', 'kotlinc2100'];
+  let ktId = null;
+  try { ktId = localStorage.getItem('javaacademy.gbkt') || null; } catch (e) { }
+  async function godboltKotlin(code, stdin, signal, args) {
+    const body = JSON.stringify({ source: code, lang: 'kotlin', allowStoreCodeDebug: false,
+      options: { userArguments: '', executeParameters: { args, stdin }, compilerOptions: { executorRequest: true, skipAsm: true }, filters: { execute: true }, tools: [], libraries: [] } });
+    const ids = ktId ? [ktId, ...KT_IDS.filter(x => x !== ktId)] : KT_IDS;
+    let j = null, lastErr = null;
+    for (const id of ids) {
+      try { j = await godboltWith(id, body, signal); if (ktId !== id) { ktId = id; try { localStorage.setItem('javaacademy.gbkt', id); } catch (e) { } } break; }
+      catch (e) { lastErr = e; if (!e.badId) throw e; }
+    }
+    if (!j) throw lastErr || new Error('nessun compilatore');
+    const b = j.buildResult || {};
+    const comp = fromLines([...(b.stdout || []), ...(b.stderr || [])].map(x => x.text), 'kotlin');
+    const so = j.stdout || [];
+    const out = so.map(x => x.text).join('\n');
+    const err = (j.stderr || []).map(x => String(x.text).replace(ANSI, '')).join('\n');
+    const built = b.code === 0 || (b.code === undefined && !comp.diags.some(d => d.sev === 'error'));
+    return { built, comp, out: out && (so.length ? out + '\n' : ''), err, exit: j.code, timedOut: !!j.timedOut, ran: !!j.didExecute };
+  }
   async function wandbox(code, stdin, signal, args) {
     // Wandbox salva il sorgente in prog.java ed esegue la classe prog: si rinomina la classe con il main
     const main = mainClass(code);
@@ -248,17 +317,19 @@ const JavaRemote = (() => {
   }
 
   /** Compila ed esegue. Restituisce { ok, compileError, warnings, out, err, exit, timedOut, provider, exception } */
-  async function run(code, { stdin = '', signal, args = [] } = {}) {
-    const key = JSON.stringify(args) + '\0' + stdin + '\0' + code;
+  async function run(code, { stdin = '', signal, args = [], lang = 'java' } = {}) {
+    const key = lang + '\0' + JSON.stringify(args) + '\0' + stdin + '\0' + code;
     if (cache.has(key)) return cache.get(key);
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return { ok: false, offline: true, reason: 'offline', out: '', err: '', warnings: [], errors: [] };
-    let r, provider = 'Compiler Explorer · JDK', busy = false;
-    const T = withTimeout(signal, TIMEOUT);
+    let r, provider = lang === 'kotlin' ? 'Compiler Explorer · Kotlin' : 'Compiler Explorer · JDK', busy = false;
+    const T = withTimeout(signal, lang === 'kotlin' ? TIMEOUT + 15000 : TIMEOUT);
     try {
-      try { r = await godbolt(code, stdin, T.signal, args); }
+      try { r = lang === 'kotlin' ? await godboltKotlin(code, stdin, T.signal, args) : await godbolt(code, stdin, T.signal, args); }
       catch (e) {
         if (signal && signal.aborted) throw e;
         busy = !!e.busy;
+        // Wandbox non ha Kotlin: senza Compiler Explorer non si può compilare
+        if (lang === 'kotlin') return { ok: false, offline: true, reason: T.signal.aborted ? 'timeout' : busy ? 'busy' : 'unreachable', out: '', err: '', warnings: [], errors: [] };
         try { r = await wandbox(code, stdin, T.signal, args); provider = 'Wandbox · OpenJDK'; }
         catch (e2) {
           if (signal && signal.aborted) throw e2;
@@ -272,12 +343,12 @@ const JavaRemote = (() => {
     const res = {
       ok: r.built && r.ran && !r.timedOut && r.exit === 0,
       built: r.built, provider,
-      compileError: r.built ? null : (errors[0] || { line: 0, col: 0, msg: 'Compilazione non riuscita', tip: 'Leggi il messaggio completo di javac qui sotto.', en: r.comp.raw.slice(0, 600) }),
+      compileError: r.built ? null : (errors[0] || { line: 0, col: 0, msg: 'Compilazione non riuscita', tip: `Leggi il messaggio completo di ${lang === 'kotlin' ? 'kotlinc' : 'javac'} qui sotto.`, en: r.comp.raw.slice(0, 600) }),
       errors, warnings: r.comp.diags.filter(d => d.sev === 'warning'), log: r.comp.raw,
       out: r.out || '', err: r.err || '', exit: r.exit, timedOut: r.timedOut, exception,
     };
     if (r.built) { if (cache.size > 60) cache.clear(); cache.set(key, res); }
     return res;
   }
-  return { run, explain, explainExc, prepare, wrapMain };
+  return { run, explain, explainExc, prepare, wrapMain, diag };
 })();

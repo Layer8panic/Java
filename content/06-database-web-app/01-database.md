@@ -25,6 +25,47 @@ I file vanno bene per pochi dati. Quando i dati sono tanti, condivisi da più ut
 | `UPDATE studenti SET media = 7.0 WHERE id = 2` | modifica |
 | `DELETE FROM studenti WHERE id = 3` | cancella |
 
+### Richiami di SQL
+Un database relazionale è fatto di più tabelle **collegate**. Ogni riga ha una **chiave primaria** (*primary key*) che la identifica; una **chiave esterna** (*foreign key*) in un'altra tabella punta a quella riga.
+
+```sql
+CREATE TABLE classi (
+    sigla   VARCHAR(5) PRIMARY KEY,
+    aula    VARCHAR(10)
+);
+CREATE TABLE studenti (
+    id      INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome    VARCHAR(40) NOT NULL,
+    classe  VARCHAR(5) REFERENCES classi(sigla),   -- chiave esterna
+    media   REAL
+);
+
+-- congiunzione (JOIN): i dati di due tabelle collegate
+SELECT s.nome, c.aula FROM studenti s JOIN classi c ON s.classe = c.sigla;
+
+-- funzioni di aggregazione e raggruppamento
+SELECT classe, COUNT(*) AS quanti, AVG(media) AS media_classe
+FROM studenti
+GROUP BY classe
+HAVING COUNT(*) >= 2
+ORDER BY media_classe DESC;
+```
+
+| Gruppo | Comandi | A che cosa servono |
+|---|---|---|
+| DDL (definizione) | `CREATE`, `ALTER`, `DROP` | creare e modificare la struttura delle tabelle |
+| DML (manipolazione) | `INSERT`, `UPDATE`, `DELETE` | cambiare i dati |
+| interrogazione | `SELECT` con `WHERE`, `JOIN`, `GROUP BY`, `HAVING`, `ORDER BY` | leggere i dati |
+| funzioni di aggregazione | `COUNT`, `SUM`, `AVG`, `MIN`, `MAX` | calcolare un valore su più righe |
+
+:::lessico
+- **DBMS** (Database Management System): il programma che conserva i dati, ne garantisce la coerenza e risponde alle interrogazioni SQL.
+- **Chiave primaria** (primary key): il campo (o i campi) che identifica in modo unico ogni riga di una tabella.
+- **Chiave esterna** (foreign key): un campo che contiene la chiave primaria di un'altra tabella e crea il collegamento tra le due.
+- **Congiunzione** (join): l'operazione che unisce le righe di due tabelle collegate.
+- **Interrogazione** (query): un comando SELECT che chiede dati al database.
+:::
+
 ## JDBC
 **JDBC** (*Java DataBase Connectivity*, package `java.sql`) è l'API standard per parlare con qualunque database. Il codice resta uguale; cambia solo il **driver**, una libreria (un file `.jar`) fornita da chi produce il DBMS.
 
@@ -68,6 +109,20 @@ public class Main {
     }
 }
 ```
+
+### Driver e connessione
+Ogni DBMS ha il suo **driver JDBC**, un file `.jar` da aggiungere al progetto (in NetBeans: *Libraries → Add JAR*; da terminale con `-cp`). L'**URL di connessione** dice quale driver usare e dove si trova il database:
+
+| Database | URL di connessione | Driver |
+|---|---|---|
+| SQLite | `jdbc:sqlite:scuola.db` (un file) | `sqlite-jdbc.jar` |
+| MySQL / MariaDB | `jdbc:mysql://localhost:3306/scuola` | `mysql-connector-j.jar` |
+| PostgreSQL | `jdbc:postgresql://localhost:5432/scuola` | `postgresql.jar` |
+| Microsoft Access | `jdbc:ucanaccess://C:/dati/scuola.accdb` | UCanAccess (più jar) |
+
+Per i server si passano anche utente e password: `DriverManager.getConnection(url, "utente", "password")`. Nei programmi vecchi trovi anche la riga `Class.forName("com.mysql.cj.jdbc.Driver");`, che carica il driver a mano: dal Java 6 non serve più, i driver si registrano da soli.
+
+Microsoft **Access** salva tutto il database in un unico file `.accdb`, comodo per la scuola. Java non ha un driver incluso: si usa la libreria libera **UCanAccess**, che legge e scrive i file Access anche senza avere Access installato.
 
 > Qui online non c'è nessun database né driver: il programma si compila, ma all'esecuzione `DriverManager` risponde *No suitable driver found*, e il `catch` lo mostra. Sul tuo computer scarica il driver di SQLite (`sqlite-jdbc`, un solo file `.jar`, il database è un file) e lancia `java -cp sqlite-jdbc.jar Main.java`.
 

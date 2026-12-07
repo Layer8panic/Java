@@ -134,6 +134,13 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Sovraccarico** (overloading): la presenza di più metodi con lo stesso nome ma parametri diversi.
+- **Risoluzione del sovraccarico** (overload resolution): la scelta, fatta dal compilatore, del metodo da chiamare in base agli argomenti.
+- **Argomenti variabili** (varargs): un parametro che accetta zero o più valori dello stesso tipo, ricevuti come array.
+- **Valore di default** (default value): il valore usato quando chi chiama non specifica un argomento, ottenuto in Java con un overload.
+:::
+
 ## Sfida
 :::sfida
 Scrivi due metodi `area`: `area(double lato)` per il quadrato e `area(double base, double altezza)` per il rettangolo. Il `main` legge un numero `n` di misure (1 o 2), poi le misure, e stampa `Area: …` usando il metodo giusto.

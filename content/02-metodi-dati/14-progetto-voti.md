@@ -107,6 +107,13 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Specifica** (specification): la descrizione precisa di che cosa deve fare il programma, prima di scriverlo.
+- **Progettazione dall'alto** (top-down design): il metodo che parte dal problema intero e lo divide in sottoproblemi sempre più semplici.
+- **Collaudo** (testing): la verifica del programma con dati preparati per controllare che dia i risultati attesi.
+- **Caso limite** (edge case): un dato al confine dei valori ammessi, dove gli errori sono più probabili.
+:::
+
 ## Sfida
 :::sfida
 Completa il registro. Per ogni studente stampa `Nome: media esito` (media con 2 decimali), poi `Migliore: Nome` e `Media classe: …` (media delle medie, 2 decimali). Se non c'è nessuno studente stampa solo `Registro vuoto`.

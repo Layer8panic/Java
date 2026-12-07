@@ -128,6 +128,14 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Riferimento** (reference): il valore di una variabile di tipo classe, che indica dove si trova l'oggetto in memoria.
+- **Riferimento nullo** (null reference): il valore null, che indica che la variabile non punta a nessun oggetto.
+- **Alias** (aliasing): la situazione in cui due variabili si riferiscono allo stesso oggetto.
+- **Uguaglianza tra oggetti** (object equality): il confronto del contenuto di due oggetti con equals, diverso dal confronto dei riferimenti con ==.
+- **Eccezione di puntatore nullo** (NullPointerException): l'errore causato dall'uso di un metodo o di un attributo su un riferimento null.
+:::
+
 ## Sfida
 :::sfida
 Completa il metodo `static Libro cerca(Libro[] scaffale, String titolo)` che restituisce il libro con quel titolo (confronto con `equals`) oppure `null` se non c'è. Il `main` legge un titolo e stampa `Trovato: titolo (anno)` o `Non presente`.

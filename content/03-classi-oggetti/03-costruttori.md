@@ -133,6 +133,14 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Costruttore** (constructor): il metodo speciale, con lo stesso nome della classe, eseguito quando si crea un oggetto.
+- **Istanziazione** (instantiation): la creazione di un nuovo oggetto con l'operatore new.
+- **Costruttore di default** (default constructor): il costruttore senza parametri che Java aggiunge se la classe non ne dichiara nessuno.
+- **Riferimento a sé stesso** (this): la parola chiave che indica l'oggetto corrente, usata per distinguere attributi e parametri.
+- **Concatenamento dei costruttori** (constructor chaining): la chiamata di un costruttore da un altro della stessa classe con this(...).
+:::
+
 ## Sfida
 :::sfida
 Scrivi la classe `Frazione` con attributi `num` e `den`, un costruttore `Frazione(int num, int den)` e un costruttore `Frazione(int intero)` che crea `intero/1`. Aggiungi `double valore()` e `String testo()` che restituisce per esempio `3/4`. Il `main` legge numeratore e denominatore.

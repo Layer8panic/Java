@@ -46,17 +46,51 @@ const RCTX = { localStorage: { getItem: () => null, setItem() {} } }; vm.createC
 vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/remote.js'), 'utf8') + ';this.JavaRemote=JavaRemote;', RCTX);
 const appPrepare = code => RCTX.JavaRemote.wrapMain(RCTX.JavaRemote.prepare(code), []);
 function mainClass(code) {
-  const re = /\b(?:class|record|enum|interface)\s+(\w+)/g; let m; const names = [];
-  while ((m = re.exec(code))) names.push({ name: m[1], at: m.index });
+  // la classe che contiene main: l'ultima dichiarata al livello più esterno (profondità 0) prima di main;
+  // stringhe, caratteri e commenti non contano per le graffe
   const mainAt = code.search(/\bstatic\s+void\s+main\s*\(/);
-  let best = null; for (const x of names) if (x.at < mainAt) best = x.name;
-  return best || (names[0] && names[0].name) || 'Main';
+  const re = /\b(?:class|record|enum|interface)\s+(\w+)/y;
+  let depth = 0, best = null, first = null;
+  for (let i = 0; i < code.length; i++) {
+    const c = code[i], n = code[i + 1];
+    if (c === '/' && n === '/') { const e = code.indexOf('\n', i); i = e < 0 ? code.length : e; continue; }
+    if (c === '/' && n === '*') { const e = code.indexOf('*/', i + 2); i = e < 0 ? code.length : e + 1; continue; }
+    if (c === '"' && code.startsWith('"""', i)) { const e = code.indexOf('"""', i + 3); i = e < 0 ? code.length : e + 2; continue; }
+    if (c === '"' || c === "'") { let j = i + 1; while (j < code.length && code[j] !== c && code[j] !== '\n') j += code[j] === '\\' ? 2 : 1; i = j; continue; }
+    if (c === '{') { depth++; continue; }
+    if (c === '}') { depth = Math.max(0, depth - 1); continue; }
+    if (/[a-z]/.test(c) && (i === 0 || !/\w/.test(code[i - 1]))) {
+      re.lastIndex = i; const m = re.exec(code);
+      if (m) { if (!first) first = m[1]; if (depth === 0 && (mainAt < 0 || i < mainAt)) best = m[1]; i = re.lastIndex - 1; }
+    }
+  }
+  return best || first || 'Main';
 }
 
+// Kotlin (Corso 8): il compilatore incluso in Gradle (KOTLIN_LIB = cartella con kotlin-compiler-embeddable e kotlin-stdlib)
+const KLIB = process.env.KOTLIN_LIB || '/opt/gradle-8.14.3/lib';
+const KSTD = () => { const f = fs.existsSync(KLIB) && fs.readdirSync(KLIB).find(x => /^kotlin-stdlib(-\d[\d.]*)?\.jar$/.test(x)); return f ? path.join(KLIB, f) : null; };
+let kSem = Promise.resolve(); // un kotlinc alla volta: ogni compilatore occupa molta memoria
+async function buildKotlin(code, h) {
+  const dir = path.join(CACHE, 'kt-' + h);
+  const std = KSTD();
+  if (!std) return { ok: false, err: 'kotlin-stdlib non trovata: imposta KOTLIN_LIB' };
+  if (fs.existsSync(path.join(dir, 'ok'))) return { ok: true, dir, cls: 'ProgKt', cp: dir + path.delimiter + std };
+  fs.mkdirSync(dir, { recursive: true });
+  const src = path.join(dir, 'Prog.kt');
+  fs.writeFileSync(src, code);
+  const job = kSem.then(() => run(JAVA, ['-Xss8m', '-cp', path.join(KLIB, '*'), 'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', src, '-d', dir, '-no-stdlib', '-no-reflect', '-classpath', std, '-nowarn'], { timeout: 240000 }));
+  kSem = job.catch(() => {});
+  const r = await job;
+  if (r.code !== 0) return { ok: false, err: (r.stdout + r.stderr).split('\n').filter(l => l.trim()).slice(0, 14).join('\n') };
+  fs.writeFileSync(path.join(dir, 'ok'), '');
+  return { ok: true, dir, cls: 'ProgKt', cp: dir + path.delimiter + std };
+}
 const builds = new Map();
-async function build(code) {
-  const h = crypto.createHash('sha1').update(code).digest('hex').slice(0, 16);
+async function build(code, lang) {
+  const h = crypto.createHash('sha1').update((lang || '') + code).digest('hex').slice(0, 16);
   if (builds.has(h)) return builds.get(h);
+  if (lang === 'kotlin') { const pr = buildKotlin(code, h); builds.set(h, pr); return pr; }
   const pr = (async () => {
     const dir = path.join(CACHE, h);
     const cls = mainClass(code);
@@ -74,7 +108,7 @@ async function build(code) {
 // ogni esecuzione ha una cartella vuota tutta sua, come online: i file scritti non si pestano i piedi
 const exec = async (b, stdin) => {
   const cwd = fs.mkdtempSync(path.join(RUNDIR, 'r'));
-  try { return await run(JAVA, ['-Xss8m', '-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-cp', b.dir, b.cls], { stdin, timeout: 30000, cwd }); }
+  try { return await run(JAVA, ['-Xss8m', '-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-cp', b.cp || b.dir, b.cls], { stdin, timeout: 30000, cwd }); }
   finally { fs.rmSync(cwd, { recursive: true, force: true }); }
 };
 
@@ -141,7 +175,7 @@ async function main() {
     for (const L of C.lessons) {
       L.examples.forEach((ex, k) => {
         tasks.push(async () => {
-          const b = await build(ex.code);
+          const b = await build(ex.code, C.lang);
           if (!b.ok) return `✖ ${L.file} esempio ${k + 1} non compila:\n${b.err}`;
           if (ex.noverify || ex.out === undefined) return null;
           const r = await exec(b, ex.stdin || '');
@@ -151,17 +185,17 @@ async function main() {
       });
       (L.runs || []).forEach((rn, k) => {
         tasks.push(async () => {
-          const b = await build(rn.code);
+          const b = await build(rn.code, C.lang);
           if (!b.ok) return `✖ ${L.file} soluzione del passo «esegui» ${k + 1} non compila:\n${b.err}`;
           if (rn.gui) return rn.has && !rn.code.includes(rn.has) ? `✖ ${L.file} passo «esegui» ${k + 1}: la soluzione non contiene «${rn.has}»` : null;
-          const r = await exec(b, '');
+          const r = await exec(b, rn.stdin ? rn.stdin.replace(/\n?$/, '\n') : '');
           if (rn.expect !== undefined && !norm(r.stdout).includes(norm(rn.expect))) return `✖ ${L.file} passo «esegui» ${k + 1}: l'output non contiene «${rn.expect}»\n${r.stdout}${r.stderr}`;
           return null;
         });
       });
       tasks.push(async () => {
         const s = L.sfida;
-        const b = await build(s.sol);
+        const b = await build(s.sol, C.lang);
         if (!b.ok) return `✖ ${L.file} soluzione della sfida non compila:\n${b.err}`;
         const errs = [];
         for (const [k, t] of s.tests.entries()) {
@@ -178,7 +212,12 @@ async function main() {
   const bad = res.filter(Boolean);
   bad.forEach(b => console.log(b));
   fail += bad.length;
-  console.log(`${bad.length ? '✖' : '✓'} JDK (javac + java): ${tasks.length - bad.length}/${tasks.length} controlli in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  console.log(`${bad.length ? '✖' : '✓'} JDK (javac + java${courses.some(C => C.lang === 'kotlin') ? ', kotlinc' : ''}): ${tasks.length - bad.length}/${tasks.length} controlli in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  // controllo del lessico: ogni scheda ha termini e spiegazioni non vuote, nessun termine ripetuto nella stessa lezione
+  for (const C of courses) for (const L of C.lessons) {
+    const seen = new Set();
+    for (const x of (L.lex || [])) { const k = x.t.toLowerCase(); if (seen.has(k)) { console.log(`✖ ${L.file}: termine «${x.t}» ripetuto nel lessico`); fail++; } seen.add(k); if (x.d.length < 15) { console.log(`✖ ${L.file}: spiegazione troppo corta per «${x.t}»`); fail++; } }
+  }
   process.exit(fail ? 1 : 0);
 }
 main();

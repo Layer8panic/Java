@@ -148,6 +148,13 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Commento di documentazione** (doc comment): il commento /** ... */ scritto prima di classi e metodi per descriverne l'uso.
+- **Etichetta javadoc** (javadoc tag): una parola come @param o @return che descrive una parte precisa del metodo.
+- **Documentazione delle API** (API documentation): le pagine HTML generate da javadoc che spiegano come usare le classi.
+- **Precondizione** (precondition): la condizione che deve essere vera prima di chiamare un metodo.
+:::
+
 ## Sfida
 :::sfida
 Scrivi e **documenta con javadoc** (almeno un commento `/** … */` con `@param` e `@return`) un metodo `static int contaVocali(String testo)` che conta le vocali (maiuscole e minuscole) di una frase, e un metodo `static int contaSpazi(String testo)`. Il `main` legge una riga e stampa i due valori.

@@ -4,23 +4,6 @@ goal: Capire a cosa servono i metodi, scriverne uno e chiamarlo più volte.
 minutes: 20
 ---
 
-## Benvenuto nel Corso 2
-Da qui in avanti il tuo codice viene compilato da un **vero compilatore Java** (`javac` del JDK 25) ed eseguito da una vera JVM, gli stessi che useresti sul tuo computer. Due differenze rispetto al Corso 1:
-
-- premi **▶ Esegui** quando vuoi compilare: il controllo non avviene più mentre scrivi;
-- se il programma legge dati con lo `Scanner`, scrivili **prima** nel riquadro **⌨️ Input del programma**, una riga per valore.
-
-Gli errori di `javac` sono in inglese: l'app li traduce e li spiega in italiano, ma ti mostra anche il messaggio originale. Imparare a leggerli è un'abilità da professionista.
-
-:::quiz
-? Dal Corso 2, quando il programma usa lo Scanner, dove si scrivono i dati?
-- Nella console mentre il programma gira
-  ! Il compilatore online esegue il programma tutto in una volta: l'input va preparato prima.
-+ Nel riquadro «Input del programma», prima di premere Esegui
-- Direttamente nel codice, dopo `nextInt()`
-> Il JDK online riceve programma e input insieme, poi restituisce l'output.
-:::
-
 ## Perché servono i metodi
 Immagina di dover stampare la stessa cornice in tre punti del programma. Copiare e incollare le stesse righe tre volte funziona, ma se poi vuoi cambiare la cornice devi correggerla in tre posti (e prima o poi ne dimentichi uno).
 
@@ -87,6 +70,14 @@ Buongiorno!
 :::run
 Prova: premi **▶ Prova nell'editor** sul secondo esempio, poi cambia il nome della chiamata in `Saluta();` (con la S maiuscola) e premi **▶ Esegui**. Leggi l'errore «cannot find symbol», rimetti la s minuscola ed esegui di nuovo finché vedi «Buongiorno!».
 expect: Buongiorno!
+:::
+
+:::lessico
+- **Metodo** (method): un blocco di istruzioni con un nome, che si esegue chiamandolo da altre parti del programma.
+- **Chiamata di metodo** (method call): l'istruzione che esegue un metodo scrivendone il nome seguito dalle parentesi.
+- **Firma del metodo** (method signature): il nome del metodo insieme al numero e al tipo dei suoi parametri.
+- **Scomposizione del problema** (decomposition): la divisione di un compito grande in compiti più piccoli, ognuno affidato a un metodo.
+- **Riuso del codice** (code reuse): la possibilità di usare più volte lo stesso codice senza riscriverlo.
 :::
 
 ## Sfida

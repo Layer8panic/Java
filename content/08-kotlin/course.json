@@ -1,0 +1,9 @@
+{
+  "id": "c8", "title": "Linguaggio Kotlin", "icon": "🟣", "level": "Avanzato", "lang": "kotlin",
+  "desc": "Un secondo linguaggio per la JVM e per Android: sintassi, val e var, tipi e null safety, funzioni e lambda, when e intervalli, array, liste e mappe, classi, data class ed ereditarietà, app Android scritte in Kotlin.",
+  "skills": ["scrivere ed eseguire programmi Kotlin", "usare val, var, i tipi e le conversioni sicure", "evitare i NullPointerException con i tipi annullabili", "scrivere funzioni con parametri predefiniti e lambda", "usare if e when come espressioni, intervalli e array", "trasformare liste e mappe con filter, map e groupBy", "scrivere classi, data class e gerarchie con open e override", "scrivere un'activity Android in Kotlin"],
+  "modules": [
+    { "t": "Le basi di Kotlin", "icon": "🟣", "badge": "Kotliner", "files": ["01-sintassi.md", "02-variabili.md", "03-null.md", "04-funzioni.md"] },
+    { "t": "Strutture, oggetti e app", "icon": "🧩", "badge": "Sviluppatore Kotlin", "files": ["05-controllo-array.md", "06-liste-mappe.md", "07-classi.md", "08-android-kotlin.md"] }
+  ]
+}

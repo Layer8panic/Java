@@ -46,6 +46,14 @@ a{color:var(--pri)}
 .sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .skip{position:absolute;left:12px;top:-60px;background:var(--pri);color:var(--on-pri);padding:10px 14px;border-radius:10px;z-index:100;text-decoration:none;font-weight:600}
 .skip:focus{top:10px}
+/* scheda «Il linguaggio tecnico» */
+.lex-intro{margin:.2em 0 .6em;color:var(--muted)}
+.lex{margin:0;display:grid;gap:.5em}
+.lex>div{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--pri);border-radius:10px;padding:.5em .75em}
+.lex dt{font-weight:700}
+.lex dd{margin:.15em 0 0}
+.lex-en{font-weight:400;font-style:italic;color:var(--muted);font-size:.9em}
+.gl-src{display:block;margin-top:.25em;font-size:.85em;color:var(--muted)}
 kbd{font-family:var(--mono);font-size:.82em;background:var(--panel2);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 .35em}
 code{font-family:var(--mono);font-size:.92em;background:var(--pri-soft);color:var(--text);padding:.05em .35em;border-radius:6px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.45em;min-height:44px;padding:.55em 1.05em;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:600;cursor:pointer;text-decoration:none;color:var(--text);transition:background .15s,transform .1s,border-color .15s}

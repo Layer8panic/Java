@@ -105,6 +105,62 @@ Premi **▶ Prova nell'editor** sul secondo esempio e togli `this.` dalla riga `
 expect: Visite: 12
 :::
 
+:::lessico
+- **Attributo** (field, instance variable): una variabile dichiarata nella classe, di cui ogni oggetto ha la propria copia.
+- **Metodo** (method): un'operazione definita nella classe, che lavora sugli attributi dell'oggetto.
+- **Membri della classe** (class members): l'insieme di attributi e metodi dichiarati in una classe.
+- **Riferimento this** (this reference): la parola che, dentro un metodo, indica l'oggetto su cui il metodo è stato chiamato.
+:::
+
+## Il diagramma delle classi UML
+Prima di scrivere il codice, le classi si **progettano** su carta. Lo standard per disegnarle è **UML** (*Unified Modeling Language*). Una classe è un rettangolo diviso in tre parti: nome, attributi, metodi.
+
+```text
+┌──────────────────────────────┐
+│          Rettangolo          │  ← nome della classe
+├──────────────────────────────┤
+│ - base : double              │  ← attributi:  visibilità nome : tipo
+│ - altezza : double           │
+├──────────────────────────────┤
+│ + area() : double            │  ← metodi:  visibilità nome(parametri) : tipo restituito
+│ + scala(fattore : double)    │
+│ + quadrato() : boolean       │
+└──────────────────────────────┘
+```
+
+| Simbolo | Visibilità in Java |
+|---|---|
+| `+` | `public` |
+| `-` | `private` |
+| `#` | `protected` |
+| `~` | nessun modificatore (visibile nel package) |
+
+I membri `static` si **sottolineano**. Tra le classi si disegnano le **relazioni**:
+
+```text
+ Studente ──────▶ Corso          associazione: uno studente conosce i suoi corsi
+ Auto ◆──────── Motore           composizione: il motore fa parte dell'auto
+ Studente ──────▷ Persona        ereditarietà: uno studente è una persona (triangolo vuoto)
+```
+
+Progettare con UML aiuta a ragionare per **astrazione**: di un oggetto del mondo reale si tengono solo le caratteristiche utili al problema. Per un registro di classe uno studente ha nome e voti; il colore degli occhi non serve.
+
+:::quiz
+? Nel diagramma UML trovi `- saldo : double`. Come lo scrivi in Java?
++ `private double saldo;`
+- `public double saldo;`
+- `double saldo();`
+> Il meno indica private; il tipo viene dopo i due punti.
+:::
+
+:::lessico
+- **UML** (Unified Modeling Language): il linguaggio grafico standard per progettare e documentare i programmi a oggetti.
+- **Diagramma delle classi** (class diagram): il disegno UML che mostra classi, attributi, metodi e relazioni.
+- **Astrazione** (abstraction): la scelta di rappresentare di un oggetto reale solo le caratteristiche utili al problema.
+- **Visibilità** (visibility, access modifier): chi può usare un membro della classe: public (+), private (-), protected (#), package (~).
+- **Composizione** (composition): la relazione in cui un oggetto è formato da altri oggetti che non esistono senza di lui.
+:::
+
 ## Sfida
 :::sfida
 Scrivi la classe `Termometro` con l'attributo `double gradi` e i metodi: `void imposta(double gradi)`, `double fahrenheit()` (F = C · 9 / 5 + 32) e `String descrizione()` che restituisce `freddo` sotto i 10 gradi, `caldo` sopra i 25, altrimenti `mite`. Il `main` legge una temperatura e stampa `°F: …` e la descrizione.

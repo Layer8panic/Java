@@ -189,6 +189,14 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Eccezione personalizzata** (custom exception): una classe di eccezione scritta dal programmatore estendendo Exception o RuntimeException.
+- **Lanciare** (throw): l'istruzione che solleva un'eccezione creata con new.
+- **Blocco finally** (finally block): il blocco eseguito sempre alla fine di un try, che ci sia stata o no un'eccezione.
+- **Try con risorse** (try-with-resources): la forma di try che chiude da sola le risorse aperte, come i file.
+- **Risorsa chiudibile** (AutoCloseable): un oggetto con il metodo close, che si può usare in un try con risorse.
+:::
+
 ## Sfida
 :::sfida
 Scrivi l'eccezione checked `VotoNonValidoException` e il metodo `static int controlla(String s) throws VotoNonValidoException`, che restituisce il voto se è un intero da 1 a 10, altrimenti lancia l'eccezione con il messaggio `voto fuori scala: X` (se è un numero) oppure `non è un voto: X` (se non lo è). Il main legge i voti fino a `fine`, stampa l'errore per quelli non validi e la media dei validi con 2 decimali (oppure `Nessun voto valido`).

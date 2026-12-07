@@ -150,6 +150,13 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Coda** (queue): una struttura dati in cui si inserisce da una parte e si preleva dall'altra.
+- **FIFO** (First In, First Out): la regola per cui il primo elemento inserito è il primo a uscire.
+- **Accodare e servire** (enqueue and dequeue): le operazioni di inserimento in fondo e di prelievo dalla testa della coda.
+- **Coda circolare** (circular buffer): una coda realizzata con un array in cui gli indici ripartono da zero arrivati alla fine.
+:::
+
 ## Sfida
 :::sfida
 Simula uno sportello. Ogni riga è un comando, fino a `fine`: `arriva Nome` mette in coda (massimo 3 persone: se è piena stampa `Coda piena, Nome se ne va`), `servi` stampa `Servito: Nome` (oppure `Nessuno in coda`). Alla fine stampa chi è ancora in attesa nell'ordine della coda, oppure `Coda vuota`.

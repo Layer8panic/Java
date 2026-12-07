@@ -16,6 +16,8 @@ Ogni tipo di evento ha la sua interfaccia listener, in `java.awt.event`:
 | `ItemListener` | `itemStateChanged` | spunta di JCheckBox, scelta in JComboBox |
 | `WindowListener` | `windowClosing`, `windowOpened`… | apertura e chiusura della finestra |
 | `FocusListener` | `focusGained`, `focusLost` | un campo riceve o perde il cursore |
+| `DocumentListener` (`javax.swing.event`) | `insertUpdate`, `removeUpdate`, `changedUpdate` | il testo di una casella cambia, a ogni carattere |
+| `ListSelectionListener` (`javax.swing.event`) | `valueChanged` | cambia la selezione in una JList o JTable |
 
 ## Le classi adapter
 Implementare `MouseListener` obbliga a scrivere **cinque** metodi, anche se te ne serve uno. Le **classi adapter** (`MouseAdapter`, `KeyAdapter`, `WindowAdapter`) implementano già tutti i metodi vuoti: le estendi e sovrascrivi solo quello che ti interessa.
@@ -128,6 +130,54 @@ public class Main {
     }
 }
 ```
+:::
+
+
+:::lessico
+- **Classe adapter** (adapter class): una classe che implementa un'interfaccia listener con metodi vuoti, da estendere sovrascrivendo solo quelli utili.
+- **Codice del tasto** (key code): il numero che identifica un tasto fisico, confrontato con le costanti `KeyEvent.VK_…`.
+- **Focus** (focus): lo stato del componente che riceve in quel momento l'input da tastiera.
+:::
+
+## Reagire mentre l'utente scrive
+Un `ActionListener` su una casella di testo scatta solo quando l'utente preme Invio. Per reagire **a ogni carattere** (contare le lettere, controllare il formato mentre si scrive, attivare un pulsante solo quando il campo è pieno) si ascolta il **documento** della casella, cioè il modello che contiene il testo, con un `DocumentListener`:
+
+```java run
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.PlainDocument;
+
+public class Main {
+    public static void main(String[] args) throws BadLocationException {
+        PlainDocument doc = new PlainDocument();          // è il modello di una JTextField: campo.getDocument()
+        doc.addDocumentListener(new DocumentListener() {
+            void aggiorna(String cosa) {
+                int n = doc.getLength();
+                System.out.println(cosa + " → " + n + " caratteri" + (n >= 8 ? " (password abbastanza lunga)" : ""));
+            }
+            public void insertUpdate(DocumentEvent e) { aggiorna("inserito"); }
+            public void removeUpdate(DocumentEvent e) { aggiorna("cancellato"); }
+            public void changedUpdate(DocumentEvent e) { }  // cambi di stile: non usato nei campi semplici
+        });
+        doc.insertString(0, "ciao", null);                // come se l'utente scrivesse
+        doc.insertString(4, "mondo", null);
+        doc.remove(0, 2);
+    }
+}
+```
+
+```output
+inserito → 4 caratteri
+inserito → 9 caratteri (password abbastanza lunga)
+cancellato → 7 caratteri
+```
+
+In un programma vero si scrive `campo.getDocument().addDocumentListener(…)`: è il modello **MVC** dentro Swing stesso, con il documento come modello e la casella come vista.
+
+:::lessico
+- **Documento** (document): il modello che contiene il testo di una casella di testo Swing, separato dal componente che lo mostra.
+- **DocumentListener** (DocumentListener): l'ascoltatore che riceve un evento a ogni inserimento o cancellazione di testo.
 :::
 
 ## Sfida

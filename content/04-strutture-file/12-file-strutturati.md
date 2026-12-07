@@ -188,6 +188,14 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **File binario** (binary file): un file che contiene dati in formato interno, non leggibile come testo.
+- **Record a lunghezza fissa** (fixed-length record): un record che occupa sempre lo stesso numero di byte nel file.
+- **Accesso diretto** (random access): la lettura o scrittura di un punto qualsiasi del file senza scorrere i precedenti.
+- **Serializzazione** (serialization): la trasformazione di un oggetto in una sequenza di byte da salvare o trasmettere.
+- **Puntatore del file** (file pointer): la posizione corrente di lettura e scrittura in un file ad accesso diretto.
+:::
+
 ## Sfida
 :::sfida
 Archivio binario di misure. Leggi da tastiera coppie `giorno valore` (int e double) fino a `0`, e scrivile in `misure.dat` con DataOutputStream (record da 12 byte: int + double). Poi, con `RandomAccessFile` in sola lettura (`"r"`), stampa il numero di record e, per ogni indice letto dopo lo 0 (fino a `-1`), il record corrispondente nel formato `giorno G: V` (V con 1 decimale) oppure `Record N inesistente`.

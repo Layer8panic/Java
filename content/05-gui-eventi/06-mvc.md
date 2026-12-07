@@ -171,6 +171,14 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Model-View-Controller** (MVC): lo schema che divide un programma in modello (dati), vista (presentazione) e controllo (gestione delle azioni).
+- **Modello** (model): la parte che contiene i dati e le regole del problema, senza grafica.
+- **Vista** (view): la parte che mostra i dati all'utente.
+- **Controllore** (controller): la parte che riceve le azioni dell'utente e aggiorna modello e vista.
+- **Osservatore** (observer): lo schema in cui un oggetto avvisa automaticamente gli interessati quando cambia.
+:::
+
 ## Sfida
 :::sfida
 Scrivi il **modello** di un gioco «indovina il numero» che potrebbe stare dietro a una finestra. La classe `Indovina` riceve il numero segreto e il massimo di tentativi; `String prova(int n)` restituisce `Troppo basso`, `Troppo alto`, `Indovinato in K tentativi!` oppure, finiti i tentativi, `Hai perso: era S`. Dopo la fine della partita ogni altra prova restituisce `Partita finita`; un numero fuori da 1..100 lancia `IllegalArgumentException` («fuori dall'intervallo») e **non conta** come tentativo. Il main (che fa da controller) legge segreto, tentativi massimi e le prove.

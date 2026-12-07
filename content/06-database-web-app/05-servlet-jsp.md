@@ -120,6 +120,14 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Servlet** (servlet): una classe Java che gira in un server web e genera la risposta alle richieste HTTP.
+- **Contenitore di servlet** (servlet container): il server, come Tomcat, che gestisce il ciclo di vita delle servlet.
+- **JSP** (Jakarta Server Pages): una pagina HTML con parti dinamiche, trasformata dal server in una servlet.
+- **Cross-site scripting** (XSS): l'attacco che inserisce codice JavaScript in una pagina attraverso dati non controllati.
+- **Escape HTML** (HTML escaping): la sostituzione dei caratteri speciali con le entità HTML per mostrarli come testo.
+:::
+
 ## Sfida
 :::sfida
 Un mini motore di template, come fanno JSP ed Expression Language: leggi un template (prima riga) con segnaposto `${nome}`, poi coppie `chiave=valore` fino a `fine`. Sostituisci ogni `${chiave}` con il valore **dopo l'escape HTML** (`&`, `<`, `>`, `"`); `${!chiave}` inserisce il valore **senza** escape (per HTML fidato); una chiave non definita diventa una stringa vuota e viene segnalata dopo il risultato con `Attenzione: chiave X non definita` (una volta per chiave, nell'ordine in cui compaiono). Un `${` senza `}` resta com'è.

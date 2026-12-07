@@ -94,6 +94,14 @@ Premi **▶ Prova nell'editor**, togli `//` davanti a `c.saldo = 1000000;` ed es
 expect: false 70.0
 :::
 
+:::lessico
+- **Occultamento delle informazioni** (information hiding): il principio che nasconde i dati interni di un oggetto e li rende accessibili solo con metodi controllati.
+- **Modificatore di accesso** (access modifier): la parola chiave, come private o public, che stabilisce chi può usare un membro.
+- **Metodo di lettura** (getter): il metodo che restituisce il valore di un attributo privato.
+- **Metodo di modifica** (setter): il metodo che cambia il valore di un attributo privato controllando che sia valido.
+- **Interfaccia pubblica** (public interface): l'insieme dei metodi pubblici con cui gli altri usano la classe.
+:::
+
 ## Sfida
 :::sfida
 Completa la classe `Studente`: attributi privati `nome` ed `eta`; costruttore; `getNome()`, `getEta()`; `setEta(int eta)` che accetta solo età tra 0 e 120 e restituisce `true` se ha accettato. Il `main` legge un'età e prova a impostarla.

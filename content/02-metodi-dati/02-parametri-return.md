@@ -134,6 +134,14 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Parametro formale** (formal parameter): la variabile dichiarata tra le parentesi del metodo, che riceve un valore a ogni chiamata.
+- **Argomento** (argument, actual parameter): il valore concreto passato al metodo nel momento della chiamata.
+- **Valore di ritorno** (return value): il risultato che il metodo restituisce a chi lo ha chiamato con l'istruzione return.
+- **Metodo void** (void method): un metodo che esegue delle azioni ma non restituisce alcun valore.
+- **Composizione di chiamate** (nested calls): l'uso del risultato di un metodo come argomento di un altro metodo.
+:::
+
 ## Sfida
 :::sfida
 Scrivi un metodo `static int voto(int punti)` che trasforma un punteggio da 0 a 100 in un voto: **10** se i punti sono almeno 90, **8** se almeno 75, **6** se almeno 60, altrimenti **4**. Il `main` legge un punteggio e stampa `Voto: …`.

@@ -28,6 +28,36 @@ JFrame  (la finestra)
         └── JButton "Annulla"
 ```
 
+Le stesse idee valgono per **AWT**, la libreria più vecchia, da cui Swing deriva. Per ogni classe AWT c'è la corrispondente Swing con la J davanti:
+
+| AWT (`java.awt`) | Swing (`javax.swing`) | Ruolo |
+|---|---|---|
+| `Frame` | `JFrame` | finestra principale con bordo e titolo |
+| `Dialog` | `JDialog` | finestra di dialogo |
+| `Panel` | `JPanel` | contenitore senza bordo, per raggruppare |
+| `Label` | `JLabel` | testo fisso |
+| `Button` | `JButton` | pulsante |
+| `TextField`, `TextArea` | `JTextField`, `JTextArea` | caselle di testo |
+| `Checkbox`, `Choice`, `List` | `JCheckBox`, `JComboBox`, `JList` | scelte |
+
+I componenti AWT sono **pesanti** (*heavyweight*): ognuno è disegnato dal sistema operativo, quindi cambia aspetto da Windows a macOS e ce ne sono pochi. I componenti Swing sono **leggeri** (*lightweight*): li disegna Java stesso, sono uguali ovunque, molto più numerosi e personalizzabili. Swing usa comunque parti di AWT: i layout, i colori (`Color`), i caratteri (`Font`) e gli eventi stanno in `java.awt`.
+
+In Swing tutti i componenti derivano da **`JComponent`**, che a sua volta deriva da `java.awt.Container` e `java.awt.Component`: un esempio reale di ereditarietà.
+
+```text
+java.awt.Component
+└── java.awt.Container
+    ├── javax.swing.JComponent ── JPanel, JLabel, JButton, JTextField, …
+    └── java.awt.Window ── java.awt.Frame ── javax.swing.JFrame
+```
+
+:::lessico
+- **Contenitore di primo livello** (top-level container): una finestra che non sta dentro altri contenitori, come `JFrame` o `JDialog`.
+- **Componente pesante** (heavyweight component): un componente AWT disegnato dal sistema operativo.
+- **Componente leggero** (lightweight component): un componente Swing disegnato da Java, uguale su tutti i sistemi.
+- **Gerarchia dei componenti** (component hierarchy): l'albero di contenitori e componenti che forma la finestra.
+:::
+
 ## La prima finestra
 ```java run noverify
 import javax.swing.*;

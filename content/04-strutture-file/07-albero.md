@@ -149,6 +149,14 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Albero binario** (binary tree): una struttura in cui ogni nodo ha al massimo due figli, sinistro e destro.
+- **Radice** (root): il nodo da cui parte l'albero, l'unico senza genitore.
+- **Foglia** (leaf): un nodo che non ha figli.
+- **Albero binario di ricerca** (binary search tree): un albero binario in cui a sinistra stanno i valori minori e a destra i maggiori di ogni nodo.
+- **Visita in ordine** (in-order traversal): la visita che elenca sinistra, nodo, destra e restituisce i valori ordinati.
+:::
+
 ## Sfida
 :::sfida
 Un dizionario di parole: inserisci le parole lette (fino a `fine`) in un BST di stringhe, confrontandole con `compareTo` e **contando** i duplicati. Poi stampa le parole in ordine alfabetico con il numero di volte, una per riga (`parola x2`), e infine il numero di parole diverse e l'altezza dell'albero.

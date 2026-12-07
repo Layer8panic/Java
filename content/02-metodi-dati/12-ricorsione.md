@@ -112,6 +112,14 @@ Premi **▶ Prova nell'editor** sul primo esempio e togli il caso base (le tre r
 expect: 5! = 120
 :::
 
+:::lessico
+- **Ricorsione** (recursion): la tecnica in cui un metodo risolve un problema chiamando sé stesso su un caso più piccolo.
+- **Caso base** (base case): la situazione in cui il metodo ricorsivo risponde subito, senza chiamarsi di nuovo.
+- **Passo ricorsivo** (recursive step): la parte del metodo che si richiama su un problema ridotto.
+- **Pila delle chiamate** (call stack): la zona di memoria che tiene traccia dei metodi in esecuzione e delle loro variabili.
+- **Traboccamento della pila** (stack overflow): l'errore che si verifica quando le chiamate ricorsive non si fermano e riempiono la pila.
+:::
+
 ## Sfida
 :::sfida
 Scrivi un metodo ricorsivo `static int mcd(int a, int b)` che calcola il massimo comun divisore con l'algoritmo di Euclide: se `b` è 0 il risultato è `a`, altrimenti è `mcd(b, a % b)`. Il `main` legge due numeri e stampa `MCD: …`.

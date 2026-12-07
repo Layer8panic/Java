@@ -1,4 +1,5 @@
 ---
+id: c6-07
 title: Progetto finale: la biblioteca
 goal: Unire oggetti, collezioni, eccezioni, file, DAO e generazione di HTML in un'applicazione a strati.
 minutes: 30
@@ -142,6 +143,13 @@ public class Main {
     }
 }
 ```
+:::
+
+:::lessico
+- **Architettura a strati** (layered architecture): la divisione dell'applicazione in livelli: dominio, accesso ai dati, servizio e presentazione.
+- **Livello di servizio** (service layer): la parte che contiene le regole dell'applicazione, come i limiti sui prestiti.
+- **Regola di business** (business rule): un vincolo del problema reale che il programma deve rispettare.
+- **Report** (report): un documento generato dal programma che riassume i dati, per esempio in HTML.
 :::
 
 ## Sfida

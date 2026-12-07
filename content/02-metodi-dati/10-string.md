@@ -126,6 +126,14 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Stringa** (string): una sequenza di caratteri, rappresentata in Java dalla classe String.
+- **Sottostringa** (substring): una parte di una stringa compresa tra due posizioni.
+- **Confronto lessicografico** (lexicographic comparison): il confronto tra testi in ordine alfabetico, carattere per carattere, fatto da compareTo.
+- **Separatore** (delimiter): il carattere o il testo che divide le parti di una stringa, usato da split.
+- **Uguaglianza di contenuto** (content equality): il confronto tra i caratteri di due stringhe, fatto con equals e non con ==.
+:::
+
 ## Sfida
 :::sfida
 Leggi una riga con nome e cognome separati da uno o più spazi (anche con spazi in più all'inizio e alla fine). Stampa le **iniziali** in maiuscolo con il punto e il **cognome in maiuscolo**.

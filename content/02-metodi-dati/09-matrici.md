@@ -142,6 +142,14 @@ public class Main {
 ...
 ```
 
+:::lessico
+- **Matrice** (matrix, two-dimensional array): un array di array, organizzato in righe e colonne.
+- **Riga e colonna** (row and column): le due dimensioni di una matrice, indicate dal primo e dal secondo indice.
+- **Cicli annidati** (nested loops): un ciclo dentro un altro ciclo, usato per scorrere tutte le celle di una matrice.
+- **Diagonale principale** (main diagonal): le celle di una matrice quadrata con indice di riga uguale a quello di colonna.
+- **Griglia** (grid): una matrice usata per rappresentare un piano diviso in celle, come una scacchiera.
+:::
+
 ## Sfida
 :::sfida
 Leggi una matrice quadrata: prima la dimensione `n`, poi `n × n` interi riga per riga. Stampa la somma della **diagonale principale** (da in alto a sinistra a in basso a destra) e `Simmetrica: true/false` (una matrice è simmetrica se `m[r][c] == m[c][r]` per ogni r e c).

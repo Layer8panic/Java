@@ -25,7 +25,13 @@ function useCourse(id) {
   const c = COURSES[id]; COURSE = c; LESSONS = c.lessons; MODULES = c.modules;
   $('.brand small').textContent = `Corso ${CATALOG.indexOf(catOf(id)) + 1} · ${c.title}`;
   document.body.dataset.engine = c.engine;
+  // corso in Kotlin: file Main.kt, colori e compilatore di Kotlin
+  const kt = isKotlin();
+  $('#fileName').textContent = kt ? 'Main.kt' : 'Main.java';
+  $('#code').setAttribute('aria-label', `Editor del codice ${kt ? 'Kotlin' : 'Java'}, file ${kt ? 'Main.kt' : 'Main.java'}`);
 }
+const isKotlin = () => !!(COURSE && COURSE.lang === 'kotlin');
+const compilerName = () => isKotlin() ? 'kotlinc' : 'javac';
 COURSES.c1 = { id: 'c1', title: 'Fondamenti', icon: '🚀', engine: 'local', lessons: __C1.lessons, modules: __C1.modules };
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -168,6 +174,10 @@ dlg.addEventListener('click', e => { if (e.target === dlg) closeDlg(); });
 const HK = new Set(('abstract assert break case catch class const continue default do else enum extends final finally for goto if implements import instanceof interface native new package private protected public return static strictfp super switch synchronized this throw throws transient try volatile while true false null var record sealed permits non-sealed yield when module exports requires').split(' '));
 const HT = new Set(('int long double float char boolean byte short void String Scanner Object Integer Long Double Float Character Boolean Byte Short Math System StringBuilder List ArrayList LinkedList Map HashMap TreeMap LinkedHashMap Set HashSet TreeSet LinkedHashSet Queue Deque ArrayDeque PriorityQueue Iterator Iterable Collection Collections Arrays Optional Stream IntStream Collectors Comparator Comparable Function BiFunction Supplier Consumer Predicate Runnable Thread Exception RuntimeException IllegalArgumentException IllegalStateException ArithmeticException NullPointerException IOException Files Path Paths BufferedReader FileReader FileWriter PrintWriter LocalDate LocalDateTime Duration Instant Random Objects Record Enum Override FunctionalInterface ExecutorService Executors CompletableFuture Future AtomicInteger ReentrantLock ConcurrentHashMap TimeUnit').split(' '));
 const HS = new Set(['out', 'in', 'err', 'println', 'print', 'printf', 'format', 'main', 'args', 'length', 'charAt', 'substring', 'equals', 'equalsIgnoreCase', 'compareTo', 'indexOf', 'contains', 'toUpperCase', 'toLowerCase', 'trim', 'isEmpty', 'nextInt', 'nextDouble', 'nextLine', 'next', 'nextLong', 'nextBoolean', 'hasNextInt', 'hasNext', 'sqrt', 'pow', 'abs', 'max', 'min', 'round', 'floor', 'ceil', 'random', 'PI', 'parseInt', 'parseDouble', 'valueOf', 'toString', 'size', 'add', 'get', 'set', 'remove', 'put', 'getOrDefault', 'containsKey', 'stream', 'map', 'filter', 'collect', 'forEach', 'sort', 'of', 'asList', 'MAX_VALUE', 'MIN_VALUE', 'exit', 'isDigit', 'isLetter', 'repeat', 'split', 'append', 'reversed', 'close']);
+// Kotlin (Corso 8)
+const HKK = new Set(('as break class continue do else false for fun if in interface is null object package return super this throw true try typealias val var when while by catch constructor init finally get set import companion data enum open override private protected public internal sealed abstract inner lateinit const vararg suspend operator infix tailrec').split(' '));
+const HTK = new Set(('Int Long Double Float Char Boolean Byte Short String Unit Any Nothing Array IntArray DoubleArray List MutableList Map MutableMap Set MutableSet Pair Triple ArrayList HashMap Exception IllegalArgumentException NumberFormatException Math Random Activity Bundle View Button TextView EditText Toast AppCompatActivity Intent').split(' '));
+const HSK = new Set(('println print readLine readln main listOf mutableListOf mapOf mutableMapOf setOf arrayOf intArrayOf toInt toDouble toIntOrNull toDoubleOrNull toString size length add remove get put contains filter map forEach sum sumOf average maxOrNull minOrNull sorted sortedBy first last isEmpty indices until downTo step repeat let also apply joinToString split trim uppercase lowercase format plus to').split(' '));
 /* Tokenizzatore per i colori: scorre il testo un carattere alla volta, così stringhe e commenti
    vengono riconosciuti anche se attaccati ad altri simboli (es. println("ciao");// nota). */
 function hlTokens(code) {
@@ -206,7 +216,8 @@ function hlTokens(code) {
     if (/[A-Za-z_]/.test(ch)) {
       let j = i + 1; while (j < n && /[A-Za-z0-9_]/.test(code[j])) j++;
       const w = code.slice(i, j);
-      const c = HK.has(w) ? 'h-kw' : HT.has(w) ? 'h-ty' : HS.has(w) ? 'h-std' : '';
+      const kt = isKotlin();
+      const c = (kt ? HKK : HK).has(w) ? 'h-kw' : (kt ? HTK : HT).has(w) ? 'h-ty' : (kt ? HSK : HS).has(w) ? 'h-std' : '';
       if (c) push(c, w); else plain += w;
       i = j; continue;
     }
@@ -563,13 +574,13 @@ async function runRemote(opts = {}) {
   const stdin = $('#stdin').value;
   conClear(); if (isMobile()) setPane('out');
   marks = {}; renderEditor();
-  conState('run', 'compilo con javac…');
-  conAdd('s', '⏳ Compilo con javac (JDK) ed eseguo…\n');
+  conState('run', `compilo con ${compilerName()}…`);
+  conAdd('s', isKotlin() ? '⏳ Compilo con kotlinc (Kotlin) ed eseguo…\n' : '⏳ Compilo con javac (JDK) ed eseguo…\n');
   $('#btnStop').disabled = false;
   const ac = RC = new AbortController();
   let r;
   const args = splitArgs($('#argsIn').value);
-  try { r = await JavaRemote.run(code, { stdin: stdin ? stdin.replace(/\n?$/, '\n') : '', signal: ac.signal, args }); }
+  try { r = await JavaRemote.run(code, { stdin: stdin ? stdin.replace(/\n?$/, '\n') : '', signal: ac.signal, args, lang: isKotlin() ? 'kotlin' : 'java' }); }
   catch (e) { if (ac.signal.aborted) return; r = { offline: true }; }
   if (RC !== ac) return;
   RC = null; $('#btnStop').disabled = true;
@@ -584,7 +595,7 @@ async function runRemote(opts = {}) {
     r.errors.forEach(e => { if (e.line) marks[e.line] = 'err'; });
     renderEditor();
     conState('err', 'errore di compilazione');
-    if (r.errors.length) r.errors.slice(0, 3).forEach(e => conBlock('e', `✖ Errore alla riga ${e.line}: ${e.msg}`, (e.tip ? '💡 ' + e.tip : '') + (e.en !== e.msg ? '\n⚙️ javac: ' + e.en : '')));
+    if (r.errors.length) r.errors.slice(0, 3).forEach(e => conBlock('e', `✖ Errore alla riga ${e.line}: ${e.msg}`, (e.tip ? '💡 ' + e.tip : '') + (e.en !== e.msg ? `\n⚙️ ${compilerName()}: ` + e.en : '')));
     else conBlock('e', '✖ Compilazione non riuscita', r.log.slice(0, 900));
     if (r.errors.length > 3) conAdd('s', `(e altri ${r.errors.length - 3} errori: correggi prima il primo)\n`);
     const e = r.compileError;
@@ -594,11 +605,11 @@ async function runRemote(opts = {}) {
     lastRun = { ok: false, compileError: e, code, out: '', at: Date.now() }; onRunDone(); return;
   }
   renderEditor();
-  r.warnings.slice(0, 3).forEach(w => conBlock('w', `▲ Attenzione, riga ${w.line}: ${w.msg}`, (w.tip ? '💡 ' + w.tip : '') + (w.en !== w.msg ? '\n⚙️ javac: ' + w.en : '')));
+  r.warnings.slice(0, 3).forEach(w => conBlock('w', `▲ Attenzione, riga ${w.line}: ${w.msg}`, (w.tip ? '💡 ' + w.tip : '') + (w.en !== w.msg ? `\n⚙️ ${compilerName()}: ` + w.en : '')));
   if (lastRunFailed) { P.stats.fixes++; lastRunFailed = false; if (P.stats.fixes >= 5) giveBadge('bug'); save(); }
   st.textContent = r.warnings.length ? `▲ ${r.warnings.length} avvisi` : '✓ Compilato senza errori'; st.className = r.warnings.length ? 'live w' : 'live';
   conAdd('ok', `✓ Compilato da ${r.provider}.${stdin.trim() ? ' Input: ' + stdin.trim().split('\n').join(' ⏎ ') : ''}\n`);
-  if (!stdin.trim() && readsInput(code)) conBlock('w', '▲ Il programma legge dalla tastiera (System.in), ma il riquadro «Input del programma» è vuoto', '💡 Scrivi i valori nel riquadro (uno per riga) e premi di nuovo ▶ Esegui: senza input lo Scanner si ferma con NoSuchElementException e readLine restituisce null.');
+  if (!stdin.trim() && (isKotlin() ? /\breadl(?:n|ine)\s*\(/.test(code) : readsInput(code))) conBlock('w', '▲ Il programma legge dalla tastiera (System.in), ma il riquadro «Input del programma» è vuoto', '💡 Scrivi i valori nel riquadro (uno per riga) e premi di nuovo ▶ Esegui: senza input lo Scanner si ferma con NoSuchElementException e readLine restituisce null.');
   if (r.out) conAdd('o', r.out.length > 100000 ? r.out.slice(0, 100000) + '\n… (output troppo lungo, tagliato)\n' : (r.out.endsWith('\n') ? r.out : r.out + '\n'));
   if (r.err) conAdd('e', r.err.endsWith('\n') ? r.err : r.err + '\n');
   let ok = true;
@@ -621,14 +632,41 @@ function itemsOf(L) {
   L.parts.forEach((p, pi) => {
     items.push({ type: 'ex', t: p.t, html: p.ex, code: p.code, pi, key: L.id + ':' + pi + 'x' });
     (p.steps || []).forEach((s, si) => {
+      if (s.lessico) { pushLex(items, L, s.lessico, pi, L.id + ':' + pi + '.' + si); return; }
       const o = Object.assign({ type: s.quiz ? 'quiz' : (s.run || s.trace) ? 'run' : 'code', pi, key: L.id + ':' + pi + '.' + si }, s);
       if (s.trace && !s.check) o.check = Q => !!(Q.last && Q.last.ok && Q.last.traced);
       if (s.run && s.expect !== undefined && !s.check) o.check = Q => !!(Q.last && Q.last.ok && norm(Q.last.out).includes(norm(s.expect)));
       items.push(o);
     });
   });
+  // Corso 1: il lessico è un campo della lezione, mostrato dopo l'ultima sezione e prima della sfida
+  if (L.lessico && L.lessico.length) pushLex(items, L, L.lessico, L.parts.length - 1, L.id + ':lex');
   if (L.sfida) items.push(Object.assign({ type: 'sfida', pi: L.parts.length, key: L.id + ':sfida' }, L.sfida));
   L._items = items; return items;
+}
+/* «Il linguaggio tecnico»: prima la scheda con i termini, poi una domanda che chiede di riconoscere
+   il termine giusto a partire dalla spiegazione (le alternative sono altri termini della stessa lezione
+   o, se non bastano, del dizionario). Le domande generate sono deterministiche: stessa lezione, stessa domanda. */
+function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function pushLex(items, L, terms, pi, key) {
+  items.push({ type: 'lex', terms, pi, key });
+  const own = terms.map(x => x.t);
+  const pool = [...own, ...((L.lex || L.lessico || []).map(x => x.t)), ...((window.LEXICON || []).map(x => x.t))]
+    .filter((t, i, a) => a.indexOf(t) === i);
+  if (pool.length < 3) return;
+  const h = hashStr(key);
+  const target = terms[h % terms.length];
+  const others = pool.filter(t => t.toLowerCase() !== target.t.toLowerCase());
+  const pick = [];
+  for (let k = 0; pick.length < 2 && k < others.length; k++) { const c = others[(h + k * 7) % others.length]; if (!pick.includes(c)) pick.push(c); }
+  if (pick.length < 2) return;
+  const opts = [target.t, ...pick];
+  const order = opts.map((o, i) => ({ o, i, r: hashStr(key + o) })).sort((a, b) => a.r - b.r);
+  const a = order.findIndex(x => x.i === 0);
+  const def = String(target.d).replace(/<[^>]+>/g, '');
+  items.push({ type: 'quiz', lexq: true, pi, key: key + 'q', quiz: {
+    q: `🎓 Vocabolario tecnico: quale termine corrisponde a questa spiegazione?<br><i>«${esc(def)}»</i>`,
+    opts: order.map(x => esc(x.o)), a, why: `Si chiama <b>${esc(target.t)}</b>${target.en ? ` (in inglese <i>${esc(target.en)}</i>)` : ''}. Usare il termine esatto ti fa capire al volo dai libri, dai prof e dai messaggi del compilatore.`, no: {} } });
 }
 /* Ripasso lampo: all'inizio di ogni lezione due domande delle lezioni precedenti (una della lezione
    appena fatta e una più vecchia). Richiamare a distanza di tempo è il modo più efficace per ricordare. */
@@ -682,7 +720,7 @@ function openLesson(li, opts = {}) {
   if (s.v !== 2) { if (s.i > 0) s.i += CUR.items.length - itemsOf(L).length; s.v = 2; } // progressi salvati prima del ripasso
   CUR.i = Math.min(s.i, CUR.items.length);
   showWs();
-  const firstCode = L.code !== undefined ? L.code : (L.parts[0].code || (isRemote() ? 'public class Main {\n    public static void main(String[] args) {\n        \n    }\n}\n' : ''));
+  const firstCode = L.code !== undefined ? L.code : (L.parts[0].code || (isKotlin() ? 'fun main() {\n    \n}\n' : isRemote() ? 'public class Main {\n    public static void main(String[] args) {\n        \n    }\n}\n' : ''));
   marks = {};
   setCode(s.code !== null && s.code !== undefined ? s.code : firstCode, true);
   if (s.code === null || s.code === undefined) s.code = ta.value;
@@ -693,7 +731,7 @@ function openLesson(li, opts = {}) {
   traceUI('off');
   $('#tMod').innerHTML = `<span>${MODULES[L.m].icon || ''} Corso ${courseNo()} · Modulo ${L.m + 1} · ${esc(MODULES[L.m].t)}</span><span class="min" title="Durata pensata per una sessione di attenzione di 20 minuti">⏱ ${L.min || 20} min</span>`;
   $('#stdinBox').hidden = !isRemote();
-  if (isRemote()) { $('#stdin').value = ''; $('#argsIn').value = ''; $('#edLive').textContent = 'JDK reale · premi ▶ Esegui per compilare'; $('#edLive').className = 'live'; }
+  if (isRemote()) { $('#stdin').value = ''; $('#argsIn').value = ''; $('#edLive').textContent = (isKotlin() ? 'Kotlin reale' : 'JDK reale') + ' · premi ▶ Esegui per compilare'; $('#edLive').className = 'live'; }
   $('#tTitle').textContent = `${li + 1}. ${L.t}`;
   $('#btnBadges').dataset.course = COURSE.id;
   $('#tGoal').textContent = L.goal || '';
@@ -727,7 +765,7 @@ function renderTutor(scrollTo) {
     }
     if (it.pi !== curPi && i < CUR.i) return;
     const done = i < CUR.i, cur = i === CUR.i;
-    const kind = it.type === 'quiz' ? (it.review ? 'Ripasso lampo' : 'Domanda') : it.trace ? 'Guarda dentro il programma' : it.type === 'run' ? 'Esegui e osserva' : it.type === 'sfida' ? 'Sfida finale · senza guida' : 'Esercizio guidato';
+    const kind = it.type === 'lex' ? 'Il linguaggio tecnico' : it.type === 'quiz' ? (it.review ? 'Ripasso lampo' : it.lexq ? 'Vocabolario tecnico' : 'Domanda') : it.trace ? 'Guarda dentro il programma' : it.type === 'run' ? 'Esegui e osserva' : it.type === 'sfida' ? 'Sfida finale · senza guida' : 'Esercizio guidato';
     h += `<article class="item step ${done ? 'done' : ''} ${cur ? 'cur' : ''} ${it.type === 'quiz' ? 'quiz' : ''}" id="it${i}" tabindex="-1" aria-current="${cur ? 'step' : 'false'}">
       <div class="num" aria-hidden="true">${done ? '✓' : stepNo}</div>
       <div><div class="kind">${kind}${done ? ' · fatto' : ''}</div><div class="do">${stepHTML(it, done)}</div>
@@ -746,6 +784,9 @@ function renderTutor(scrollTo) {
   }
 }
 function stepHTML(it, done) {
+  if (it.type === 'lex') {
+    return `<p class="lex-intro">🎓 Hai capito l'idea: ora impara le parole con cui la chiamano i programmatori. Usale quando spieghi il tuo codice, nelle verifiche e all'orale.</p><dl class="lex">${it.terms.map(x => `<div><dt>${esc(x.t)}${x.en ? ` <span class="lex-en" lang="en">${esc(x.en)}</span>` : ''}</dt><dd>${x.d}</dd></div>`).join('')}</dl>`;
+  }
   if (it.type === 'quiz') {
     const q = it.quiz;
     const from = it.review && LESSONS[it.from] ? `<p class="rev-from">🔁 Ripassiamo dalla lezione ${it.from + 1}, «${esc(LESSONS[it.from].t)}»: ricordare a distanza di tempo fissa quello che hai imparato.</p>` : '';
@@ -755,6 +796,7 @@ function stepHTML(it, done) {
 }
 function curControls(it, i) {
   let h = '';
+  if (it.type === 'lex') return `<div class="acts"><button class="btn sm pri" data-act="lexok">✓ Ho letto: passiamo al ripasso</button></div><div class="fb" id="fb" role="status"></div>`;
   if (it.type === 'quiz') {
     h += `<div class="opts" role="group" aria-label="Risposte">${it.quiz.opts.map((o, k) => `<button class="btn opt" data-act="ans" data-k="${k}">${o}</button>`).join('')}</div>`;
     h += `<div class="fb" id="fb" role="status"></div>`;
@@ -780,13 +822,14 @@ function renderMini(kind, html) {
   const it = curItem();
   if (!it) { m.innerHTML = '<b>🎉 Lezione completata!</b>'; return; }
   if (it.type === 'ex') { m.innerHTML = `<b>📖 Leggi la spiegazione</b> nella scheda Lezione.`; return; }
-  const txt = it.type === 'quiz' ? 'Rispondi alla domanda nella scheda Lezione.' : it.do;
+  const txt = it.type === 'quiz' ? 'Rispondi alla domanda nella scheda Lezione.' : it.type === 'lex' ? 'Leggi le parole tecniche nella scheda Lezione.' : it.do;
   m.innerHTML = `<div class="mini-do"><b>${it.type === 'sfida' ? '🏆 Sfida' : 'Ora:'}</b> ${txt}</div>${kind ? `<div class="mini-fb ${kind}">${html}</div>` : ''}`;
 }
 $('#tBody').addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act, it = curItem();
   if (a === 'go') return exDone();
+  if (a === 'lexok') { if (it && it.type === 'lex' && !CUR.lock) stepDone('Parole nuove nel tuo vocabolario: le ritrovi tutte nel 📘 Dizionario.'); return; }
   if (a === 'hint') return showHint();
   if (a === 'solve') return solveStep();
   if (a === 'run') return runProgram();
@@ -818,7 +861,7 @@ function advance(silent, focus) {
   if (focus) { const el = $('#it' + CUR.i); el && el.focus({ preventScroll: true }); }
   if (!silent) { }
   if (isRemote() && it.type === 'sfida') { if (it.code) { setCode(it.code, true); CUR.startCode = ta.value; s.sc = s.code = ta.value; } $('#stdin').value = it.tests[0] && it.tests[0].in.length ? it.tests[0].in.join('\n') : ''; }
-  if (it.type !== 'ex') announce('Nuovo passo: ' + stripTags(it.type === 'quiz' ? it.quiz.q : it.do));
+  if (it.type !== 'ex') announce('Nuovo passo: ' + (it.type === 'lex' ? 'il linguaggio tecnico. ' + it.terms.map(x => x.t).join(', ') : stripTags(it.type === 'quiz' ? it.quiz.q : it.do)));
   // controlla subito se il passo è già soddisfatto (es. codice già corretto)
   if (it.type === 'code') setTimeout(() => tutorCheck(false), 400);
 }
@@ -1323,10 +1366,20 @@ function showGloss() {
   const box = document.createElement('div');
   box.innerHTML = `<label class="sr" for="gq">Cerca un termine</label><input id="gq" class="gq" type="search" placeholder="Cerca un termine (es. variabile, ciclo)…" autocomplete="off" autofocus>
     <dl class="gloss" id="gl"></dl><p class="gl-none" id="glNone" hidden>Nessun termine trovato. Prova con un'altra parola.</p>`;
+  // voci scritte a mano + termini delle schede «Il linguaggio tecnico» di tutte le lezioni (con la lezione dove si imparano)
+  const all = GLOSS.map(([t, d]) => ({ t, d: esc(d), src: '' }));
+  const seen = new Set(all.map(x => x.t.toLowerCase()));
+  (window.LEXICON || []).forEach(x => {
+    const k = x.t.toLowerCase(); const cat = catOf(x.c);
+    const src = cat ? `Corso ${CATALOG.indexOf(cat) + 1}, lezione ${x.l} «${esc(x.lt)}»` : '';
+    if (seen.has(k)) { const o = all.find(y => y.t.toLowerCase() === k); if (o && !o.src) o.src = src; return; }
+    seen.add(k); all.push({ t: x.t + (x.en ? ` (${x.en})` : ''), d: x.d, src });
+  });
+  all.sort((a, b) => a.t.localeCompare(b.t, 'it', { sensitivity: 'base' }));
   const fill = q => {
     const nq = q.trim().toLowerCase();
-    const rows = GLOSS.filter(([t, d]) => !nq || (t + ' ' + d).toLowerCase().includes(nq));
-    $('#gl', box).innerHTML = rows.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('');
+    const rows = all.filter(x => !nq || (x.t + ' ' + x.d.replace(/<[^>]+>/g, '')).toLowerCase().includes(nq));
+    $('#gl', box).innerHTML = rows.map(x => `<div><dt>${esc(x.t)}</dt><dd>${x.d}${x.src ? `<span class="gl-src">📍 ${x.src}</span>` : ''}</dd></div>`).join('');
     $('#glNone', box).hidden = rows.length > 0;
   };
   fill('');

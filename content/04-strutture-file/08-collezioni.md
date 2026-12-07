@@ -160,6 +160,14 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Collection framework** (Collection framework): l'insieme di interfacce e classi di Java per gestire gruppi di oggetti.
+- **Insieme** (set): una collezione che non ammette elementi duplicati.
+- **Iteratore** (iterator): l'oggetto che permette di scorrere una collezione un elemento alla volta, anche togliendo elementi.
+- **Ordinamento naturale** (natural ordering): l'ordine definito dalla classe stessa implementando Comparable.
+- **Comparatore** (comparator): un oggetto che stabilisce un criterio di ordinamento esterno alla classe.
+:::
+
 ## Sfida
 :::sfida
 Leggi una frase (una riga) e stampa: il numero di parole, il numero di parole **diverse** (ignorando maiuscole/minuscole), le parole diverse in ordine alfabetico, e le parole diverse ordinate per **lunghezza decrescente** (a parità di lunghezza in ordine alfabetico). Considera parole solo le sequenze di lettere.

@@ -152,6 +152,14 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Classe astratta** (abstract class): una classe che non si può istanziare e che può dichiarare metodi senza corpo.
+- **Metodo astratto** (abstract method): un metodo dichiarato senza corpo, che ogni sottoclasse concreta deve implementare.
+- **Interfaccia** (interface): l'elenco dei metodi che una classe si impegna a fornire, come un contratto.
+- **Implementazione** (implementation): la classe che fornisce il codice dei metodi di un'interfaccia, dichiarata con implements.
+- **Metodo predefinito** (default method): un metodo con corpo dentro un'interfaccia, ereditato da chi la implementa.
+:::
+
 ## Sfida
 :::sfida
 Scrivi l'interfaccia `Valutabile` con il metodo `int punteggio()`. Implementala in due classi: `Compito` (voto da 1 a 10: punteggio = voto · 10) e `Quiz` (risposte giuste e totali: punteggio = giuste · 100 / totali, divisione intera). Il `main` legge le prove (`C voto` oppure `Q giuste totali`) fino a `fine` e stampa la media dei punteggi (divisione intera) e la prova migliore.

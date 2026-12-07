@@ -114,6 +114,31 @@ a) → false
 
 > Nei programmi veri si usa `ArrayDeque` come pila (la vecchia classe `Stack` deriva da `Vector` ed è sconsigliata).
 
+Nel package `java.util` trovi comunque sia la classe **`Stack`** sia l'interfaccia **`Queue`** (la coda della prossima lezione). `Stack` ha i metodi della pila con i loro nomi classici:
+
+```java run
+import java.util.Stack;
+
+public class Main {
+    public static void main(String[] args) {
+        Stack<String> pila = new Stack<>();
+        pila.push("primo");
+        pila.push("secondo");
+        pila.push("terzo");
+        System.out.println(pila.peek() + " " + pila.search("primo") + " " + pila.empty());
+        while (!pila.empty()) System.out.print(pila.pop() + " ");
+        System.out.println();
+    }
+}
+```
+
+```output
+terzo 3 false
+terzo secondo primo 
+```
+
+`search(x)` dice a che distanza dalla cima si trova x (1 = in cima), oppure -1.
+
 :::run
 Premi **▶ Prova nell'editor** sul primo esempio e usa la tua `Pila<Integer>` per stampare al contrario i numeri da 1 a 5.
 expect: 5 4 3 2 1
@@ -150,6 +175,14 @@ public class Main {
     }
 }
 ```
+:::
+
+:::lessico
+- **Pila** (stack): una struttura dati in cui si inserisce e si toglie sempre dalla cima.
+- **LIFO** (Last In, First Out): la regola per cui l'ultimo elemento inserito è il primo a uscire.
+- **Inserimento e prelievo** (push and pop): le due operazioni principali della pila: mettere in cima e togliere dalla cima.
+- **Generics** (generics): il meccanismo che permette di scrivere classi valide per qualunque tipo, indicato tra parentesi angolari.
+- **Parametro di tipo** (type parameter): la lettera, come T, che rappresenta il tipo scelto da chi usa la classe generica.
 :::
 
 ## Sfida

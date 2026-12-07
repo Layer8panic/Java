@@ -11,6 +11,8 @@
 //   :::run … :::          → passo «esegui e osserva» (riga «expect: testo» opzionale)
 //   :::sfida … :::        → esercizio finale verificato con test automatici
 //   :::recap … :::        → riepilogo
+//   :::lessico … :::      → «Il linguaggio tecnico»: righe «- **termine** (inglese): spiegazione»,
+//                           mostrate dopo aver capito l'argomento e ripassate con una domanda automatica
 
 export function esc(s) {
   return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -213,7 +215,7 @@ export function parseLesson(src, file) {
         L.examples.push(ex); lastRun = ex; partEx.push(ex);
         part.ex += `<div class="snip"><pre class="code">${esc(t.text)}</pre><button class="btn sm snip-try" data-act="try" data-s="${idx}"${ex.stdin ? ` data-in="${esc(ex.stdin)}"` : ''}>▶ Prova nell'editor</button></div>`;
       } else {
-        part.ex += `<pre class="code${lang === 'java' ? '' : ' plain'}">${esc(t.text)}</pre>`;
+        part.ex += `<pre class="code${lang === 'java' || lang === 'kotlin' ? '' : ' plain'}">${esc(t.text)}</pre>`;
         lastRun = null;
       }
       continue;
@@ -230,18 +232,31 @@ export function parseLesson(src, file) {
         // ```java solution dentro :::run → il codice caricato da «Fallo per me»
         if (/^```\w*\s+solution\s*$/.test(l)) { const b = []; i++; while (i < t.lines.length && !/^```\s*$/.test(t.lines[i])) b.push(t.lines[i++]); own = b.join('\n') + '\n'; continue; }
         const m = l.match(/^expect:\s*(.*)$/); if (m) { st.expect = m[1].replace(/\\n/g, '\n'); continue; }
+        // «input: 150\n40» → input usato da «Fallo per me» e dai test per la soluzione del passo
+        const si = l.match(/^input:\s*(.*)$/); if (si) { st.stdin = si[1].replace(/\\n/g, '\n'); continue; }
         // «compila: testo» → passo per programmi grafici: basta che compili (online non c'è schermo) e che il codice contenga il testo
         const g = l.match(/^compila:\s*(.*)$/); if (g) { st.gui = true; if (g[1].trim()) st.has = g[1].trim(); continue; }
         txt.push(l);
       }
       st.do = blocks(txt);
-      if (own) { st.sol = own; L.runs = L.runs || []; L.runs.push({ code: own, expect: st.expect, gui: st.gui, has: st.has }); }
+      if (own) { st.sol = own; L.runs = L.runs || []; L.runs.push({ code: own, expect: st.expect, gui: st.gui, has: st.has, stdin: st.stdin }); }
       // «Fallo per me» di un passo «esegui»: carica l'esempio della sezione che produce l'output atteso
       const src = [...partEx].reverse().find(e => st.expect === undefined || (e.out !== undefined && e.out.includes(st.expect))) || partEx[partEx.length - 1];
       if (src && !own) { st.sol = src.code; if (src.stdin) st.stdin = src.stdin; }
       part.steps.push(st);
     } else if (t.type === 'sfida') { L.sfida = parseSfida(t.lines, `${file} › sfida`); }
     else if (t.type === 'recap') { L.recap = t.lines.filter(l => /^\s*-\s+/.test(l)).map(l => inline(l.replace(/^\s*-\s+/, ''))); }
+    else if (t.type === 'lessico') {
+      // «- **termine**: spiegazione» → scheda «Il linguaggio tecnico» (diventa un passo della sezione)
+      const terms = t.lines.filter(l => l.trim()).map(l => {
+        const m = l.match(/^\s*-\s+\*\*(.+?)\*\*\s*(?:\(([^)]*)\))?\s*:\s*(.+)$/);
+        if (!m) throw new Error(`${where}: riga di lessico non valida «${l.trim()}» (formato: - **termine**: spiegazione)`);
+        return { t: m[1].trim(), en: m[2] ? m[2].trim() : '', d: inline(m[3].trim()) };
+      });
+      if (!terms.length) throw new Error(`${where}: lessico vuoto`);
+      part.steps.push({ lessico: terms });
+      (L.lex = L.lex || []).push(...terms);
+    }
     else if (t.type === 'note' || t.type === 'tip' || t.type === 'warn') {
       part.ex += `<div class="box ${t.type}">${blocks(t.lines)}</div>`;
     } else throw new Error(`${where}: blocco :::${t.type} sconosciuto`);

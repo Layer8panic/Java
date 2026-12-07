@@ -138,6 +138,14 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **File CSV** (Comma-Separated Values): un file di testo in cui ogni riga è un record e i campi sono separati da un carattere.
+- **Record** (record): l'insieme dei campi che descrivono un elemento, come una riga di una tabella.
+- **Campo** (field): un singolo dato di un record.
+- **Suddivisione in token** (tokenizing): la divisione di un testo in parti separate da delimitatori, come fa StringTokenizer.
+- **Analisi del testo** (parsing): la lettura di un testo per ricostruire i dati che contiene.
+:::
+
 ## Sfida
 :::sfida
 Magazzino su CSV. Il programma riceve da tastiera righe `codice,descrizione,quantità,prezzo` fino a `fine` e le salva in `magazzino.csv`. Poi rilegge il file e per ogni riga valida stampa `codice: valore` (quantità · prezzo, 2 decimali); le righe con campi mancanti o numeri non validi danno `Riga N non valida` (N è la riga nel file, da 1). Alla fine stampa il valore totale e il codice del prodotto con la quantità minore.

@@ -23,5 +23,10 @@ jobs:
         run: git diff --exit-code -- js/catalog.js js/content || (echo "Esegui 'npm run build' e committa i file generati" && exit 1)
       - name: Corso 1 - passi guidati, interprete e fuzz
         run: node tools/test-c1.mjs
-      - name: Compila ed esegue ogni esempio e ogni soluzione con il JDK
+      - name: Compilatore Kotlin (Corso 8)
+        run: |
+          curl -sSL -o kotlinc.zip https://github.com/JetBrains/kotlin/releases/download/v2.0.21/kotlin-compiler-2.0.21.zip
+          unzip -q kotlinc.zip -d "$RUNNER_TEMP"
+          echo "KOTLIN_LIB=$RUNNER_TEMP/kotlinc/lib" >> "$GITHUB_ENV"
+      - name: Compila ed esegue ogni esempio e ogni soluzione con il JDK e kotlinc
         run: node tools/test-content.mjs

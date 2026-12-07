@@ -104,6 +104,77 @@ Premi **▶ Prova nell'editor** sul primo esempio e togli il metodo `toString` (
 expect: (3, -1)
 :::
 
+:::lessico
+- **Superclasse universale** (root class): `Object`, la classe da cui discendono tutte le altre, direttamente o indirettamente.
+- **Sovrascrivere** (to override): ridefinire in una sottoclasse un metodo ereditato, con la stessa firma.
+- **Annotazione** (annotation): un'indicazione per il compilatore che inizia con `@`, come `@Override`.
+- **Codice hash** (hash code): il numero calcolato da `hashCode()` che le tabelle hash usano per trovare in fretta un oggetto.
+:::
+
+## final: le ultime classi della gerarchia
+La gerarchia parte da `Object` e scende verso classi sempre più specifiche. Alcune classi si trovano in fondo e **non possono avere sottoclassi**: sono dichiarate `final`.
+
+```java
+final class Moneta { … }
+class MonetaRara extends Moneta { … }    // errore: cannot inherit from final Moneta
+```
+
+Nella libreria standard sono `final`, per esempio, `String`, `Math`, `Integer` e le altre classi wrapper. Il motivo è la sicurezza: nessuno può creare una «String modificata» che si comporti in modo diverso dal previsto.
+
+La parola `final` ha tre usi, sempre con lo stesso significato di «non si cambia più»:
+
+| Dove | Significato |
+|---|---|
+| `final class C` | la classe non si può estendere |
+| `final void m()` | il metodo non si può sovrascrivere nelle sottoclassi |
+| `final int x` | l'attributo (o la variabile) riceve un valore una volta sola |
+
+```java run
+class Documento {
+    private final String codice;          // assegnato una volta, nel costruttore
+
+    Documento(String codice) { this.codice = codice; }
+
+    final String intestazione() {          // le sottoclassi non lo possono cambiare
+        return "DOC-" + codice;
+    }
+
+    String contenuto() { return "vuoto"; }
+}
+
+final class Fattura extends Documento {    // nessuno può estendere Fattura
+    Fattura(String codice) { super(codice); }
+
+    @Override
+    String contenuto() { return "importi"; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Documento d = new Fattura("2026-15");
+        System.out.println(d.intestazione() + ": " + d.contenuto());
+    }
+}
+```
+
+```output
+DOC-2026-15: importi
+```
+
+:::quiz
+? Perché non puoi scrivere `class MiaStringa extends String`?
+- Perché String è un tipo primitivo
++ Perché String è una classe final
+- Perché String non ha costruttori
+> Le classi final chiudono la gerarchia: non hanno sottoclassi.
+:::
+
+:::lessico
+- **Classe final** (final class): una classe che non può essere estesa; chiude un ramo della gerarchia.
+- **Metodo final** (final method): un metodo che le sottoclassi non possono sovrascrivere.
+- **Classe foglia** (leaf class): una classe senza sottoclassi, in fondo alla gerarchia.
+:::
+
 ## Sfida
 :::sfida
 Completa la classe `Moneta` (valore in centesimi e anno): `toString()` deve restituire per esempio `50 cent (2019)`; due monete sono `equals` se hanno lo stesso valore (l'anno non conta); scrivi anche `hashCode` coerente. Il `main` legge due monete (valore e anno ciascuna).

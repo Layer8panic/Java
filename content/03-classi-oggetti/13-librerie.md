@@ -96,6 +96,14 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Libreria** (library): un insieme di classi già scritte e pronte da usare nei propri programmi.
+- **Pacchetto** (package): un gruppo di classi correlate con un nome comune, come java.util.
+- **Importazione** (import): l'istruzione che permette di usare una classe di un altro pacchetto con il suo nome breve.
+- **API** (Application Programming Interface): l'insieme delle classi e dei metodi che una libreria mette a disposizione dei programmatori.
+- **Nome completo** (fully qualified name): il nome della classe preceduto da quello del pacchetto, come java.util.ArrayList.
+:::
+
 ## Sfida
 :::sfida
 Leggi due date nel formato `AAAA-MM-GG` (per esempio `2026-12-25`) con `LocalDate.parse` e stampa quanti giorni passano dalla prima alla seconda e il giorno della settimana della seconda **in italiano** (usa un array con i nomi, indicizzato con `getDayOfWeek().getValue()`, che va da 1 = lunedì a 7 = domenica).

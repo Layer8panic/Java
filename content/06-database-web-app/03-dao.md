@@ -227,6 +227,13 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Oggetto di accesso ai dati** (DAO, Data Access Object): la classe che nasconde come i dati vengono letti e salvati, offrendo metodi semplici.
+- **Implementazione intercambiabile** (pluggable implementation): la possibilità di sostituire una classe con un'altra che rispetta la stessa interfaccia.
+- **Operazioni CRUD** (Create, Read, Update, Delete): le quattro operazioni di base sui dati: creare, leggere, aggiornare, cancellare.
+- **Livello di persistenza** (persistence layer): la parte dell'applicazione che si occupa di salvare e recuperare i dati.
+:::
+
 ## Sfida
 :::sfida
 Un DAO per i libri di una biblioteca, in memoria, usato da un piccolo interprete di comandi (come farebbe una pagina web). Completa `LibroDAOMemoria`: l'**id** viene assegnato automaticamente (1, 2, 3…, come `AUTOINCREMENT`). Comandi, uno per riga, fino a `fine`:

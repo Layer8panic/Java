@@ -121,6 +121,14 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Flusso** (stream): una sequenza di dati che scorre da una sorgente a una destinazione, letta o scritta in ordine.
+- **Flusso di caratteri** (character stream): un flusso che tratta testo, gestito da classi come Reader e Writer.
+- **Flusso di byte** (byte stream): un flusso che tratta dati binari, gestito da InputStream e OutputStream.
+- **Buffer** (buffer): una zona di memoria che raccoglie i dati per leggerli o scriverli a blocchi, più velocemente.
+- **Decoratore** (decorator): uno schema in cui un oggetto avvolge un altro per aggiungergli funzioni, come i flussi a strati.
+:::
+
 ## Sfida
 :::sfida
 Copia «filtrata»: leggi righe da tastiera fino a una riga vuota (o fine dell'input) e scrivile nel file `diario.txt`. Poi rileggi il file e stampa solo le righe che contengono la parola cercata (la **prima** riga dell'input, da non salvare), con il loro numero di riga nel file. Alla fine stampa `Trovate: N`.

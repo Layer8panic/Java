@@ -58,6 +58,61 @@ Content-Length: 46
 > I parametri di una GET restano visibili nell'indirizzo; quelli di una POST viaggiano nel corpo (e con HTTPS sono cifrati).
 :::
 
+:::lessico
+- **Architettura client/server** (client-server architecture): l'organizzazione in cui un programma (il client) chiede servizi a un altro (il server) attraverso la rete.
+- **Protocollo** (protocol): l'insieme di regole che due programmi seguono per comunicare, come HTTP.
+- **Metodo HTTP** (HTTP method, verb): il tipo di richiesta, come GET per leggere e POST per inviare dati.
+- **Codice di stato** (status code): il numero di tre cifre con cui il server dice com'è andata la richiesta, come 200 o 404.
+:::
+
+## Il server web e la sua estensione
+Un **server web** (Apache HTTP Server, Nginx, Microsoft IIS) è un programma sempre in ascolto sulla rete, di solito sulla **porta** 80 (HTTP) o 443 (HTTPS). Da solo sa fare una cosa: ricevere una richiesta e restituire un **file** che ha sul disco, sempre uguale per tutti. Sono le pagine **statiche**.
+
+Per avere pagine **dinamiche** (il registro con i *tuoi* voti, il carrello con i *tuoi* acquisti) il server va **esteso** con programmi che costruiscono la risposta al momento:
+
+| Tecnologia | Come funziona |
+|---|---|
+| **CGI** (anni '90) | per ogni richiesta il server avvia un programma esterno: semplice ma lento |
+| **PHP**, ASP.NET, Node.js | il server esegue codice dei rispettivi linguaggi |
+| **Servlet e JSP** (Java) | un **servlet container** come Apache **Tomcat** tiene in memoria le classi Java e le usa per tutte le richieste |
+
+I dati arrivano dal browser soprattutto attraverso i **moduli HTML** (*form*). L'attributo `action` dice a quale indirizzo inviarli, `method` se con GET o POST, e ogni campo ha un `name` che diventa il nome del parametro:
+
+```html
+<form action="/scuola/iscrizione" method="post">
+  Nome: <input type="text" name="nome" required>
+  Classe: <select name="classe"><option>4A</option><option>4B</option></select>
+  <label><input type="checkbox" name="corsi" value="java"> Java</label>
+  <label><input type="checkbox" name="corsi" value="web"> Web</label>
+  <button type="submit">Iscriviti</button>
+</form>
+```
+
+Premendo il pulsante, il browser manda `POST /scuola/iscrizione` con il corpo `nome=Ada&classe=4A&corsi=java&corsi=web`: lo stesso formato della query string.
+
+Il codice Java gira sul **server**. Nel **browser** invece gira **JavaScript**, il linguaggio delle pagine web (nonostante il nome, con Java ha in comune solo un po' di sintassi): serve per controllare i campi prima dell'invio, mostrare e nascondere parti della pagina, chiedere dati al server senza ricaricare (in formato JSON, come vedrai). I due lati collaborano, ma il server deve comunque ricontrollare tutto quello che riceve.
+
+```html
+<script>
+  document.querySelector('form').addEventListener('submit', e => {
+    if (document.querySelector('[name=nome]').value.trim() === '') {
+      alert('Scrivi il nome');
+      e.preventDefault();          // blocca l'invio del modulo
+    }
+  });
+</script>
+```
+
+:::lessico
+- **Lato client e lato server** (client-side, server-side): il codice eseguito nel browser dell'utente e quello eseguito sul server.
+- **JavaScript** (JavaScript): il linguaggio di programmazione eseguito dai browser dentro le pagine web.
+- **Server web** (web server): il programma che risponde alle richieste HTTP inviando pagine e file.
+- **Pagina statica** (static page): un file HTML restituito sempre uguale, così com'è sul disco.
+- **Pagina dinamica** (dynamic page): una pagina costruita da un programma al momento della richiesta.
+- **Servlet container** (servlet container): il server, come Tomcat, che carica le classi servlet e passa loro le richieste.
+- **Porta** (port): il numero che identifica un servizio su un computer, come 80 per HTTP e 443 per HTTPS.
+:::
+
 ## URL e parametri in Java
 Nei parametri della query string gli spazi e i caratteri speciali vengono **codificati** (*URL encoding*): lo spazio diventa `+` o `%20`, la è diventa `%C3%A8`. Java ha le classi per scomporre un URL e decodificare i parametri:
 

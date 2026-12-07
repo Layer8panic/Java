@@ -117,6 +117,80 @@ public class Main {
 ```
 :::
 
+
+:::lessico
+- **Sistema di coordinate dello schermo** (screen coordinates): il riferimento con l'origine in alto a sinistra e la y che cresce verso il basso.
+- **Ridisegno** (repaint): la richiesta a Swing di ridisegnare un componente, fatta con `repaint()`.
+- **Contesto grafico** (graphics context): l'oggetto `Graphics` su cui si disegna, che conserva colore e carattere correnti.
+:::
+
+## Canvas, Graphics2D, immagini e suoni
+Prima di Swing, in AWT, l'area di disegno era la classe **`Canvas`**: si estende e si sovrascrive `paint(Graphics g)` (non `paintComponent`). La trovi nei programmi più vecchi; in Swing si usa un `JPanel`, che ha il doppio buffer e non sfarfalla.
+
+L'oggetto `Graphics` che ricevi è in realtà un **`Graphics2D`**, con molte possibilità in più: spessore delle linee, forme geometriche come oggetti, sfumature, rotazioni, bordi smussati (*antialiasing*).
+
+```java run noverify
+import javax.swing.*;
+import java.awt.*;
+import java.awt.geom.*;
+
+class Area extends JPanel {
+    private final ImageIcon foto = new ImageIcon("logo.png");     // immagine da file (se manca, larghezza -1)
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        Graphics2D g2 = (Graphics2D) g;
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);  // bordi lisci
+        g2.setStroke(new BasicStroke(4));                          // linee spesse 4 pixel
+        g2.setColor(new Color(30, 110, 200));
+        g2.draw(new Ellipse2D.Double(20, 20, 120, 80));            // le forme sono oggetti
+        g2.setPaint(new GradientPaint(160, 20, Color.ORANGE, 280, 100, Color.RED));
+        g2.fill(new RoundRectangle2D.Double(160, 20, 120, 80, 25, 25));
+        g2.setColor(Color.DARK_GRAY);
+        g2.rotate(Math.toRadians(-10), 150, 160);                  // ruota il disegno successivo
+        g2.drawString("Grafica 2D", 110, 160);
+        if (foto.getIconWidth() > 0) g2.drawImage(foto.getImage(), 20, 180, 64, 64, this);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            JFrame f = new JFrame("Forme, sfumature e immagini");
+            f.add(new Area());
+            f.setSize(320, 300);
+            f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            f.setVisible(true);
+        });
+    }
+}
+```
+
+Le **immagini** si caricano con `new ImageIcon("file.png")` (oppure `ImageIO.read(new File("file.png"))`) e si disegnano con `g.drawImage(immagine, x, y, larghezza, altezza, this)`. Un'icona si può anche mettere direttamente su un componente: `new JLabel(icona)` o `bottone.setIcon(icona)`.
+
+I **suoni** brevi (file `.wav`) si riproducono con le classi di `javax.sound.sampled`:
+
+```java
+try (AudioInputStream audio = AudioSystem.getAudioInputStream(new File("campanello.wav"))) {
+    Clip clip = AudioSystem.getClip();
+    clip.open(audio);
+    clip.start();                          // parte in sottofondo; clip.loop(n) per ripetere
+} catch (Exception e) {
+    System.out.println("Impossibile riprodurre il suono: " + e.getMessage());
+}
+```
+
+> Anche le immagini e i suoni si provano sul tuo computer: il compilatore online non ha né schermo né altoparlanti. Metti i file nella cartella del progetto, oppure indica il percorso completo.
+
+:::lessico
+- **Canvas** (Canvas): la vecchia area di disegno di AWT, che si personalizza sovrascrivendo `paint`.
+- **Graphics2D** (Graphics2D): la versione avanzata del contesto grafico, con spessori, forme geometriche, sfumature e rotazioni.
+- **Antialiasing** (antialiasing): la tecnica che smussa i bordi delle linee e delle forme per evitare l'effetto a scalini.
+- **Doppio buffer** (double buffering): disegnare prima in un'immagine nascosta e poi mostrarla tutta insieme, per evitare lo sfarfallio.
+- **Clip audio** (audio clip): un suono breve caricato in memoria e riprodotto con la classe `Clip`.
+:::
+
 ## Sfida
 :::sfida
 Una «tela» a caratteri con le stesse coordinate di Graphics. Completa la classe `Tela` (larghezza e altezza in caratteri, sfondo `.`) con `drawRect(x, y, l, h)` (solo il bordo, con `#`; occupa le colonne da x a x+l e le righe da y a y+h, come in Java), `fillRect(x, y, l, h)` (pieno, con `*`; occupa le colonne da x a x+l-1 e le righe da y a y+h-1) e `drawLine` solo **orizzontale o verticale** (con `-` o `|`). I punti fuori dalla tela vengono ignorati. Il main legge le dimensioni e i comandi fino a `fine`, poi stampa la tela.

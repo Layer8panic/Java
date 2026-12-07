@@ -119,6 +119,14 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Bit** (bit): la cifra binaria, 0 o 1, che è l'unità minima di informazione.
+- **Operatore bit a bit** (bitwise operator): un operatore come &, |, ^ e ~ che lavora sui singoli bit dei numeri.
+- **Scorrimento** (bit shift): lo spostamento dei bit di un numero verso sinistra o destra con << e >>.
+- **Maschera di bit** (bit mask): un numero usato con & o | per leggere, accendere o spegnere bit precisi.
+- **Operatore ternario** (ternary operator): l'operatore condizione ? valore1 : valore2, che sceglie tra due valori.
+:::
+
 ## Sfida
 :::sfida
 Leggi un intero non negativo e stampa la sua rappresentazione binaria **su 8 bit** (con gli zeri iniziali) calcolandola con gli operatori su bit, poi il numero di bit a 1 e `pari` o `dispari` usando l'operatore ternario.

@@ -129,6 +129,15 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Componente** (component, widget): un elemento dell'interfaccia grafica, come un'etichetta, una casella o un pulsante.
+- **Etichetta** (label): il componente che mostra un testo non modificabile dall'utente.
+- **Casella di testo** (text field): il componente in cui l'utente scrive una riga di testo.
+- **Casella di spunta** (check box): il componente che l'utente può selezionare o deselezionare.
+- **Gruppo di pulsanti di opzione** (button group, radio buttons): un insieme di opzioni tra cui se ne può scegliere una sola.
+- **Casella combinata** (combo box): il componente con un elenco a discesa da cui scegliere un valore.
+:::
+
 ## Sfida
 :::sfida
 Dietro ogni modulo c'è il codice che **controlla** i dati. Scrivi il metodo `static List<String> valida(String nome, String email, String eta, boolean regolamento)` che restituisce l'elenco degli errori: `Nome obbligatorio` (vuoto o solo spazi), `Email non valida` (deve contenere una `@` non all'inizio e un punto dopo la `@`), `Età non valida` (non numero o fuori da 14..99), `Devi accettare il regolamento`. Il main legge i moduli (4 righe ciascuno, la quarta è `si` o `no`) fino a `fine` e stampa `Modulo N: OK` oppure gli errori.

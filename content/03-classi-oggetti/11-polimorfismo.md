@@ -80,6 +80,11 @@ Non confonderli:
 | firma | **uguale** | parametri **diversi** |
 | scelta | durante l'esecuzione (oggetto) | durante la compilazione (argomenti) |
 
+Per questo si parla di due tipi di **collegamento** (*binding*) tra una chiamata e il metodo che verrà eseguito:
+
+- **collegamento statico** (*early binding*): deciso dal compilatore guardando i tipi degli argomenti; vale per l'overloading e per i metodi `static`, `private` e `final`;
+- **collegamento dinamico** (*late binding*): deciso durante l'esecuzione guardando l'oggetto reale; vale per i metodi sovrascritti. È il cuore del polimorfismo.
+
 ## Casting tra classi e instanceof
 Una variabile della superclasse può contenere un oggetto della sottoclasse (*upcasting*, automatico). Per usare i metodi specifici della sottoclasse serve un *downcasting* esplicito, controllato prima con `instanceof`:
 
@@ -156,6 +161,14 @@ public class Main {
     }
 }
 ```
+:::
+
+:::lessico
+- **Polimorfismo** (polymorphism): la capacità di uno stesso messaggio di produrre comportamenti diversi a seconda dell'oggetto che lo riceve.
+- **Ridefinizione** (overriding): la nuova versione, scritta nella sottoclasse, di un metodo ereditato.
+- **Collegamento dinamico** (dynamic binding): la scelta del metodo da eseguire fatta durante l'esecuzione, in base al tipo reale dell'oggetto.
+- **Conversione verso il basso** (downcasting): il cast da un tipo superclasse a un tipo sottoclasse, da controllare con instanceof.
+- **Controllo del tipo** (instanceof): l'operatore che verifica se un oggetto appartiene a una certa classe.
 :::
 
 ## Sfida

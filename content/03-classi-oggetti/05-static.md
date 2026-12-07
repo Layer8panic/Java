@@ -111,6 +111,14 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Membro statico** (static member): un attributo o un metodo che appartiene alla classe e non ai singoli oggetti.
+- **Membro di istanza** (instance member): un attributo o un metodo legato a ogni singolo oggetto.
+- **Classe di utilità** (utility class): una classe che raccoglie solo metodi statici di servizio, come Math.
+- **Singleton** (singleton): lo schema di progetto che garantisce che di una classe esista un solo oggetto.
+- **Costante di classe** (class constant): un campo static final, con un valore fisso condiviso da tutti.
+:::
+
 ## Sfida
 :::sfida
 Scrivi la classe `Utente` con l'attributo `String nome`, un codice `int id` assegnato automaticamente in ordine (1, 2, 3…) da un contatore `static`, e il metodo `static int quanti()`. Il `main` legge dei nomi fino a `fine`, crea un utente per ognuno e stampa `id nome`; alla fine `Utenti: …`.

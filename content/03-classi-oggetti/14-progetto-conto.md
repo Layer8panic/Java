@@ -143,6 +143,13 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Modello di dominio** (domain model): le classi che rappresentano gli oggetti del problema reale, come conto e cliente.
+- **Invariante** (invariant): una condizione che deve restare sempre vera per un oggetto, come un saldo mai negativo.
+- **Operazione atomica** (atomic operation): un'operazione che va completata del tutto o per niente, come un bonifico.
+- **Movimento** (transaction record): la registrazione di una singola operazione su un conto, con data e importo.
+:::
+
 ## Sfida
 :::sfida
 Aggiungi la classe `ContoDeposito` (non va mai sotto zero, ha un `tasso` in percentuale e il metodo `applicaInteressi()` che aggiunge `saldo * tasso / 100`). Poi esegui le operazioni lette: ogni riga è `V numeroConto importo`, `P numeroConto importo` oppure `I` (interessi su tutti i conti deposito), fino a `fine`. Per le operazioni rifiutate stampa `Rifiutata: P 2 500.0` (tipo, conto, importo). Alla fine stampa tutti i conti.

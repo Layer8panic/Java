@@ -92,6 +92,38 @@ blu rosso false
 
 `size` è il numero di elementi; `capacity` lo spazio già riservato. Quando si riempie, l'array interno viene sostituito da uno più grande e copiato: è il trucco di tutte le strutture «che crescono».
 
+Nei programmi più vecchi (e in molti libri) trovi anche i **metodi storici** di `Vector`, con nomi diversi ma lo stesso effetto dei metodi moderni:
+
+| Metodo storico | Equivalente moderno | Che cosa fa |
+|---|---|---|
+| `addElement(x)` | `add(x)` | aggiunge in fondo |
+| `insertElementAt(x, i)` | `add(i, x)` | inserisce in posizione i |
+| `elementAt(i)` | `get(i)` | legge l'elemento in posizione i |
+| `setElementAt(x, i)` | `set(i, x)` | sostituisce l'elemento in posizione i |
+| `removeElementAt(i)` | `remove(i)` | toglie l'elemento in posizione i |
+| `removeElement(x)` | `remove(x)` | toglie la prima occorrenza di x |
+| `removeAllElements()` | `clear()` | svuota il vettore |
+| `firstElement()`, `lastElement()` | `get(0)`, `get(size() - 1)` | primo e ultimo |
+
+```java run
+import java.util.Vector;
+
+public class Main {
+    public static void main(String[] args) {
+        Vector<Integer> vertici = new Vector<>(4, 2);     // capacità iniziale 4, cresce di 2 alla volta
+        for (int i = 1; i <= 5; i++) vertici.addElement(i * 10);
+        vertici.insertElementAt(5, 0);
+        vertici.setElementAt(99, 2);
+        vertici.removeElementAt(3);
+        System.out.println(vertici + " elementAt(1)=" + vertici.elementAt(1) + " capacità=" + vertici.capacity());
+    }
+}
+```
+
+```output
+[5, 10, 99, 40, 50] elementAt(1)=10 capacità=6
+```
+
 :::run
 Premi **▶ Prova nell'editor** sull'ultimo esempio e sostituisci `Vector` con `ArrayList` (anche nell'import). Togli `capacity()` e `firstElement()`/`lastElement()`, che ArrayList non ha: usa `get(0)` e `get(size() - 1)`.
 expect: blu rosso false
@@ -111,6 +143,14 @@ public class Main {
     }
 }
 ```
+:::
+
+:::lessico
+- **Stack** (stack memory): la zona di memoria che contiene le variabili locali e le chiamate dei metodi.
+- **Heap** (heap memory): la zona di memoria in cui vengono creati gli oggetti con new.
+- **Raccoglitore di rifiuti** (garbage collector): il componente della JVM che libera la memoria degli oggetti non più raggiungibili.
+- **Capacità** (capacity): lo spazio riservato in un Vector o in un ArrayList, che può essere maggiore del numero di elementi.
+- **Classe storica** (legacy class): una classe delle prime versioni di Java, come Vector, ancora disponibile ma sostituita da alternative più moderne.
 :::
 
 ## Sfida

@@ -115,6 +115,61 @@ public class Main {
 ```
 :::
 
+
+:::lessico
+- **Layout manager** (layout manager): l'oggetto che decide posizione e dimensione dei componenti di un contenitore.
+- **Pannelli annidati** (nested panels): pannelli messi dentro altri pannelli, ognuno con il proprio layout, per costruire interfacce complesse.
+- **Dimensione preferita** (preferred size): la misura che un componente vorrebbe avere, usata dai layout per disporlo.
+:::
+
+## Contenitori speciali: scorrimento e schede
+Due contenitori di Swing risolvono problemi frequenti:
+
+- **`JScrollPane`** aggiunge le **barre di scorrimento** a un componente più grande dello spazio disponibile, tipicamente una `JTextArea`, una `JList` o una `JTable`. Si costruisce passandogli il componente: `new JScrollPane(area)`.
+- **`JTabbedPane`** mostra più pannelli nello stesso spazio, uno alla volta, scelti con delle **schede** (*tab*) come in un browser.
+- **`JSplitPane`** divide lo spazio in due parti con un separatore trascinabile.
+
+```java run noverify
+import javax.swing.*;
+import java.awt.*;
+
+public class Main {
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            JTextArea note = new JTextArea(8, 30);
+            note.setLineWrap(true);               // va a capo da sola alla fine della riga
+            note.setWrapStyleWord(true);          // senza spezzare le parole
+            JScrollPane scorri = new JScrollPane(note);
+
+            JPanel dati = new JPanel(new GridLayout(0, 2, 6, 6));
+            dati.add(new JLabel("Nome:"));
+            dati.add(new JTextField());
+            dati.add(new JLabel("Classe:"));
+            dati.add(new JComboBox<>(new String[] { "3A", "4A", "5A" }));
+
+            JTabbedPane schede = new JTabbedPane();
+            schede.addTab("Dati", dati);
+            schede.addTab("Note", scorri);
+            schede.setSelectedIndex(0);
+
+            JFrame f = new JFrame("Scheda studente");
+            f.add(schede, BorderLayout.CENTER);
+            f.setSize(380, 260);
+            f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            f.setVisible(true);
+        });
+    }
+}
+```
+
+> Un errore frequente: aggiungere al frame sia la `JTextArea` sia lo `JScrollPane` che la contiene. Un componente può stare in un solo contenitore: si aggiunge **solo** lo `JScrollPane`.
+
+:::lessico
+- **Barra di scorrimento** (scroll bar): la barra che permette di spostare la parte visibile di un contenuto più grande della finestra.
+- **Pannello a schede** (tabbed pane): un contenitore che mostra un pannello alla volta, scelto con le linguette in alto.
+- **Area visibile** (viewport): la porzione del contenuto mostrata da uno `JScrollPane`.
+:::
+
 ## Sfida
 :::sfida
 Simula il **FlowLayout**: il contenitore è largo `L` pixel; i componenti vanno in fila con 5 pixel di spazio prima di ognuno (e 5 all'inizio della riga). Quando il prossimo componente (con il suo spazio) supererebbe la larghezza, va a capo; un componente più largo del contenitore sta comunque da solo sulla sua riga. Leggi `L`, poi coppie `nome larghezza` fino a `fine`, e stampa ogni riga come `Riga N: nomi separati da spazio (occupati X px)`, dove X è la posizione dove finisce l'ultimo componente.

@@ -129,6 +129,14 @@ public class Main {
 > Il valore copiato è l'«indirizzo» dell'array: entrambi puntano agli stessi elementi.
 :::
 
+:::lessico
+- **Array** (array): una sequenza di dimensione fissa di elementi dello stesso tipo, accessibili con un indice.
+- **Indice** (index): il numero che indica la posizione di un elemento nell'array, a partire da 0.
+- **Lunghezza** (length): il numero di elementi di un array, letto con il campo length.
+- **Ciclo for-each** (enhanced for loop): il ciclo che scorre uno a uno gli elementi di un array senza usare l'indice.
+- **Indice fuori dai limiti** (index out of bounds): l'errore che si verifica usando una posizione minore di 0 o maggiore dell'ultima.
+:::
+
 ## Sfida
 :::sfida
 Il programma legge `n` e poi `n` temperature (double) in un array. Stampa la temperatura massima e **quanti giorni** sono stati sopra la media.

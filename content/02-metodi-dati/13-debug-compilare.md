@@ -119,6 +119,15 @@ public class Main {
 > La prima riga è il punto in cui l'errore è avvenuto; le successive dicono chi l'ha chiamato.
 :::
 
+:::lessico
+- **Compilatore** (compiler): il programma, javac, che traduce il codice sorgente in bytecode.
+- **Debug** (debugging): l'attività di ricerca e correzione degli errori di un programma.
+- **Punto di interruzione** (breakpoint): la riga in cui il debugger ferma il programma per esaminarne lo stato.
+- **Traccia dello stack** (stack trace): l'elenco dei metodi in esecuzione al momento di un'eccezione, con le righe del codice.
+- **Esecuzione passo passo** (step-by-step execution): l'avanzamento del programma un'istruzione alla volta per osservarne il comportamento.
+- **Shell interattiva** (REPL, JShell): lo strumento che esegue subito ogni istruzione scritta, utile per provare al volo.
+:::
+
 ## Sfida
 :::sfida
 Il programma calcola la media dei numeri letti fino a 0, ma contiene **tre bug**: un ciclo che non si ferma bene, una divisione intera e una divisione per zero quando non ci sono numeri. Correggilo finché supera tutti i test.

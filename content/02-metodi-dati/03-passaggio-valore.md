@@ -98,6 +98,13 @@ Premi **▶ Prova nell'editor** sul secondo esempio e cambia la riga `n = raddop
 expect: 10
 :::
 
+:::lessico
+- **Passaggio per valore** (pass by value): il meccanismo per cui il metodo riceve una copia del valore, non la variabile originale.
+- **Copia del parametro** (parameter copy): la variabile locale del metodo che contiene il valore ricevuto e che può cambiare senza toccare l'originale.
+- **Oggetto immutabile** (immutable object): un oggetto il cui contenuto non può cambiare dopo la creazione, come una String.
+- **Effetto collaterale** (side effect): una modifica che un metodo fa fuori da sé, oltre a restituire un risultato.
+:::
+
 ## Sfida
 :::sfida
 Scrivi un metodo `static int scontato(int prezzo, int percentuale)` che **restituisce** il prezzo scontato (con la divisione intera). Il `main` legge prezzo e percentuale, aggiorna la variabile `prezzo` con il valore restituito e stampa `Prezzo finale: …`.

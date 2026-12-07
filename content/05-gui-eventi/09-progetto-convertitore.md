@@ -213,6 +213,13 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Tasso di cambio** (exchange rate): il valore di una valuta espresso in un'altra.
+- **Arrotondamento** (rounding): la riduzione di un numero a un numero stabilito di decimali.
+- **Messaggio di errore all'utente** (user error message): il testo che spiega all'utente che cosa ha sbagliato e come correggerlo.
+- **Prova del modello** (model testing): la verifica delle classi del modello senza interfaccia grafica.
+:::
+
 ## Sfida
 :::sfida
 Il controller **senza finestra**: leggi prima i cambi (righe `VALUTA valore`) fino a `---`, scartando con `Cambio ignorato: …` le righe non valide (valore non numerico o non positivo, campi mancanti). Poi leggi le richieste `importo DA A` (l'importo può avere la virgola) fino a `fine`: stampa `importo DA = risultato A` con 2 decimali, oppure `Errore: …` con un messaggio adatto (`importo non valido`, `importo negativo`, `valuta sconosciuta: X`). Infine stampa quante conversioni sono riuscite.

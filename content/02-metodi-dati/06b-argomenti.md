@@ -74,6 +74,13 @@ Uso: java Main <base> <altezza>
 > args[0] è "3", args[1] è "4". Per usarli come numeri servono Integer.parseInt o Double.parseDouble.
 :::
 
+:::lessico
+- **Argomenti da riga di comando** (command-line arguments): i valori scritti dopo il nome del programma quando lo si avvia, ricevuti in args.
+- **Riga di comando** (command line): l'interfaccia testuale in cui si scrivono i comandi per avviare i programmi.
+- **Messaggio di utilizzo** (usage message): il testo che spiega come avviare correttamente il programma quando gli argomenti sono sbagliati.
+- **Codice di uscita** (exit code): il numero che il programma restituisce al sistema operativo terminando, 0 se tutto è andato bene.
+:::
+
 ## Sfida
 :::sfida
 Scrivi un programma che **somma** tutti gli argomenti numerici ricevuti e ignora quelli che non sono numeri interi, contandoli. Siccome i test non passano argomenti, il `main` chiama un metodo `static void elabora(String[] valori)` con un array preparato: scrivi tu il metodo.

@@ -1,0 +1,9 @@
+{
+  "id": "c7", "title": "App Android", "icon": "📱", "level": "Avanzato",
+  "desc": "Informatica mobile con Android: Android Studio ed emulatori, layout e componenti, strings.xml e traduzioni, Toast e dialoghi, activity e Intent, liste, permessi, contatti e GPS, menu, file e condivisione, pubblicazione su Google Play e smartwatch Wear OS.",
+  "skills": ["installare Android Studio e creare emulatori", "riconoscere Manifest, layout, risorse e build.gradle", "usare TextView, EditText, Button e strings.xml", "avvisare l'utente con Toast e AlertDialog e tradurre l'app", "passare da un'activity all'altra con gli Intent e gestirne il ciclo di vita", "mostrare liste dinamiche con ListView e Adapter", "chiedere permessi, leggere i contatti e la posizione GPS", "creare menu, salvare file e condividere contenuti", "firmare e pubblicare un'app, programmare uno smartwatch"],
+  "modules": [
+    { "t": "Primi passi con Android", "icon": "📱", "badge": "Sviluppatore mobile", "files": ["01-android.md", "02-primo-progetto.md", "03-widget-stringhe.md", "04-messaggi-lingue.md", "05-activity-intent.md"] },
+    { "t": "App per l'informatica mobile", "icon": "📍", "badge": "Creatore di app", "files": ["06-liste.md", "07-contatti-posizione.md", "08-menu-file-condivisione.md", "09-distribuzione-smartwatch.md", "10-progetto-carburante.md"] }
+  ]
+}

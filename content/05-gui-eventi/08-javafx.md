@@ -176,6 +176,15 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **JavaFX** (JavaFX): la libreria grafica moderna di Java, con scene, nodi e fogli di stile.
+- **Scena** (scene): il contenitore di tutti i nodi grafici mostrati in una finestra JavaFX.
+- **FXML** (FXML): il formato XML che descrive l'interfaccia JavaFX separata dal codice.
+- **Editor visuale** (GUI builder): lo strumento che permette di disegnare l'interfaccia trascinando i componenti, come Scene Builder.
+- **Proprietà osservabile** (observable property): un valore che avvisa automaticamente chi lo osserva quando cambia.
+- **Collegamento** (binding): il legame automatico tra due proprietà, per cui una si aggiorna quando cambia l'altra.
+:::
+
 ## Sfida
 :::sfida
 Aggiungi a `Proprieta<T>` il metodo `bind(Proprieta<T> sorgente)`: da quel momento la proprietà copia il valore della sorgente subito e a ogni suo cambiamento (come in JavaFX). Il main crea le proprietà `nome`, `etichetta` (collegata a `nome`) e `titolo` (collegata a `etichetta`, a catena); `titolo` ha un ascoltatore che stampa `Titolo: …`. Poi legge parole fino a `fine` e le assegna a `nome`. Stampa infine il valore di `etichetta`.

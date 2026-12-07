@@ -1,11 +1,60 @@
 {
-  "id": "c4", "title": "Strutture di dati e file", "icon": "🗂️", "level": "Avanzato",
+  "id": "c4",
+  "title": "Strutture di dati e file",
+  "icon": "🗂️",
+  "level": "Avanzato",
   "desc": "Eccezioni a fondo, memoria e garbage collector, strutture dinamiche (pila, coda, lista, albero), il Collection framework, i flussi e i file di testo e strutturati.",
-  "skills": ["gestire e creare eccezioni, con throws e try-with-resources", "capire stack, heap e garbage collector", "implementare pila, coda, lista concatenata e albero binario", "usare List, Set, Map e gli iteratori", "leggere e scrivere file di testo e file strutturati", "serializzare oggetti su file"],
+  "skills": [
+    "gestire e creare eccezioni, con throws e try-with-resources",
+    "capire stack, heap e garbage collector",
+    "implementare pila, coda, lista concatenata e albero binario",
+    "usare List, Set, Map e gli iteratori",
+    "leggere e scrivere file di testo e file strutturati",
+    "serializzare oggetti su file",
+    "creare, copiare, rinominare e cancellare file e cartelle"
+  ],
   "modules": [
-    { "t": "Eccezioni a fondo", "icon": "🚨", "badge": "Domatore di eccezioni", "files": ["01-eccezioni.md", "02-eccezioni-proprie.md"] },
-    { "t": "Strutture dinamiche", "icon": "🔗", "badge": "Costruttore di strutture", "files": ["03-memoria.md", "04-pila.md", "05-coda.md", "06-lista.md", "07-albero.md"] },
-    { "t": "Il Collection framework", "icon": "🧺", "badge": "Collezionista", "files": ["08-collezioni.md", "09-mappe.md"] },
-    { "t": "Flussi e file", "icon": "💾", "badge": "Archivista", "files": ["10-flussi.md", "11-file-testo.md", "12-file-strutturati.md", "13-progetto-agenda.md"] }
+    {
+      "t": "Eccezioni a fondo",
+      "icon": "🚨",
+      "badge": "Domatore di eccezioni",
+      "files": [
+        "01-eccezioni.md",
+        "02-eccezioni-proprie.md"
+      ]
+    },
+    {
+      "t": "Strutture dinamiche",
+      "icon": "🔗",
+      "badge": "Costruttore di strutture",
+      "files": [
+        "03-memoria.md",
+        "04-pila.md",
+        "05-coda.md",
+        "06-lista.md",
+        "07-albero.md"
+      ]
+    },
+    {
+      "t": "Il Collection framework",
+      "icon": "🧺",
+      "badge": "Collezionista",
+      "files": [
+        "08-collezioni.md",
+        "09-mappe.md"
+      ]
+    },
+    {
+      "t": "Flussi e file",
+      "icon": "💾",
+      "badge": "Archivista",
+      "files": [
+        "10-flussi.md",
+        "10b-file-cartelle.md",
+        "11-file-testo.md",
+        "12-file-strutturati.md",
+        "13-progetto-agenda.md"
+      ]
+    }
   ]
 }

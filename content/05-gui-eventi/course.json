@@ -1,10 +1,55 @@
 {
-  "id": "c5", "title": "Interfacce grafiche ed eventi", "icon": "🪟", "level": "Avanzato",
-  "desc": "Finestre e componenti con Swing, i layout, il modello a eventi con i listener, il pattern MVC, il disegno con Graphics e uno sguardo a JavaFX e agli editor visuali.",
-  "skills": ["creare finestre con JFrame, pannelli e componenti Swing", "disporre i componenti con i layout manager", "gestire eventi con listener, classi anonime e lambda", "separare modello, vista e controllo (MVC)", "disegnare con paintComponent e Graphics", "orientarsi tra AWT, Swing, JavaFX e gli editor visuali"],
+  "id": "c5",
+  "title": "Interfacce grafiche ed eventi",
+  "icon": "🪟",
+  "level": "Avanzato",
+  "desc": "Progettare l'interfaccia per l'utente, finestre e componenti con Swing e NetBeans, i layout, il modello a eventi, dialoghi e menu, liste, alberi e tabelle, drag and drop, grafica 2D, immagini e suoni, JavaFX.",
+  "skills": [
+    "progettare un'interfaccia usabile e accessibile",
+    "creare finestre con JFrame, pannelli e componenti Swing, anche con NetBeans",
+    "disporre i componenti con i layout manager e i contenitori a schede",
+    "gestire eventi con listener, classi anonime e lambda",
+    "usare finestre di dialogo, menu, liste, alberi, tabelle e drag and drop",
+    "separare modello, vista e controllo (MVC)",
+    "disegnare con Graphics2D, mostrare immagini e suoni",
+    "orientarsi tra AWT, Swing, JavaFX e gli editor visuali"
+  ],
   "modules": [
-    { "t": "Finestre e componenti", "icon": "🪟", "badge": "Arredatore di finestre", "files": ["01-gui.md", "02-componenti.md", "03-layout.md"] },
-    { "t": "Gli eventi", "icon": "🖱️", "badge": "Ascoltatore", "files": ["04-eventi.md", "05-mouse-tastiera.md", "06-mvc.md"] },
-    { "t": "Grafica e progetto", "icon": "🎨", "badge": "Designer di interfacce", "files": ["07-grafica.md", "08-javafx.md", "09-progetto-convertitore.md"] }
+    {
+      "t": "Interfacce e componenti",
+      "icon": "🪟",
+      "badge": "Arredatore di finestre",
+      "files": [
+        "00-interfaccia-utente.md",
+        "01-gui.md",
+        "01b-netbeans.md",
+        "02-componenti.md",
+        "03-layout.md"
+      ]
+    },
+    {
+      "t": "Gli eventi",
+      "icon": "🖱️",
+      "badge": "Ascoltatore",
+      "files": [
+        "04-eventi.md",
+        "05-mouse-tastiera.md",
+        "05b-dialoghi.md",
+        "05c-menu.md",
+        "06-mvc.md"
+      ]
+    },
+    {
+      "t": "Liste, grafica e progetto",
+      "icon": "🎨",
+      "badge": "Designer di interfacce",
+      "files": [
+        "05d-liste-alberi.md",
+        "05e-drag-drop.md",
+        "07-grafica.md",
+        "08-javafx.md",
+        "09-progetto-convertitore.md"
+      ]
+    }
   ]
 }

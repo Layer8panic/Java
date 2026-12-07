@@ -130,6 +130,14 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Eccezione** (exception): un oggetto che segnala un evento anomalo durante l'esecuzione e interrompe il flusso normale.
+- **Eccezione controllata** (checked exception): un'eccezione che il compilatore obbliga a gestire o a dichiarare con throws.
+- **Eccezione non controllata** (unchecked exception): un'eccezione, sottoclasse di RuntimeException, che il compilatore non obbliga a gestire.
+- **Propagazione** (exception propagation): il passaggio dell'eccezione al metodo chiamante quando non viene gestita.
+- **Cattura multipla** (multi-catch): un blocco catch che gestisce più tipi di eccezione separati da |.
+:::
+
 ## Sfida
 :::sfida
 Il programma legge righe con due valori, `a b`, fino a `fine`, e stampa `a / b` (divisione intera). Gestisci tutti gli errori senza far fermare il programma: per un valore non numerico stampa `Valore non valido`, per una divisione per zero `Divisione per zero`, per una riga con un solo valore `Manca un valore`. Alla fine stampa quante righe sono andate bene.

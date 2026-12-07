@@ -165,6 +165,15 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Ereditarietà** (inheritance): il meccanismo per cui una classe riceve attributi e metodi di un'altra e può aggiungerne di nuovi.
+- **Superclasse** (superclass, parent class): la classe da cui un'altra eredita.
+- **Sottoclasse** (subclass, child class): la classe che estende un'altra con la parola chiave extends.
+- **Gerarchia di classi** (class hierarchy): l'albero formato dalle classi legate dall'ereditarietà.
+- **Chiamata alla superclasse** (super): la parola chiave che richiama il costruttore o un metodo della superclasse.
+- **Relazione «è un»** (is-a relationship): il legame tra sottoclasse e superclasse: un oggetto della sottoclasse è anche della superclasse.
+:::
+
 ## Sfida
 :::sfida
 Scrivi la classe `Cerchio` (attributo `raggio`, metodo `double area()`) e la sottoclasse `Cilindro extends Cerchio` con l'attributo `altezza` e il metodo `double volume()` che usa `area()` della superclasse. Il `main` legge raggio e altezza e stampa area di base e volume con 2 decimali.

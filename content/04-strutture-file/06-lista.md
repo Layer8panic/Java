@@ -189,6 +189,14 @@ public class Main {
 ```
 :::
 
+:::lessico
+- **Lista concatenata** (linked list): una sequenza di nodi in cui ognuno contiene un dato e il riferimento al successivo.
+- **Nodo** (node): l'elemento di una struttura collegata, con il dato e i riferimenti ad altri nodi.
+- **Testa** (head): il riferimento al primo nodo della lista.
+- **Lista doppiamente concatenata** (doubly linked list): una lista in cui ogni nodo conosce sia il successivo sia il precedente.
+- **Attraversamento** (traversal): la visita di tutti i nodi seguendo i riferimenti dal primo all'ultimo.
+:::
+
 ## Sfida
 :::sfida
 Completa la lista **ordinata**: `inserisci` mette ogni numero al posto giusto in ordine crescente (anche i duplicati), `invertita()` restituisce una stringa con gli elementi dal più grande al più piccolo separati da spazio, **senza** usare array o ArrayList (suggerimento: ricorsione). Il main legge numeri fino a 0.

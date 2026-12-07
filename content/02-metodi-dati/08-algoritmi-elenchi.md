@@ -140,6 +140,15 @@ public class Main {
 
 > Il bubble sort è lento sugli elenchi grandi (fa circa n² confronti). `Arrays.sort` usa algoritmi molto più efficienti: li vedrai nel Corso 5, insieme a come si misura la velocità di un algoritmo.
 
+:::lessico
+- **Algoritmo** (algorithm): una sequenza finita di passi precisi che risolve un problema.
+- **Ricerca lineare** (linear search): la ricerca di un valore controllando gli elementi uno dopo l'altro.
+- **Accumulatore** (accumulator): una variabile che raccoglie un risultato parziale durante un ciclo, come una somma.
+- **Ordinamento** (sorting): la disposizione degli elementi di un elenco in ordine crescente o decrescente.
+- **Ordinamento a bolle** (bubble sort): un algoritmo di ordinamento che scambia ripetutamente le coppie vicine fuori ordine.
+- **Scambio** (swap): l'operazione che inverte il contenuto di due variabili usando una variabile di appoggio.
+:::
+
 ## Sfida
 :::sfida
 Leggi `n` e poi `n` numeri interi. Stampa i numeri **ordinati**, poi la **mediana**: il valore centrale dell'elenco ordinato (se `n` è pari, la media dei due centrali, come double).
