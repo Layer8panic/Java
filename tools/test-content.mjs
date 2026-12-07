@@ -153,6 +153,7 @@ async function main() {
         tasks.push(async () => {
           const b = await build(rn.code);
           if (!b.ok) return `✖ ${L.file} soluzione del passo «esegui» ${k + 1} non compila:\n${b.err}`;
+          if (rn.gui) return rn.has && !rn.code.includes(rn.has) ? `✖ ${L.file} passo «esegui» ${k + 1}: la soluzione non contiene «${rn.has}»` : null;
           const r = await exec(b, '');
           if (rn.expect !== undefined && !norm(r.stdout).includes(norm(rn.expect))) return `✖ ${L.file} passo «esegui» ${k + 1}: l'output non contiene «${rn.expect}»\n${r.stdout}${r.stderr}`;
           return null;

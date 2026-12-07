@@ -229,10 +229,13 @@ export function parseLesson(src, file) {
         const l = t.lines[i];
         // ```java solution dentro :::run → il codice caricato da «Fallo per me»
         if (/^```\w*\s+solution\s*$/.test(l)) { const b = []; i++; while (i < t.lines.length && !/^```\s*$/.test(t.lines[i])) b.push(t.lines[i++]); own = b.join('\n') + '\n'; continue; }
-        const m = l.match(/^expect:\s*(.*)$/); if (m) st.expect = m[1].replace(/\\n/g, '\n'); else txt.push(l);
+        const m = l.match(/^expect:\s*(.*)$/); if (m) { st.expect = m[1].replace(/\\n/g, '\n'); continue; }
+        // «compila: testo» → passo per programmi grafici: basta che compili (online non c'è schermo) e che il codice contenga il testo
+        const g = l.match(/^compila:\s*(.*)$/); if (g) { st.gui = true; if (g[1].trim()) st.has = g[1].trim(); continue; }
+        txt.push(l);
       }
       st.do = blocks(txt);
-      if (own) { st.sol = own; L.runs = L.runs || []; L.runs.push({ code: own, expect: st.expect }); }
+      if (own) { st.sol = own; L.runs = L.runs || []; L.runs.push({ code: own, expect: st.expect, gui: st.gui, has: st.has }); }
       // «Fallo per me» di un passo «esegui»: carica l'esempio della sezione che produce l'output atteso
       const src = [...partEx].reverse().find(e => st.expect === undefined || (e.out !== undefined && e.out.includes(st.expect))) || partEx[partEx.length - 1];
       if (src && !own) { st.sol = src.code; if (src.stdin) st.stdin = src.stdin; }

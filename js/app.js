@@ -861,6 +861,14 @@ function onRunDone() {
     else fb('bad', 'Il programma è terminato da solo: per questo passo deve girare all\'infinito. Rileggi la consegna.');
     return;
   }
+  if (it.type === 'run' && it.gui) {
+    // programma grafico: online non può aprire finestre, quindi conta che javac lo accetti
+    const lr = Q.last;
+    if (!lr || lr.offline || lr.stopped) return;
+    if (lr.compileError) { fb('bad', `Il compilatore ha trovato un errore alla <b>riga ${lr.compileError.line}</b>. Leggi il messaggio nella console, correggi e premi di nuovo ▶ Esegui.`); return; }
+    if (it.has && !Q.code.includes(it.has)) { fb('bad', `🤔 Il programma si compila, ma nel codice non trovo ancora <code>${esc(it.has)}</code>. Rileggi la consegna.`); return; }
+    return stepDone();
+  }
   if (it.type === 'run') {
     if (lastRun && !lastRun.ok) {
       if (lastRun.compileError) fb('bad', `Il compilatore ha trovato un errore alla <b>riga ${lastRun.compileError.line}</b>. Leggi il messaggio nella console, correggi e premi di nuovo ▶ Esegui.`);
