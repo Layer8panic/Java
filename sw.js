@@ -2,14 +2,17 @@
    - il Corso 1 funziona interamente senza rete (interprete nel browser);
    - le lezioni degli altri corsi si possono leggere offline, ma per compilare serve internet.
    VERSION viene aggiornata da tools/build.mjs a ogni build. */
-const VERSION = 'eaa847e47c';
+const VERSION = '32be74a2e6';
 const CACHE = 'javaacademy-' + VERSION;
 const CORE = ['./', 'index.html', 'css/app.css', 'js/interpreter.js', 'js/remote.js', 'js/catalog.js', 'js/content/c1.js', 'js/app.js', 'manifest.webmanifest', 'assets/icon.svg'];
 const EXTRA = ['js/content/c2.js', 'js/content/c3.js', 'js/content/c4.js', 'js/content/c5.js', 'js/content/c6.js'];
 self.addEventListener('install', e => {
+  // cache: 'reload' salta la cache HTTP del browser (GitHub Pages la tiene 10 minuti):
+  // senza, una nuova versione potrebbe mescolare file nuovi e vecchi
+  const fresh = u => new Request(u, { cache: 'reload' });
   e.waitUntil(caches.open(CACHE).then(async c => {
-    await c.addAll(CORE);
-    await Promise.all(EXTRA.map(u => c.add(u).catch(() => { }))); // i corsi successivi: meglio averli, ma non obbligatori
+    await c.addAll(CORE.map(fresh));
+    await Promise.all(EXTRA.map(u => c.add(fresh(u)).catch(() => { }))); // i corsi successivi: meglio averli, ma non obbligatori
   }));
 });
 self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipWaiting(); });

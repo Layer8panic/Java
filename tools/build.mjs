@@ -79,6 +79,7 @@ function main() {
     const h = crypto.createHash('sha1');
     files.forEach(f => { const p = path.join(ROOT, f); if (fs.existsSync(p)) h.update(fs.readFileSync(p)); });
     const swp = path.join(ROOT, 'sw.js');
+    if (fs.existsSync(swp)) h.update(fs.readFileSync(swp, 'utf8').replace(/const VERSION = '[^']*';/, ''));   // anche la logica del service worker
     const extra = JSON.stringify(catalog.slice(1).map(c => c.file)).replace(/","/g, '", "').replace(/"/g, "'");
     if (fs.existsSync(swp)) fs.writeFileSync(swp, fs.readFileSync(swp, 'utf8').replace(/const VERSION = '[^']*';/, `const VERSION = '${h.digest('hex').slice(0, 10)}';`).replace(/const EXTRA = \[[^\]]*\];/, `const EXTRA = ${extra};`));
   }
