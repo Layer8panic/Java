@@ -71,7 +71,12 @@ async function build(code) {
   })();
   builds.set(h, pr); return pr;
 }
-const exec = (b, stdin) => run(JAVA, ['-Xss8m', '-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-cp', b.dir, b.cls], { stdin, timeout: 30000, cwd: RUNDIR });
+// ogni esecuzione ha una cartella vuota tutta sua, come online: i file scritti non si pestano i piedi
+const exec = async (b, stdin) => {
+  const cwd = fs.mkdtempSync(path.join(RUNDIR, 'r'));
+  try { return await run(JAVA, ['-Xss8m', '-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-cp', b.dir, b.cls], { stdin, timeout: 30000, cwd }); }
+  finally { fs.rmSync(cwd, { recursive: true, force: true }); }
+};
 
 async function pool(tasks, n) {
   const res = []; let i = 0;

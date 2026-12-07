@@ -1,0 +1,11 @@
+{
+  "id": "c3", "title": "Classi e oggetti", "icon": "🧱", "level": "Intermedio",
+  "desc": "La programmazione a oggetti: classi, costruttori, incapsulamento, ereditarietà, polimorfismo, classi astratte e interfacce, documentazione e librerie.",
+  "skills": ["progettare classi con attributi, metodi e costruttori", "creare e usare oggetti e riferimenti", "applicare l'information hiding con private, getter e setter", "costruire gerarchie con l'ereditarietà", "usare polimorfismo, classi astratte e interfacce", "documentare il codice con javadoc e usare le librerie di Java"],
+  "modules": [
+    { "t": "Oggetti e classi", "icon": "🧱", "badge": "Costruttore di oggetti", "files": ["01-pensare-a-oggetti.md", "02-classe.md", "03-costruttori.md", "04-riferimenti.md", "05-static.md"] },
+    { "t": "Progettare bene", "icon": "🔒", "badge": "Progettista", "files": ["06-information-hiding.md", "07-array-oggetti.md", "08-javadoc.md"] },
+    { "t": "Ereditarietà e polimorfismo", "icon": "🧬", "badge": "Genealogista", "files": ["09-ereditarieta.md", "10-object.md", "11-polimorfismo.md", "12-astratte-interfacce.md"] },
+    { "t": "Librerie e progetto", "icon": "📦", "badge": "Architetto a oggetti", "files": ["13-librerie.md", "14-progetto-conto.md"] }
+  ]
+}

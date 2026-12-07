@@ -1,0 +1,191 @@
+---
+title: Information hiding: private, getter e setter
+goal: Proteggere i dati di un oggetto e decidere quali operazioni mostrare all'esterno.
+minutes: 20
+---
+
+## Il problema dei dati scoperti
+Se gli attributi sono accessibili a tutti, chiunque può metterci valori assurdi:
+
+```java
+Studente s = new Studente("Ada", 16);
+s.eta = -40;          // nessuno lo impedisce
+s.media = 47.5;
+```
+
+L'**information hiding** (mascheramento dell'informazione) risolve il problema: gli attributi si dichiarano `private`, cioè visibili **solo dentro la classe**, e si offrono dei metodi pubblici che li leggono e li modificano **controllando** i valori.
+
+| Modificatore | Chi lo vede |
+|---|---|
+| `private` | solo la classe stessa |
+| (nessuno) | le classi dello stesso package |
+| `protected` | package e sottoclassi |
+| `public` | tutti |
+
+## Getter e setter
+Per convenzione i metodi di lettura si chiamano `getNome()` (o `isAttivo()` per i boolean) e quelli di modifica `setNome(…)`:
+
+```java run
+class Conto {
+    private String intestatario;
+    private double saldo;
+
+    public Conto(String intestatario) {
+        this.intestatario = intestatario;
+    }
+
+    public String getIntestatario() { return intestatario; }
+    public double getSaldo() { return saldo; }
+
+    public boolean versa(double importo) {
+        if (importo <= 0) {
+            return false;            // operazione rifiutata
+        }
+        saldo += importo;
+        return true;
+    }
+
+    public boolean preleva(double importo) {
+        if (importo <= 0 || importo > saldo) {
+            return false;
+        }
+        saldo -= importo;
+        return true;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Conto c = new Conto("Ada");
+        c.versa(100);
+        System.out.println(c.preleva(30) + " " + c.getSaldo());
+        System.out.println(c.preleva(500) + " " + c.getSaldo());
+        System.out.println(c.versa(-20) + " " + c.getSaldo());
+        // c.saldo = 1000000;   non si compila: saldo è private
+    }
+}
+```
+
+```output
+true 70.0
+false 70.0
+false 70.0
+```
+
+Il saldo non ha un `setSaldo`: si può cambiare **solo** con versamenti e prelievi controllati. Questa è la forza dell'information hiding: la classe decide quali operazioni sono permesse.
+
+:::quiz
+? Che cosa succede se in main scrivi `c.saldo = 1000000;` con saldo private?
+- Il saldo cambia
++ Errore di compilazione: saldo has private access in Conto
+- Errore durante l'esecuzione
+> private è controllato dal compilatore: il codice non si compila nemmeno.
+:::
+
+## L'interfaccia della classe
+L'insieme dei metodi pubblici è l'**interfaccia** della classe: è tutto ciò che chi la usa deve conoscere. Il resto (attributi privati, metodi di supporto privati) è dettaglio interno che si può cambiare senza disturbare nessuno. Vantaggi:
+
+- **dati sempre validi**, perché ogni modifica passa da un controllo;
+- **manutenzione** più semplice: puoi cambiare l'implementazione mantenendo l'interfaccia;
+- **meno errori**: chi usa la classe non può rovinarne lo stato.
+
+:::run
+Premi **▶ Prova nell'editor**, togli `//` davanti a `c.saldo = 1000000;` ed esegui: leggi l'errore del compilatore. Poi rimetti il commento.
+expect: false 70.0
+:::
+
+## Sfida
+:::sfida
+Completa la classe `Studente`: attributi privati `nome` ed `eta`; costruttore; `getNome()`, `getEta()`; `setEta(int eta)` che accetta solo età tra 0 e 120 e restituisce `true` se ha accettato. Il `main` legge un'età e prova a impostarla.
+
+```java starter
+import java.util.Scanner;
+
+class Studente {
+    // attributi privati, costruttore, getter e setter
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        Studente s = new Studente("Ada", 16);
+        int nuova = in.nextInt();
+        if (s.setEta(nuova)) {
+            System.out.println("Età aggiornata");
+        } else {
+            System.out.println("Età non valida");
+        }
+        System.out.println(s.getNome() + " ha " + s.getEta() + " anni");
+    }
+}
+```
+
+```test
+17
+>>>
+Età aggiornata
+Ada ha 17 anni
+```
+
+```test
+-3
+>>>
+Età non valida
+Ada ha 16 anni
+```
+
+```test
+121
+>>>
+Età non valida
+Ada ha 16 anni
+```
+
+hint: `private int eta;` e nel setter: `if (eta < 0 || eta > 120) return false; this.eta = eta; return true;`
+hint: Il costruttore riceve nome ed età e li salva negli attributi.
+
+```java solution
+import java.util.Scanner;
+
+class Studente {
+    private String nome;
+    private int eta;
+
+    public Studente(String nome, int eta) {
+        this.nome = nome;
+        this.eta = eta;
+    }
+
+    public String getNome() { return nome; }
+    public int getEta() { return eta; }
+
+    public boolean setEta(int eta) {
+        if (eta < 0 || eta > 120) {
+            return false;
+        }
+        this.eta = eta;
+        return true;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        Studente s = new Studente("Ada", 16);
+        int nuova = in.nextInt();
+        if (s.setEta(nuova)) {
+            System.out.println("Età aggiornata");
+        } else {
+            System.out.println("Età non valida");
+        }
+        System.out.println(s.getNome() + " ha " + s.getEta() + " anni");
+    }
+}
+```
+:::
+
+:::recap
+- Attributi private, metodi public: l'oggetto controlla il proprio stato.
+- Getter (getX, isX) per leggere, setter (setX) per modificare con controlli.
+- I metodi pubblici formano l'interfaccia della classe; il resto è nascosto e si può cambiare.
+:::
