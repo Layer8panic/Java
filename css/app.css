@@ -436,3 +436,4 @@ details.stdin input#argsIn{width:100%;font-family:var(--mono);font-size:.86rem;b
 .term:hover,.term[aria-expanded=true]{background:var(--panel2)}
 .term-pop{display:block;margin:.35em 0 .5em;padding:.5em .75em;background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--pri);border-radius:10px;font-size:.95em}
 .gergo{margin:.6em 0 0;padding:.45em .7em;background:var(--panel2);border-radius:8px;font-size:.95em}
+.lex dd::first-letter,.term-pop div::first-letter{text-transform:uppercase}
