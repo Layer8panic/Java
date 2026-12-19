@@ -1,4 +1,5 @@
 ---
+id: c4-07
 title: L'albero binario di ricerca
 goal: Costruire un albero binario di ricerca, inserire, cercare e visitare i nodi con la ricorsione.
 minutes: 25

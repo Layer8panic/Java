@@ -1,4 +1,5 @@
 ---
+id: c3-09
 title: L'ereditarietà
 goal: Creare sottoclassi che ereditano attributi e metodi, usando extends e super.
 minutes: 20

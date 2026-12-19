@@ -1,4 +1,5 @@
 ---
+id: c4-03
 title: Memoria, garbage collector e Vector
 goal: Capire dove vivono variabili e oggetti, che cosa fa il garbage collector e le differenze tra array, Vector e ArrayList.
 minutes: 15

@@ -1,4 +1,5 @@
 ---
+id: c2-04
 title: Visibilità e durata delle variabili
 goal: Sapere dove una variabile esiste e quando usare un campo static.
 minutes: 20

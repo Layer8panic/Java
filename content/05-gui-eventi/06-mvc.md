@@ -1,4 +1,5 @@
 ---
+id: c5-06
 title: Il pattern Model-View-Controller
 goal: Separare i dati e la logica (modello) dalla grafica (vista) e dalla gestione degli eventi (controllo).
 minutes: 20

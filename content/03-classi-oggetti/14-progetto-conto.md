@@ -1,4 +1,5 @@
 ---
+id: c3-14
 title: Progetto: gestione dei conti correnti
 goal: Progettare un piccolo sistema a oggetti con incapsulamento, ereditarietà e polimorfismo.
 minutes: 20

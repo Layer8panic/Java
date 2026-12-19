@@ -1,4 +1,5 @@
 ---
+id: c6-04
 title: Il web e il protocollo HTTP
 goal: Capire l'architettura client-server, le richieste e le risposte HTTP, gli URL e i parametri.
 minutes: 20

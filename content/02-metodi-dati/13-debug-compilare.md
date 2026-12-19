@@ -1,4 +1,5 @@
 ---
+id: c2-13
 title: Compilare sul tuo computer e fare debug
 goal: Installare il JDK, compilare ed eseguire da terminale, leggere uno stack trace.
 minutes: 20

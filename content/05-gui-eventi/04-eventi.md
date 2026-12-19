@@ -1,4 +1,5 @@
 ---
+id: c5-04
 title: Il modello a eventi
 goal: Capire sorgente, evento e ascoltatore e gestire i clic con ActionListener, classi interne, anonime e lambda.
 minutes: 25

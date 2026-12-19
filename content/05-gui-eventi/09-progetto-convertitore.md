@@ -1,4 +1,5 @@
 ---
+id: c5-09
 title: Progetto: convertitore di valute
 goal: Costruire un'applicazione grafica completa con MVC, controllo degli errori e dati letti da file.
 minutes: 30

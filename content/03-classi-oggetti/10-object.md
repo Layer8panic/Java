@@ -1,4 +1,5 @@
 ---
+id: c3-10
 title: La classe Object: toString ed equals
 goal: Conoscere la radice della gerarchia e sovrascrivere toString, equals e hashCode.
 minutes: 20

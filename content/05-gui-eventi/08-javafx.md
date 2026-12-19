@@ -1,4 +1,5 @@
 ---
+id: c5-08
 title: JavaFX e gli editor visuali
 goal: Conoscere la struttura di un'applicazione JavaFX, l'FXML e gli strumenti per disegnare le interfacce.
 minutes: 15

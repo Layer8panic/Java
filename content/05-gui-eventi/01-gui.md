@@ -1,4 +1,5 @@
 ---
+id: c5-01
 title: Le interfacce grafiche in Java
 goal: Conoscere AWT, Swing e JavaFX, la gerarchia di contenitori e componenti e creare la prima finestra.
 minutes: 20

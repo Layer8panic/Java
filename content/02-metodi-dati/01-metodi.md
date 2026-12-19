@@ -1,4 +1,5 @@
 ---
+id: c2-01
 title: I metodi: dare un nome a un compito
 goal: Capire a cosa servono i metodi, scriverne uno e chiamarlo più volte.
 minutes: 20

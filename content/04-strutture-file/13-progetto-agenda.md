@@ -1,4 +1,5 @@
 ---
+id: c4-13
 title: Progetto: agenda su file
 goal: Mettere insieme classi, collezioni, eccezioni e file in un'applicazione completa.
 minutes: 30

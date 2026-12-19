@@ -1,4 +1,5 @@
 ---
+id: c4-08
 title: Il Collection framework
 goal: Scegliere tra List e Set, scorrere con gli iteratori e ordinare con Comparable e Comparator.
 minutes: 25

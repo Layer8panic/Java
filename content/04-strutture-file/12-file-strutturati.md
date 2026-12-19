@@ -1,4 +1,5 @@
 ---
+id: c4-12
 title: File strutturati e serializzazione
 goal: Salvare dati in binario con DataOutputStream, accedere ai record con RandomAccessFile e salvare oggetti con la serializzazione.
 minutes: 25

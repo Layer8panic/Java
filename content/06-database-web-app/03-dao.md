@@ -1,4 +1,5 @@
 ---
+id: c6-03
 title: Il pattern DAO
 goal: Separare l'accesso ai dati dal resto del programma con un'interfaccia DAO e implementazioni intercambiabili.
 minutes: 20

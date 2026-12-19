@@ -1,4 +1,5 @@
 ---
+id: c6-02
 title: PreparedStatement e SQL injection
 goal: Passare i dati alle query in modo sicuro con PreparedStatement e usare le transazioni.
 minutes: 20

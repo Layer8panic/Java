@@ -1,4 +1,5 @@
 ---
+id: c5-03
 title: I layout manager
 goal: Disporre i componenti con FlowLayout, BorderLayout e GridLayout e combinarli con pannelli annidati.
 minutes: 20

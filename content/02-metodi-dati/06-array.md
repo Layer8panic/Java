@@ -1,4 +1,5 @@
 ---
+id: c2-06
 title: Gli array
 goal: Memorizzare molti valori dello stesso tipo e scorrerli con un ciclo.
 minutes: 20

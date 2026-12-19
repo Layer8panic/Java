@@ -1,4 +1,5 @@
 ---
+id: c3-03
 title: Creare oggetti: i costruttori
 goal: Inizializzare gli oggetti con i costruttori, anche più di uno.
 minutes: 20

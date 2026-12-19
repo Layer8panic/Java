@@ -1,4 +1,5 @@
 ---
+id: c2-08
 title: Algoritmi di base sugli elenchi
 goal: Cercare, contare, invertire e ordinare, a mano e con la libreria.
 minutes: 20

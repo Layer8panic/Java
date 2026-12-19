@@ -1,4 +1,5 @@
 ---
+id: c4-10
 title: I flussi di input e output
 goal: Capire i flussi di byte e di caratteri, i buffer e le classi principali di java.io.
 minutes: 20

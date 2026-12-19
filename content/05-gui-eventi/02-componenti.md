@@ -1,4 +1,5 @@
 ---
+id: c5-02
 title: I componenti Swing
 goal: Usare etichette, pulsanti, caselle di testo, caselle di spunta, pulsanti di opzione, liste ed elenchi a discesa.
 minutes: 20

@@ -1,4 +1,5 @@
 ---
+id: c6-05
 title: Servlet e JSP
 goal: Conoscere servlet e pagine JSP, il loro ciclo di vita e come generare pagine dinamiche in modo sicuro.
 minutes: 25

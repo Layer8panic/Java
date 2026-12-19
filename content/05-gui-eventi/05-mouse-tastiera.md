@@ -1,4 +1,5 @@
 ---
+id: c5-05
 title: Mouse, tastiera e classi adapter
 goal: Gestire eventi del mouse e della tastiera, usare le classi adapter e conoscere gli altri listener.
 minutes: 20

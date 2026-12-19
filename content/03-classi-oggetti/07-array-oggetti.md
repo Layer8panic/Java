@@ -1,4 +1,5 @@
 ---
+id: c3-07
 title: Programmi a oggetti e array di oggetti
 goal: Gestire collezioni di oggetti e distribuire i compiti tra più classi.
 minutes: 20

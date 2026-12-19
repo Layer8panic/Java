@@ -1,4 +1,5 @@
 ---
+id: c2-09
 title: Matrici e tabelle
 goal: Usare gli array a due dimensioni per tabelle, griglie e giochi.
 minutes: 20

@@ -1,4 +1,5 @@
 ---
+id: c4-09
 title: Le mappe
 goal: Associare chiavi e valori con HashMap e TreeMap, contare occorrenze e scorrere una mappa.
 minutes: 20

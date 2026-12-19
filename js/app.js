@@ -630,58 +630,68 @@ const CUR = { L: null, li: -1, items: [], i: 0, stepStart: 0, startCode: '', hin
 function itemsOf(L) {
   if (L._items) return L._items;
   const items = [];
+  const lex = lessonLex(L);
   L.parts.forEach((p, pi) => {
     items.push({ type: 'ex', t: p.t, html: p.ex, code: p.code, pi, key: L.id + ':' + pi + 'x' });
     (p.steps || []).forEach((s, si) => {
-      if (s.lessico) { pushLex(items, L, s.lessico, pi, L.id + ':' + pi + '.' + si); return; }
+      if (s.lessico) return;          // i termini tecnici sono evidenziati nel testo e riassunti a fine lezione
       const o = Object.assign({ type: s.quiz ? 'quiz' : (s.run || s.trace) ? 'run' : 'code', pi, key: L.id + ':' + pi + '.' + si }, s);
       if (s.trace && !s.check) o.check = Q => !!(Q.last && Q.last.ok && Q.last.traced);
       if (s.run && s.expect !== undefined && !s.check) o.check = Q => !!(Q.last && Q.last.ok && norm(Q.last.out).includes(norm(s.expect)));
       items.push(o);
     });
   });
-  // Corso 1: il lessico è un campo della lezione, mostrato dopo l'ultima sezione e prima della sfida
-  if (L.lessico && L.lessico.length) pushLex(items, L, L.lessico, L.parts.length - 1, L.id + ':lex');
+  // una sola scheda con le parole tecniche della lezione, prima della sfida
+  if (lex.length) items.push({ type: 'lex', terms: lex, pi: L.parts.length - 1, key: L.id + ':lex' });
   if (L.sfida) items.push(Object.assign({ type: 'sfida', pi: L.parts.length, key: L.id + ':sfida' }, L.sfida));
   L._items = items; return items;
 }
-/* «Il linguaggio tecnico»: prima la scheda con i termini, poi una domanda che chiede di riconoscere
-   il termine giusto a partire dalla spiegazione (le alternative sono altri termini della stessa lezione
-   o, se non bastano, del dizionario). Le domande generate sono deterministiche: stessa lezione, stessa domanda. */
+/* Tutti i termini tecnici di una lezione: dalle schede :::lessico delle sezioni (Corsi 2-8) o dal campo
+   lessico (Corso 1). Nel testo il primo punto in cui compare ogni termine diventa toccabile. */
+function lessonLex(L) {
+  if (L._lex) return L._lex;
+  const all = [];
+  L.parts.forEach(p => (p.steps || []).forEach(s => { if (s.lessico) all.push(...s.lessico); }));
+  if (L.lessico) all.push(...L.lessico);
+  const seen = new Set();
+  L._lex = all.filter(x => { const k = x.t.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+  return L._lex;
+}
 function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
-function pushLex(items, L, terms, pi, key) {
-  items.push({ type: 'lex', terms, pi, key });
-  const own = terms.map(x => x.t);
-  const pool = [...own, ...((L.lex || L.lessico || []).map(x => x.t)), ...((window.LEXICON || []).map(x => x.t))]
-    .filter((t, i, a) => a.indexOf(t) === i);
-  if (pool.length < 3) return;
+/* Domanda di vocabolario: data la spiegazione, riconoscere il termine (alternative dalla stessa lezione
+   o dal dizionario). Deterministica: stessa lezione, stessa domanda. */
+function lexQuestion(L, key) {
+  const terms = lessonLex(L);
+  if (!terms.length) return null;
+  const pool = [...terms.map(x => x.t), ...((window.LEXICON || []).map(x => x.t))].filter((t, i, a) => a.indexOf(t) === i);
   const h = hashStr(key);
   const target = terms[h % terms.length];
   const others = pool.filter(t => t.toLowerCase() !== target.t.toLowerCase());
   const pick = [];
   for (let k = 0; pick.length < 2 && k < others.length; k++) { const c = others[(h + k * 7) % others.length]; if (!pick.includes(c)) pick.push(c); }
-  if (pick.length < 2) return;
+  if (pick.length < 2) return null;
   const opts = [target.t, ...pick];
   const order = opts.map((o, i) => ({ o, i, r: hashStr(key + o) })).sort((a, b) => a.r - b.r);
-  const a = order.findIndex(x => x.i === 0);
   const def = String(target.d).replace(/<[^>]+>/g, '');
-  items.push({ type: 'quiz', lexq: true, pi, key: key + 'q', quiz: {
-    q: `🎓 Vocabolario tecnico: quale termine corrisponde a questa spiegazione?<br><i>«${esc(def)}»</i>`,
-    opts: order.map(x => esc(x.o)), a, why: `Si chiama <b>${esc(target.t)}</b>${target.en ? ` (in inglese <i>${esc(target.en)}</i>)` : ''}. Usare il termine esatto ti fa capire al volo dai libri, dai prof e dai messaggi del compilatore.`, no: {} } });
+  return { q: `🎓 Come si chiama? <i>«${esc(def)}»</i>`, opts: order.map(x => esc(x.o)), a: order.findIndex(x => x.i === 0),
+    why: `Si chiama <b>${esc(target.t)}</b>${target.en ? ` (in inglese <i>${esc(target.en)}</i>)` : ''}.`, no: {} };
 }
-/* Ripasso lampo: all'inizio di ogni lezione due domande delle lezioni precedenti (una della lezione
-   appena fatta e una più vecchia). Richiamare a distanza di tempo è il modo più efficace per ricordare. */
+/* Ripasso lampo: una domanda all'inizio della lezione. Una volta su due è sul linguaggio tecnico della
+   lezione precedente, le altre su un argomento di qualche lezione prima: richiamare a distanza fissa i ricordi. */
 function reviewFor(li) {
   if (li < 1) return [];
-  // solo domande che si capiscono da sole, fuori dal contesto della loro lezione
+  const L = LESSONS[li];
   const alone = q => { const t = q.q.replace(/<[^>]+>/g, ''); return !/editor|nell'esempio|questo programma|qui sopra|sopra|precedente|^\s*(e|ed|anche|invece|e se|e per)\b/i.test(t) && (q.code || !/\bil programma\b|nel ramo|perché stampa/i.test(t)); };
   const pool = k => (k >= 0 && k < li ? itemsOf(LESSONS[k]).filter(x => x.type === 'quiz' && alone(x.quiz)) : []);
-  const pick = (arr, seed) => arr.length ? arr[seed % arr.length] : null;
-  const out = [];
-  const a = pick(pool(li - 1), li * 7 + 3);
-  if (a) out.push({ src: a, from: li - 1 });
-  for (const d of [3, 5, 2, 4, 6, 8]) { const b = pick(pool(li - d), li * 13 + d); if (b && b !== a) { out.push({ src: b, from: li - d }); break; } }
-  return out.map((r, k) => ({ type: 'quiz', review: true, quiz: r.src.quiz, pi: -1, from: r.from, key: LESSONS[li].id + ':rev' + k }));
+  if (li % 2 === 1) {
+    const q = lexQuestion(LESSONS[li - 1], L.id + ':revlex');
+    if (q) return [{ type: 'quiz', review: true, lexrev: true, quiz: q, pi: -1, from: li - 1, key: L.id + ':rev0' }];
+  }
+  for (const d of [2, 3, 1, 4, 5, 6, 8]) {
+    const arr = pool(li - d);
+    if (arr.length) return [{ type: 'quiz', review: true, quiz: arr[(li * 13 + d) % arr.length].quiz, pi: -1, from: li - d, key: L.id + ':rev0' }];
+  }
+  return [];
 }
 function itemsWithReview(li) {
   const L = LESSONS[li];
@@ -716,10 +726,16 @@ function openLesson(li, opts = {}) {
   try { history.replaceState(null, '', `?c=${COURSE.id}&l=${li + 1}`); } catch (e) { }
   focusStart();
   const st = lesState(L);
-  if (opts.restart || (P.done[L.id] && st.i >= CUR.items.length)) { P.les[L.id] = { i: 0, code: null, hint: false, solved: false, sc: null, v: 2 }; }
+  if (opts.restart || (P.done[L.id] && st.i >= CUR.items.length)) { P.les[L.id] = { i: 0, code: null, hint: false, solved: false, sc: null, v: 3 }; }
   const s = lesState(L);
-  if (s.v !== 2) { if (s.i > 0) s.i += CUR.items.length - itemsOf(L).length; s.v = 2; } // progressi salvati prima del ripasso
+  // il punto raggiunto si ritrova dalla chiave del passo; se la lezione è stata riscritta e il passo
+  // non esiste più, si riparte dall'inizio della lezione (le lezioni già completate restano completate)
+  const byKey = s.k ? CUR.items.findIndex(x => x.key === s.k) : -1;
+  if (byKey >= 0) s.i = byKey;
+  else if (s.v !== 3 || (s.k && s.i < CUR.items.length)) { s.i = s.i >= CUR.items.length && P.done[L.id] ? CUR.items.length : 0; }
+  s.v = 3;
   CUR.i = Math.min(s.i, CUR.items.length);
+  skipEx();
   showWs();
   const firstCode = L.code !== undefined ? L.code : (L.parts[0].code || (isKotlin() ? 'fun main() {\n    \n}\n' : isRemote() ? 'public class Main {\n    public static void main(String[] args) {\n        \n    }\n}\n' : ''));
   marks = {};
@@ -766,7 +782,7 @@ function renderTutor(scrollTo) {
     }
     if (it.pi !== curPi && i < CUR.i) return;
     const done = i < CUR.i, cur = i === CUR.i;
-    const kind = it.type === 'lex' ? 'Il linguaggio tecnico' : it.type === 'quiz' ? (it.review ? 'Ripasso lampo' : it.lexq ? 'Vocabolario tecnico' : 'Domanda') : it.trace ? 'Guarda dentro il programma' : it.type === 'run' ? 'Esegui e osserva' : it.type === 'sfida' ? 'Sfida finale · senza guida' : 'Esercizio guidato';
+    const kind = it.type === 'lex' ? 'Le parole della lezione' : it.type === 'quiz' ? (it.review ? (it.lexrev ? 'Ripasso del linguaggio tecnico' : 'Ripasso lampo') : 'Domanda') : it.trace ? 'Guarda dentro il programma' : it.type === 'run' ? 'Esegui e osserva' : it.type === 'sfida' ? 'Sfida finale · senza guida' : 'Esercizio guidato';
     h += `<article class="item step ${done ? 'done' : ''} ${cur ? 'cur' : ''} ${it.type === 'quiz' ? 'quiz' : ''}" id="it${i}" tabindex="-1" aria-current="${cur ? 'step' : 'false'}">
       <div class="num" aria-hidden="true">${done ? '✓' : stepNo}</div>
       <div><div class="kind">${kind}${done ? ' · fatto' : ''}</div><div class="do">${stepHTML(it, done)}</div>
@@ -775,29 +791,73 @@ function renderTutor(scrollTo) {
   if (CUR.i >= items.length) h += `<div class="item ex"><h2>🎉 Lezione completata</h2><p>Ottimo lavoro! Puoi rifarla per migliorare le stelle o passare alla successiva.</p><div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="restart">Rifai la lezione</button>${CUR.li < LESSONS.length - 1 ? '<button class="btn pri" data-act="nextL">Lezione successiva →</button>' : '<button class="btn pri" data-act="cert">Il tuo attestato 🎓</button>'}</div></div>`;
   body.innerHTML = h;
   $$('pre.code', body).forEach(p => { if (!p.dataset.done) { p.innerHTML = hlBlock(p.textContent); p.dataset.done = 1; } });
+  markTerms(body, lessonLex(L));
   renderMini();
   if (scrollTo) {
-    const el = $('#it' + CUR.i, body) || body.lastElementChild;
+    const prev = CUR.items[CUR.i - 1], here = CUR.items[CUR.i];
+    const el = (prev && here && prev.type === 'ex' && prev.pi === here.pi && $('#it' + (CUR.i - 1), body)) || $('#it' + CUR.i, body) || body.lastElementChild;
     if (el) requestAnimationFrame(() => {
       if (isMobile()) { if (scrollTo === 'focus') el.scrollIntoView({ block: 'start' }); }
-      else el.scrollIntoView({ block: CUR.items[CUR.i] && CUR.items[CUR.i].type === 'ex' ? 'start' : 'nearest' });
+      else el.scrollIntoView({ block: el.classList.contains('ex') ? 'start' : 'nearest' });
     });
   }
 }
+/* Termini tecnici nel testo: la prima volta che una parola della scheda compare in una spiegazione diventa
+   un pulsante; toccandolo si legge la definizione. Si riconoscono anche i plurali (classe/classi, pila/pile). */
+function termRe(t) {
+  const words = t.trim().split(/\s+/).map(w => {
+    let x = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (w.length >= 4 && /[aeio]$/i.test(w)) x = x.slice(0, -1) + ({ o: '[oi]', a: '[ae]', e: '[ei]', i: 'i' })[w.slice(-1).toLowerCase()];
+    return x;
+  });
+  return new RegExp('(^|[^\\p{L}\\p{N}_])(' + words.join('\\s+') + ')(?![\\p{L}\\p{N}_])', 'iu');
+}
+function markTerms(root, terms) {
+  if (!terms || !terms.length) return;
+  const list = terms.map(x => ({ x, re: termRe(x.t) })).sort((a, b) => b.x.t.length - a.x.t.length);
+  const used = new Set();
+  $$('article.ex, details.old .ex', root).forEach(art => {
+    const walker = document.createTreeWalker(art, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('pre,code,h2,summary,button,a,.term,table thead') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => {
+      for (const { x, re } of list) {
+        if (used.has(x.t)) continue;
+        const m = node.nodeValue.match(re); if (!m) continue;
+        used.add(x.t);
+        const start = m.index + m[1].length, word = m[2];
+        const after = node.splitText(start); after.nodeValue = after.nodeValue.slice(word.length);
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'term'; b.dataset.term = x.t; b.textContent = word;
+        b.setAttribute('aria-label', `${word}: termine tecnico, tocca per la definizione`);
+        after.parentNode.insertBefore(b, after);
+        return;            // un termine per nodo di testo: i successivi si cercano nel resto
+      }
+    });
+  });
+}
+function showTerm(btn) {
+  const L = CUR.L; const x = lessonLex(L).find(t => t.t === btn.dataset.term); if (!x) return;
+  let pop = $('#termPop');
+  if (pop && pop._for === btn) { pop.remove(); btn.setAttribute('aria-expanded', 'false'); return; }
+  if (pop) pop.remove();
+  pop = document.createElement('div'); pop.id = 'termPop'; pop.className = 'term-pop'; pop.setAttribute('role', 'note'); pop._for = btn;
+  pop.innerHTML = `<b>${esc(x.t)}</b>${x.en ? ` <span class="lex-en" lang="en">${esc(x.en)}</span>` : ''}<div>${x.d}</div>`;
+  btn.after(pop); btn.setAttribute('aria-expanded', 'true');
+}
 function stepHTML(it, done) {
   if (it.type === 'lex') {
-    return `<p class="lex-intro">🎓 Hai capito l'idea: ora impara le parole con cui la chiamano i programmatori. Usale quando spieghi il tuo codice, nelle verifiche e all'orale.</p><dl class="lex">${it.terms.map(x => `<div><dt>${esc(x.t)}${x.en ? ` <span class="lex-en" lang="en">${esc(x.en)}</span>` : ''}</dt><dd>${x.d}</dd></div>`).join('')}</dl>`;
+    return `<p class="lex-intro">🎓 Le parole tecniche che hai incontrato in questa lezione. Sono quelle che userai nelle verifiche, all'orale e per leggere i messaggi del compilatore.</p><dl class="lex">${it.terms.map(x => `<div><dt>${esc(x.t)}${x.en ? ` <span class="lex-en" lang="en">${esc(x.en)}</span>` : ''}</dt><dd>${x.d}</dd></div>`).join('')}</dl>`;
   }
   if (it.type === 'quiz') {
     const q = it.quiz;
-    const from = it.review && LESSONS[it.from] ? `<p class="rev-from">🔁 Ripassiamo dalla lezione ${it.from + 1}, «${esc(LESSONS[it.from].t)}»: ricordare a distanza di tempo fissa quello che hai imparato.</p>` : '';
+    const from = it.review && LESSONS[it.from] ? `<p class="rev-from">🔁 Dalla lezione ${it.from + 1}, «${esc(LESSONS[it.from].t)}».</p>` : '';
     return `${from}<p>${q.q}</p>${q.code ? `<pre class="code">${esc(q.code)}</pre>` : ''}`;
   }
   return it.do;
 }
 function curControls(it, i) {
   let h = '';
-  if (it.type === 'lex') return `<div class="acts"><button class="btn sm pri" data-act="lexok">✓ Ho letto: passiamo al ripasso</button></div><div class="fb" id="fb" role="status"></div>`;
+  if (it.type === 'lex') return `<div class="acts"><button class="btn sm pri" data-act="lexok">✓ Le conosco: ${CUR.L.sfida ? 'alla sfida' : 'avanti'}</button></div><div class="fb" id="fb" role="status"></div>`;
   if (it.type === 'quiz') {
     h += `<div class="opts" role="group" aria-label="Risposte">${it.quiz.opts.map((o, k) => `<button class="btn opt" data-act="ans" data-k="${k}">${o}</button>`).join('')}</div>`;
     h += `<div class="fb" id="fb" role="status"></div>`;
@@ -827,10 +887,11 @@ function renderMini(kind, html) {
   m.innerHTML = `<div class="mini-do"><b>${it.type === 'sfida' ? '🏆 Sfida' : 'Ora:'}</b> ${txt}</div>${kind ? `<div class="mini-fb ${kind}">${html}</div>` : ''}`;
 }
 $('#tBody').addEventListener('click', e => {
-  const b = e.target.closest('[data-act]'); if (!b) return;
+  const tb = e.target.closest('button.term'); if (tb) return showTerm(tb);
+  const b = e.target.closest('[data-act]'); if (!b) { const p = $('#termPop'); if (p && !e.target.closest('#termPop')) p.remove(); return; }
   const a = b.dataset.act, it = curItem();
   if (a === 'go') return exDone();
-  if (a === 'lexok') { if (it && it.type === 'lex' && !CUR.lock) stepDone('Parole nuove nel tuo vocabolario: le ritrovi tutte nel 📘 Dizionario.'); return; }
+  if (a === 'lexok') { if (it && it.type === 'lex' && !CUR.lock) stepDone('Le ritrovi tutte nel 📘 Dizionario.'); return; }
   if (a === 'hint') return showHint();
   if (a === 'solve') return solveStep();
   if (a === 'run') return runProgram();
@@ -850,9 +911,20 @@ function exDone() {
   if (it.code !== undefined && CUR.i > 0) { setCode(it.code, true); }
   advance(true, fromTutor);
 }
+/* Una spiegazione seguita da un esercizio della stessa sezione non chiede «Ho capito»: si vedono insieme,
+   e si scorre all'inizio della spiegazione. Il clic resta solo per le spiegazioni senza esercizio. */
+function skipEx() {
+  const it = CUR.items[CUR.i], nx = CUR.items[CUR.i + 1];
+  if (!it || it.type !== 'ex' || !nx || nx.type === 'ex' || nx.type === 'lex' || nx.pi !== it.pi) return false;
+  if (it.code !== undefined && CUR.i > 0) setCode(it.code, true);
+  CUR.i++;
+  const s = lesState(); s.i = CUR.i; s.k = nx.key;
+  return true;
+}
 function advance(silent, focus) {
   CUR.i++;
-  const s = lesState(); s.i = CUR.i;
+  skipEx();
+  const s = lesState(); s.i = CUR.i; s.k = CUR.items[CUR.i] ? CUR.items[CUR.i].key : null;
   CUR.stepStart = Date.now(); CUR.hintN = 0;
   CUR.startCode = ta.value; s.sc = CUR.startCode; s.code = ta.value;
   save();
@@ -862,7 +934,7 @@ function advance(silent, focus) {
   if (focus) { const el = $('#it' + CUR.i); el && el.focus({ preventScroll: true }); }
   if (!silent) { }
   if (isRemote() && it.type === 'sfida') { if (it.code) { setCode(it.code, true); CUR.startCode = ta.value; s.sc = s.code = ta.value; } $('#stdin').value = it.tests[0] && it.tests[0].in.length ? it.tests[0].in.join('\n') : ''; }
-  if (it.type !== 'ex') announce('Nuovo passo: ' + (it.type === 'lex' ? 'il linguaggio tecnico. ' + it.terms.map(x => x.t).join(', ') : stripTags(it.type === 'quiz' ? it.quiz.q : it.do)));
+  if (it.type !== 'ex') announce('Nuovo passo: ' + (it.type === 'lex' ? 'le parole della lezione. ' + it.terms.map(x => x.t).join(', ') : stripTags(it.type === 'quiz' ? it.quiz.q : it.do)));
   // controlla subito se il passo è già soddisfatto (es. codice già corretto)
   if (it.type === 'code') setTimeout(() => tutorCheck(false), 400);
 }

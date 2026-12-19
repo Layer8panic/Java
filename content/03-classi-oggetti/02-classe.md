@@ -1,4 +1,5 @@
 ---
+id: c3-02
 title: Dichiarare una classe
 goal: Scrivere attributi e metodi con parametri e valori di ritorno, e usare this.
 minutes: 20

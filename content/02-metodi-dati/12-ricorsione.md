@@ -1,4 +1,5 @@
 ---
+id: c2-12
 title: La ricorsione
 goal: Risolvere problemi con metodi che chiamano sé stessi.
 minutes: 20

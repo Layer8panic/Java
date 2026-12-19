@@ -1,4 +1,5 @@
 ---
+id: c4-11
 title: File di testo, CSV e StringTokenizer
 goal: Elaborare file di testo con dati separati da delimitatori, usare StringTokenizer, split e la classe Files.
 minutes: 25

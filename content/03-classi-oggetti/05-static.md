@@ -1,4 +1,5 @@
 ---
+id: c3-05
 title: Attributi e metodi static
 goal: Distinguere ciò che appartiene a ogni oggetto da ciò che appartiene alla classe.
 minutes: 20

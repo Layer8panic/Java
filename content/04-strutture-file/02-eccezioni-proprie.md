@@ -1,4 +1,5 @@
 ---
+id: c4-02
 title: Eccezioni personalizzate e try-with-resources
 goal: Creare le proprie classi di eccezione e chiudere le risorse in modo sicuro.
 minutes: 20

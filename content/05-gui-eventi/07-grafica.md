@@ -1,4 +1,5 @@
 ---
+id: c5-07
 title: Disegnare con Graphics
 goal: Disegnare forme, testi e colori in un pannello con paintComponent e capire il sistema di coordinate.
 minutes: 20

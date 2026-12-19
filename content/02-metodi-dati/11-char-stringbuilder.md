@@ -1,4 +1,5 @@
 ---
+id: c2-11
 title: Caratteri, codici e StringBuilder
 goal: Lavorare carattere per carattere e costruire testi in modo efficiente.
 minutes: 20

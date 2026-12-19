@@ -1,4 +1,5 @@
 ---
+id: c2-07
 title: ArrayList, l'elenco che cresce
 goal: Usare ArrayList per gestire elenchi di lunghezza variabile.
 minutes: 20

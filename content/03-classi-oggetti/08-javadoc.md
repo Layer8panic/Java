@@ -1,4 +1,5 @@
 ---
+id: c3-08
 title: Documentare il codice con javadoc
 goal: Scrivere commenti di documentazione e generare le pagine HTML con javadoc.
 minutes: 20

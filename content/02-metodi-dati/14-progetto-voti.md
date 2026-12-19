@@ -1,4 +1,5 @@
 ---
+id: c2-14
 title: Progetto: il registro di classe
 goal: Costruire un programma completo con metodi, array, ArrayList e String.
 minutes: 20

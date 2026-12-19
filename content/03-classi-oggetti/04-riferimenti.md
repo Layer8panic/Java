@@ -1,4 +1,5 @@
 ---
+id: c3-04
 title: Riferimenti, null e uguaglianza
 goal: Capire che le variabili oggetto contengono riferimenti, gestire null e confrontare oggetti.
 minutes: 20

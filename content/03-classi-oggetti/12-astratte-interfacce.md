@@ -1,4 +1,5 @@
 ---
+id: c3-12
 title: Classi astratte e interfacce
 goal: Definire modelli incompleti con abstract e contratti con le interfacce.
 minutes: 20

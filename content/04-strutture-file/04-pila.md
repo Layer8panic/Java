@@ -1,4 +1,5 @@
 ---
+id: c4-04
 title: La pila e i generics
 goal: Implementare una pila (stack) generica con push e pop e usarla per risolvere problemi.
 minutes: 20

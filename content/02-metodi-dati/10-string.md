@@ -1,4 +1,5 @@
 ---
+id: c2-10
 title: Le String in profondità
 goal: Usare i metodi delle String per cercare, tagliare, confrontare e spezzare i testi.
 minutes: 20

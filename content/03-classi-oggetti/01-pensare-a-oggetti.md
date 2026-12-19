@@ -1,4 +1,5 @@
 ---
+id: c3-01
 title: Pensare a oggetti
 goal: Capire che cosa sono oggetti e classi e perché Java è un linguaggio orientato agli oggetti.
 minutes: 20

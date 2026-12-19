@@ -1,4 +1,5 @@
 ---
+id: c6-01
 title: Database e JDBC
 goal: Capire come un programma Java si collega a un database relazionale con JDBC ed esegue query SQL.
 minutes: 25

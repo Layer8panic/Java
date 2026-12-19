@@ -1,4 +1,5 @@
 ---
+id: c4-06
 title: La lista concatenata
 goal: Costruire una lista di nodi collegati da riferimenti e scorrerla, inserire e cancellare.
 minutes: 25

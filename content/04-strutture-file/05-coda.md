@@ -1,4 +1,5 @@
 ---
+id: c4-05
 title: La coda
 goal: Implementare una coda circolare con un array e usare Queue della libreria.
 minutes: 20

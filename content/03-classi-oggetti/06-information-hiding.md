@@ -1,4 +1,5 @@
 ---
+id: c3-06
 title: Information hiding: private, getter e setter
 goal: Proteggere i dati di un oggetto e decidere quali operazioni mostrare all'esterno.
 minutes: 20
