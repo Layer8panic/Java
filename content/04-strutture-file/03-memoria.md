@@ -21,7 +21,7 @@ La JVM usa due zone di memoria principali:
 ```
 
 ## Il garbage collector
-In Java gli oggetti non si distruggono a mano. Quando un oggetto non è più raggiungibile da nessun riferimento, diventa **spazzatura**: il **garbage collector** (GC) prima o poi libera quella memoria in automatico.
+In Java gli oggetti non si distruggono a mano. Quando un oggetto non è più raggiungibile da nessun riferimento, diventa **spazzatura**: il **garbage collector** (GC, in italiano **raccoglitore di rifiuti**) prima o poi libera quella memoria in automatico.
 
 ```java run
 public class Main {
@@ -59,7 +59,7 @@ Memoria usata sotto i 512 MB? true
 :::
 
 ## Array, Vector e ArrayList
-Un array ha dimensione **fissa**. Per collezioni che crescono, Java ha due classi quasi uguali in `java.util`:
+Un array ha dimensione **fissa**. Le collezioni che crescono riservano spazio in anticipo: lo spazio riservato è la **capacità**, che può essere più grande del numero di elementi. Per collezioni che crescono, Java ha due classi quasi uguali in `java.util`:
 
 | | `Vector` | `ArrayList` |
 |---|---|---|

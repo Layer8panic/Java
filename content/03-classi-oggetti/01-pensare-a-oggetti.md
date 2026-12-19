@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## Il mondo è fatto di oggetti
-Fino a ora i tuoi programmi erano una sequenza di istruzioni e metodi che lavorano su variabili sparse. Quando un programma cresce, conviene organizzarlo come è organizzata la realtà: **oggetti** che hanno delle **caratteristiche** e sanno fare delle **azioni**.
+Fino a ora i tuoi programmi erano una sequenza di istruzioni e metodi che lavorano su variabili sparse. Quando un programma cresce, conviene organizzarlo come è organizzata la realtà. È l'idea della **programmazione orientata agli oggetti**: **oggetti** che hanno delle **caratteristiche** e sanno fare delle **azioni**.
 
 Pensa a un'automobile:
 

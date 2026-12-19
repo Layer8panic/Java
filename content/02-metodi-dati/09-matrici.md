@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## Righe e colonne
-Una **matrice** è un array di array: una tabella con righe e colonne. Ogni elemento si raggiunge con **due indici**: prima la riga, poi la colonna.
+Una **matrice** è un array di array: una tabella con righe e colonne. Ogni elemento si raggiunge con **due indici**: prima la **riga e colonna**, in quest'ordine. Per scorrerla tutta servono due **cicli annidati**, uno per le righe e uno, dentro, per le colonne. In una matrice quadrata le celle con riga uguale alla colonna formano la **diagonale principale**.
 
 ```java run
 public class Main {
@@ -119,7 +119,7 @@ public class Main {
 :::
 
 ## Griglie e giochi
-Le matrici sono perfette per i giochi su griglia: tris, battaglia navale, campo minato. Con `char[][]` ogni cella contiene un simbolo:
+Le matrici sono perfette per i giochi su **griglia**: tris, battaglia navale, campo minato. Con `char[][]` ogni cella contiene un simbolo:
 
 ```java run
 public class Main {

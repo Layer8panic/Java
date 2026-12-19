@@ -6,7 +6,7 @@ minutes: 25
 ---
 
 ## if è un'espressione
-In Kotlin `if` non solo sceglie quale codice eseguire, ma **restituisce un valore**: per questo non esiste l'operatore ternario `? :` di Java.
+In Kotlin `if` non solo sceglie quale codice eseguire, ma **restituisce un valore**: è un'**espressione condizionale**, per questo non esiste l'operatore ternario `? :` di Java.
 
 ```kotlin
 val esito = if (voto >= 6) "sufficiente" else "insufficiente"
@@ -17,7 +17,7 @@ val max = if (a > b) {
 ```
 
 ## when al posto di switch
-`when` sostituisce lo `switch` ed è molto più flessibile: confronta con valori, con più valori insieme, con intervalli (`in`), con tipi (`is`), oppure fa da catena di `if` se non ha argomento. Non serve `break`, e anche `when` restituisce un valore.
+L'**espressione when** sostituisce lo `switch` ed è molto più flessibile: confronta con valori, con più valori insieme, con intervalli (`in`), con tipi (`is`), oppure fa da catena di `if` se non ha argomento. Non serve `break`, e anche `when` restituisce un valore.
 
 ```kotlin run
 fun giudizio(voto: Int) = when (voto) {
@@ -58,14 +58,14 @@ Quando `when` restituisce un valore, il ramo `else` è obbligatorio (a meno che 
 :::
 
 ## Cicli e intervalli
-Il `for` di Kotlin è sempre un *for-each*: scorre gli elementi di qualcosa. Per contare si usano gli **intervalli** (*range*):
+Il `for` di Kotlin è sempre un **ciclo for-each**: scorre gli elementi di qualcosa. Per contare si usano gli **intervalli** (*range*):
 
 | Scrittura | Valori |
 |---|---|
 | `1..5` | 1, 2, 3, 4, 5 (estremi inclusi) |
 | `0 until 5` (o `0..<5`) | 0, 1, 2, 3, 4 (esclude la fine) |
 | `5 downTo 1` | 5, 4, 3, 2, 1 |
-| `1..10 step 3` | 1, 4, 7, 10 |
+| `1..10 step 3` | 1, 4, 7, 10 (con un **passo** di 3) |
 
 ```kotlin run
 fun main() {
@@ -134,7 +134,7 @@ media 7.666666666666667, massimo 9, somma 23
 [0, 1, 4, 9, 16]
 ```
 
-`indices` è l'intervallo degli indici validi; `withIndex()` dà insieme indice e valore. Gli array hanno già molte funzioni pronte: `sum`, `average`, `max`, `sorted`, `contains`, `indexOf`. Un indice fuori dall'array lancia `ArrayIndexOutOfBoundsException`, come in Java.
+`indices` è l'intervallo degli indici validi. La lambda di `IntArray(5) { i -> i * i }` è l'**inizializzatore**, che calcola ogni elemento dal suo indice; `withIndex()` dà insieme indice e valore. Gli array hanno già molte funzioni pronte: `sum`, `average`, `max`, `sorted`, `contains`, `indexOf`. Un indice fuori dall'array lancia `ArrayIndexOutOfBoundsException`, come in Java.
 
 :::run
 Premi **▶ Prova nell'editor**: crea un `IntArray` con i numeri da 1 a 10 (`IntArray(10) { it + 1 }`) e stampa solo i pari separati da spazio usando `step`.

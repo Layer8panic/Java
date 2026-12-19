@@ -52,7 +52,7 @@ Dopo lo scaling: 8.0 x 5.0
 Quadrato? false
 ```
 
-Gli attributi sono variabili **visibili in tutti i metodi** della classe, e ogni oggetto ha la sua copia. Hanno un valore iniziale automatico (0, false, null), a differenza delle variabili locali.
+Attributi e metodi insieme sono i **membri della classe**. Gli attributi sono variabili **visibili in tutti i metodi** della classe, e ogni oggetto ha la sua copia. Hanno un valore iniziale automatico (0, false, null), a differenza delle variabili locali.
 
 :::quiz
 ? Dentro il metodo `area()`, a che cosa si riferisce `base`?
@@ -63,7 +63,7 @@ Gli attributi sono variabili **visibili in tutti i metodi** della classe, e ogni
 :::
 
 ## La parola this
-Dentro un metodo, `this` indica **l'oggetto su cui il metodo sta lavorando**. Serve soprattutto quando un parametro ha lo stesso nome di un attributo:
+Dentro un metodo, il **riferimento this** indica **l'oggetto su cui il metodo sta lavorando**. Serve soprattutto quando un parametro ha lo stesso nome di un attributo:
 
 ```java run
 class Contatore {
@@ -144,7 +144,7 @@ I membri `static` si **sottolineano**. Tra le classi si disegnano le **relazioni
  Studente ──────▷ Persona        ereditarietà: uno studente è una persona (triangolo vuoto)
 ```
 
-Progettare con UML aiuta a ragionare per **astrazione**: di un oggetto del mondo reale si tengono solo le caratteristiche utili al problema. Per un registro di classe uno studente ha nome e voti; il colore degli occhi non serve.
+La relazione tra auto e motore si chiama **composizione**: l'oggetto è fatto di altri oggetti. Progettare con UML aiuta a ragionare per **astrazione**: di un oggetto del mondo reale si tengono solo le caratteristiche utili al problema. Per un registro di classe uno studente ha nome e voti; il colore degli occhi non serve.
 
 :::quiz
 ? Nel diagramma UML trovi `- saldo : double`. Come lo scrivi in Java?

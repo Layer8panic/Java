@@ -8,7 +8,7 @@ minutes: 20
 ## Perché separare
 Se il codice che calcola sta dentro `actionPerformed`, mescolato con `getText` e `setText`, diventa difficile da leggere, da cambiare e soprattutto da **provare**: per controllarlo devi aprire la finestra e cliccare.
 
-Il pattern **MVC** divide il programma in tre parti:
+Il pattern **MVC**, **Model-View-Controller**, divide il programma in tre parti: il modello (i dati e le regole), la vista (quello che si vede) e il **controllore** (che riceve le azioni dell'utente e aggiorna gli altri due).
 
 | Parte | Responsabilità | Conosce Swing? |
 |---|---|---|
@@ -19,6 +19,8 @@ Il pattern **MVC** divide il programma in tre parti:
 Il modello è una classe Java normale: si prova con un `main` qualunque, e potresti riusarlo identico con JavaFX, con una pagina web o con un'app Android.
 
 ## Un esempio: il termostato
+Il modello qui sotto avvisa la vista quando cambia, senza sapere chi la sta guardando: è lo schema dell'**osservatore** (*observer*), lo stesso dei listener di Swing.
+
 Il modello:
 
 ```java run

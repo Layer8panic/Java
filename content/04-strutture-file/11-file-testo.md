@@ -14,7 +14,7 @@ Anna;4A;8.25
 Marco;4B;6.5
 ```
 
-Per dividere una riga nei suoi campi ci sono due strumenti.
+Leggere un testo per ricostruire i dati che contiene si chiama **analisi del testo** (*parsing*); dividere una riga nei suoi pezzi è la **suddivisione in token**. Ci sono due strumenti.
 
 ## StringTokenizer e split
 `StringTokenizer` (in `java.util`) è la classe storica: scorre i **token** di una stringa uno alla volta.

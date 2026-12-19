@@ -18,7 +18,7 @@ Le zone della finestra di NetBeans quando apri un form:
 | **Properties** | le proprietà del componente selezionato: `text`, `font`, `foreground`, `enabled`… e la scheda **Events** |
 | **Output** | i messaggi di compilazione e l'output del programma |
 
-Per creare il progetto: *File → New Project → Java with Ant → Java Application* (togli la spunta a *Create Main Class*), poi clic destro sul package *→ New → JFrame Form…* e un nome, per esempio `FinestraSomma`.
+Le proprietà del componente selezionato (testo, colore, dimensione) si cambiano nella **finestra delle proprietà**. Per creare il progetto: *File → New Project → Java with Ant → Java Application* (togli la spunta a *Create Main Class*), poi clic destro sul package *→ New → JFrame Form…* e un nome, per esempio `FinestraSomma`.
 
 :::quiz
 ? In quale zona di NetBeans cambi il testo mostrato da un pulsante?
@@ -41,7 +41,7 @@ Costruiamo una finestra con due caselle, un pulsante e un'etichetta per il risul
 1. Dalla **Palette** trascina due `JLabel`, due `JTextField`, un `JButton` e un'altra `JLabel`. Le linee guida blu aiutano ad allinearli.
 2. Con un doppio clic (o con la proprietà `text`) cambia i testi: «Primo numero», «Secondo numero», «Somma», e svuota l'ultima etichetta.
 3. Dai ai componenti **nomi significativi**: clic destro *→ Change Variable Name*. Per esempio `txtA`, `txtB`, `btnSomma`, `lblRisultato`. Un nome come `jTextField2` tra un mese non ti dirà più niente.
-4. Fai **doppio clic sul pulsante**: NetBeans passa alla vista Source e crea il metodo che gestisce il clic, `btnSommaActionPerformed`. Il cursore è già dentro: qui scrivi tu.
+4. Fai **doppio clic sul pulsante**: NetBeans passa alla vista Source e crea il **gestore di evento** del clic, il metodo `btnSommaActionPerformed`. Il cursore è già dentro: qui scrivi tu.
 5. Premi **F6** (Run Project) per provare.
 
 Il codice che scrivi nel gestore è quello che hai imparato nelle lezioni precedenti:
@@ -60,13 +60,12 @@ private void btnSommaActionPerformed(java.awt.event.ActionEvent evt) {
 
 :::lessico
 - **Gestore di evento** (event handler): il metodo che viene eseguito quando avviene un evento, come `btnSommaActionPerformed` per il clic.
-- **Nome della variabile del componente** (variable name): il nome del campo Java che rappresenta il componente nel codice, da scegliere significativo.
 :::
 
 ## Il codice generato
 Nella vista Source trovi due tipi di codice:
 
-- le parti **in grigio** (*guarded blocks*), scritte da NetBeans: il metodo `initComponents()` che crea e dispone i componenti e le dichiarazioni dei campi. **Non si modificano a mano**: NetBeans le riscrive ogni volta che cambi il disegno;
+- le parti **in grigio**, ognuna un **blocco protetto** (*guarded block*), scritte da NetBeans: il metodo `initComponents()` che crea e dispone i componenti e le dichiarazioni dei campi. **Non si modificano a mano**: NetBeans le riscrive ogni volta che cambi il disegno;
 - le parti **bianche**, tue: il costruttore, i gestori degli eventi, altri metodi.
 
 Il codice generato ha questa forma (qui semplificata, con il layout assoluto al posto del `GroupLayout` che NetBeans usa davvero):

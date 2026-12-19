@@ -14,7 +14,7 @@ Nella **Palette** di Android Studio trovi i componenti grafici (*widget*), raggr
 | casella di testo | `EditText` | Text | far scrivere l'utente |
 | pulsante | `Button` | Buttons | avviare un'azione |
 
-Nel gruppo *Text* ci sono varianti di `EditText` già pronte per numeri, password, email, telefono e date. In XML la differenza è l'attributo **`inputType`**, che sceglie anche la tastiera mostrata al telefono:
+Nel gruppo *Text* ci sono varianti di `EditText` già pronte per numeri, password, email, telefono e date. In XML la differenza è il **tipo di input**, l'attributo `inputType`, che sceglie anche la tastiera mostrata al telefono:
 
 ```xml
 <EditText android:id="@+id/larghezza"
@@ -40,7 +40,7 @@ L'attributo `hint` mostra un suggerimento in grigio che sparisce quando l'utente
 :::
 
 ## Gestire il clic
-Ci sono due modi. Il primo, il più rapido, è l'attributo `onClick` nel layout, che indica il nome di un metodo pubblico dell'activity con un parametro `View`:
+Il metodo che reagisce al clic è il **gestore dell'evento**. Ci sono due modi per collegarlo. Il primo, il più rapido, è l'attributo `onClick` nel layout, che indica il nome di un metodo pubblico dell'activity con un parametro `View`:
 
 ```xml
 <Button android:id="@+id/calcola" android:text="@string/calcola"
@@ -54,7 +54,7 @@ public void calcola(View view) {
 }
 ```
 
-Il secondo è un **listener** scritto nel codice, come in Swing; è il modo consigliato oggi, perché un errore nel nome del metodo viene segnalato già in compilazione:
+Il secondo è un **ascoltatore del clic** (*listener*) scritto nel codice, come in Swing; è il modo consigliato oggi, perché un errore nel nome del metodo viene segnalato già in compilazione:
 
 ```java
 Button calcola = findViewById(R.id.calcola);
@@ -80,7 +80,7 @@ public void calcola(View view) {
 }
 ```
 
-`setError` mostra un punto esclamativo rosso sulla casella con il messaggio: è il modo standard di Android per indicare un campo sbagliato.
+`setError` mostra un punto esclamativo rosso sulla casella con il **messaggio di errore sul campo**: è il modo standard di Android per indicare un campo sbagliato.
 
 :::lessico
 - **Gestore dell'evento** (event handler): il metodo eseguito quando si verifica un evento, come il tocco di un pulsante.
@@ -89,7 +89,7 @@ public void calcola(View view) {
 :::
 
 ## Il file strings.xml
-Scrivere i testi direttamente nel layout (`android:text="Calcola"`) funziona, ma Android Studio lo segnala come avviso. Lo stile corretto è mettere tutti i testi in **`res/values/strings.xml`** e richiamarli con `@string/nome`:
+Scrivere i testi direttamente nel layout (`android:text="Calcola"`), il cosiddetto **testo cablato**, funziona, ma Android Studio lo segnala come avviso. Lo stile corretto è trasformare ogni testo in una **risorsa stringa**, dentro **`res/values/strings.xml`**, e richiamarli con `@string/nome`:
 
 ```xml
 <resources>
@@ -140,102 +140,78 @@ public class Main {
 
 ## Sfida
 :::sfida
-Scrivi il `getString` di Android. Leggi le righe di uno `strings.xml` semplificato, una risorsa per riga nel formato `nome=testo`, fino a `---`. Poi leggi richieste nel formato `nome arg1 arg2 …` (gli argomenti sono parole senza spazi) fino alla fine.
+Scrivi la logica del pulsante **Calcola** dell'app Megapixel, quella che in Android sta nel metodo `calcola`. Leggi due righe, il contenuto delle caselle larghezza e altezza (possono essere vuote o contenere spazi). Per ogni casella vuota stampa `larghezza: Campo obbligatorio` o `altezza: Campo obbligatorio`, come farebbe `setError`. Se una casella non contiene un numero intero positivo stampa `Inserisci numeri interi`.
 
-Per ogni richiesta stampa il testo con i segnaposto sostituiti:
-
-- `%N$s` diventa l'argomento N così com'è;
-- `%N$d` diventa l'argomento N, che deve essere un intero, altrimenti stampa `Errore: argomento N non intero`;
-- se manca l'argomento N stampa `Errore: manca l'argomento N`;
-- se la risorsa non esiste stampa `Errore: risorsa nome non trovata`.
-
-In caso di errore si stampa solo il primo errore incontrato, scorrendo il testo da sinistra.
+Se tutto va bene stampa la risorsa `La fotocamera ha %1$.1f megapixel` riempita con `String.format(Locale.ROOT, …)`.
 
 ```java starter
-import java.util.*;
+import java.util.Locale;
+import java.util.Scanner;
 
 public class Main {
+    static final String MEGAPIXEL = "La fotocamera ha %1$.1f megapixel";
+
     public static void main(String[] args) {
         Scanner in = new Scanner(System.in);
-        Map<String, String> risorse = new HashMap<>();
-        while (in.hasNextLine()) {
-            String r = in.nextLine();
-            if (r.equals("---")) break;
-            int u = r.indexOf('=');
-            risorse.put(r.substring(0, u), r.substring(u + 1));
-        }
-        // rispondi alle richieste
+        String sl = in.hasNextLine() ? in.nextLine().trim() : "";
+        String sa = in.hasNextLine() ? in.nextLine().trim() : "";
+        // controlla i campi e calcola
     }
 }
 ```
 
 ```test
-saluto=Ciao %1$s, hai %2$d messaggi
-inverso=%2$s viene prima di %1$s
-mp=Foto da %1$d megapixel
----
-saluto Ada 3
-inverso uno due
-mp dodici
-saluto Bob
-titolo
+4000
+3000
 >>>
-Ciao Ada, hai 3 messaggi
-due viene prima di uno
-Errore: argomento 1 non intero
-Errore: manca l'argomento 2
-Errore: risorsa titolo non trovata
+La fotocamera ha 12.0 megapixel
 ```
 
-hint: Dividi la richiesta con `split(" ")`: il primo pezzo è il nome, gli altri gli argomenti (l'argomento N è `parti[N]`).
-hint: Scorri il testo carattere per carattere: quando trovi `%`, leggi le cifre fino a `$`, poi la lettera `s` o `d`.
+```test
+ 
+3000
+>>>
+larghezza: Campo obbligatorio
+```
+
+```test
+4000
+tremila
+>>>
+Inserisci numeri interi
+```
+
+```test
+
+
+>>>
+larghezza: Campo obbligatorio
+altezza: Campo obbligatorio
+```
+
+hint: Controlla prima i campi vuoti con `isEmpty()`, ognuno con il suo messaggio, e fermati con `return` se almeno uno è vuoto.
+hint: Poi converti con `Long.parseLong` dentro un `try`; se il risultato è minore o uguale a 0 consideralo non valido anche lui.
 
 ```java solution
-import java.util.*;
+import java.util.Locale;
+import java.util.Scanner;
 
 public class Main {
+    static final String MEGAPIXEL = "La fotocamera ha %1$.1f megapixel";
+
     public static void main(String[] args) {
         Scanner in = new Scanner(System.in);
-        Map<String, String> risorse = new HashMap<>();
-        while (in.hasNextLine()) {
-            String r = in.nextLine();
-            if (r.equals("---")) break;
-            int u = r.indexOf('=');
-            risorse.put(r.substring(0, u), r.substring(u + 1));
-        }
-        while (in.hasNextLine()) {
-            String riga = in.nextLine().trim();
-            if (riga.isEmpty()) continue;
-            String[] parti = riga.split(" ");
-            String testo = risorse.get(parti[0]);
-            if (testo == null) {
-                System.out.println("Errore: risorsa " + parti[0] + " non trovata");
-                continue;
-            }
-            StringBuilder out = new StringBuilder();
-            String errore = null;
-            int i = 0;
-            while (i < testo.length() && errore == null) {
-                char c = testo.charAt(i);
-                int dollaro = c == '%' ? testo.indexOf('$', i) : -1;
-                if (dollaro > i + 1 && dollaro + 1 < testo.length()
-                        && testo.substring(i + 1, dollaro).matches("\\d+")) {
-                    int n = Integer.parseInt(testo.substring(i + 1, dollaro));
-                    char tipo = testo.charAt(dollaro + 1);
-                    if (n >= parti.length) {
-                        errore = "Errore: manca l'argomento " + n;
-                    } else if (tipo == 'd' && !parti[n].matches("-?\\d+")) {
-                        errore = "Errore: argomento " + n + " non intero";
-                    } else {
-                        out.append(parti[n]);
-                    }
-                    i = dollaro + 2;
-                } else {
-                    out.append(c);
-                    i++;
-                }
-            }
-            System.out.println(errore != null ? errore : out.toString());
+        String sl = in.hasNextLine() ? in.nextLine().trim() : "";
+        String sa = in.hasNextLine() ? in.nextLine().trim() : "";
+        if (sl.isEmpty()) System.out.println("larghezza: Campo obbligatorio");
+        if (sa.isEmpty()) System.out.println("altezza: Campo obbligatorio");
+        if (sl.isEmpty() || sa.isEmpty()) return;
+        try {
+            long l = Long.parseLong(sl), a = Long.parseLong(sa);
+            if (l <= 0 || a <= 0) throw new NumberFormatException();
+            System.out.println(String.format(Locale.ROOT, MEGAPIXEL, l * a / 1_000_000.0));
+        } catch (NumberFormatException e) {
+            System.out.println("Inserisci numeri interi");
         }
     }
 }

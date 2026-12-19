@@ -8,19 +8,9 @@ minutes: 20
 ## La classe File
 Finora hai letto e scritto il **contenuto** dei file. Per lavorare sui file come **oggetti del file system** (sapere se esistono, quanto sono grandi, creare cartelle, rinominare, cancellare) c'è la classe `java.io.File`.
 
-Un oggetto `File` rappresenta un **percorso** (*path*): creare l'oggetto non crea il file sul disco.
+Un oggetto `File` rappresenta un **percorso** (*path*): creare l'oggetto non crea il file sul disco. Il percorso può partire dalla cartella in cui gira il programma (`dati/voti.txt`) oppure dalla radice del disco (`C:\scuola\voti.txt`): è la differenza tra **percorso relativo e assoluto**. Una cartella, in informatica, si chiama anche **directory**.
 
-| Metodo | Che cosa fa |
-|---|---|
-| `exists()` | il file o la cartella esiste? |
-| `isFile()`, `isDirectory()` | è un file normale? è una cartella? |
-| `getName()`, `getPath()`, `getParent()` | nome, percorso, cartella che lo contiene |
-| `length()` | dimensione in byte |
-| `createNewFile()` | crea un file vuoto (false se esisteva già) |
-| `mkdir()`, `mkdirs()` | crea una cartella (`mkdirs` anche quelle intermedie) |
-| `list()`, `listFiles()` | i nomi o gli oggetti `File` contenuti in una cartella |
-| `renameTo(altro)` | rinomina o sposta |
-| `delete()` | cancella (una cartella solo se è vuota) |
+I metodi principali: `exists()` dice se esiste, `isDirectory()` se è una cartella, `length()` quanti byte occupa; `mkdirs()` crea una cartella (con quelle intermedie), `listFiles()` ne elenca il contenuto, `renameTo` rinomina o sposta, `delete()` cancella.
 
 I metodi che modificano il disco restituiscono `true` se l'operazione è riuscita: va **controllato**, perché un file può essere bloccato, la cartella può non esistere o mancare il permesso di scrittura.
 
@@ -97,11 +87,9 @@ Dal Java 7 esiste anche `java.nio.file.Files`, con metodi statici più comodi e 
 | `Files.createDirectories(p)` | crea la cartella e quelle intermedie |
 | `Files.copy(da, a)` | copia un file (con `StandardCopyOption.REPLACE_EXISTING` sovrascrive) |
 | `Files.move(da, a)` | sposta o rinomina |
-| `Files.delete(p)`, `Files.deleteIfExists(p)` | cancella |
-| `Files.list(cartella)` | il contenuto di una cartella |
 | `Files.readString(p)`, `Files.writeString(p, testo)` | legge o scrive tutto il testo in un colpo |
 
-Un uso tipico è la **copia di backup**: prima di modificare un file importante se ne fa una copia.
+Un uso tipico è la **copia di backup**: prima di modificare un file importante se ne fa una copia. Ricorda che `new FileWriter(f)` cancella il contenuto e riscrive da capo (**sovrascrivere un file**), mentre `new FileWriter(f, true)` scrive in fondo, cioè lo fa **accodare**.
 
 ```java run
 import java.io.IOException;

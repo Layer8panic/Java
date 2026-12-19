@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## Il progetto
-Costruirai la gestione dei conti di una piccola banca. Requisiti:
+Costruirai la gestione dei conti di una piccola banca. Le classi che rappresentano gli oggetti del problema (conti, clienti) formano il **modello di dominio**. Ogni operazione registrata è un **movimento**, e il saldo deve rispettare un'**invariante**: una regola sempre vera, come «il conto deposito non va sotto zero». Un bonifico è un'**operazione atomica**: o va a buon fine tutto, o niente. Requisiti:
 
 - ogni conto ha un **numero**, un **intestatario** e un **saldo** che si modifica solo con versamenti e prelievi controllati;
 - esistono due tipi di conto: il **conto corrente**, che permette uno **scoperto** fino a un fido (il saldo può andare sotto zero fino a `-fido`), e il **conto deposito**, che non permette di andare sotto zero ma matura un **interesse**;

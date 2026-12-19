@@ -10,7 +10,7 @@ Un programma da console decide lui l'ordine delle operazioni. Una GUI invece **a
 
 Java usa il **modello a delega**:
 
-- la **sorgente** è il componente dove succede qualcosa (un `JButton`);
+- la **sorgente dell'evento** è il componente dove succede qualcosa (un `JButton`);
 - l'**evento** è un oggetto che descrive che cosa è successo (`ActionEvent`, con la sorgente e un comando);
 - l'**ascoltatore** (*listener*) è un oggetto che implementa un'interfaccia (`ActionListener`) e si **registra** sulla sorgente con `addActionListener`. Quando l'evento accade, la sorgente chiama il suo metodo `actionPerformed`.
 
@@ -80,6 +80,7 @@ Hai premuto Reset
 :::
 
 ## Tre modi di scrivere un listener
+Il listener si può scrivere in una classe a parte, in una **classe anonima** (una classe senza nome scritta direttamente dove serve, con `new ActionListener() { … }`) oppure, più brevemente, con una lambda.
 Con Swing vero, la stessa idea:
 
 ```java run noverify

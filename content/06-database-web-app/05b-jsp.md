@@ -1,12 +1,12 @@
 ---
 id: c6-jsp
-title: JSP a fondo: sintassi, oggetti impliciti e database
+title: Le pagine JSP
 goal: Leggere e scrivere pagine JSP con direttive, scriptlet, espressioni e azioni, usare gli oggetti impliciti e mostrare i dati di un database.
 minutes: 25
 ---
 
 ## Come nasce una JSP
-Una pagina JSP è un file `.jsp` con HTML normale e, in mezzo, pezzi di Java tra marcatori speciali. Il server non la manda così com'è: la prima volta che qualcuno la chiede, Tomcat
+Scrivere tutto l'HTML dentro `println`, come nelle servlet, è scomodo. Una **JSP** (*Jakarta Server Pages*) fa il contrario: è un file `.jsp` con HTML normale e, in mezzo, pezzi di Java tra marcatori speciali. È una **pagina dinamica lato server**: il contenuto lo calcola il server a ogni richiesta. Il server non la manda così com'è: la prima volta che qualcuno la chiede, Tomcat
 
 1. la **traduce** in una classe Java che estende `HttpServlet` (il file `pagina_jsp.java`);
 2. la **compila** in `pagina_jsp.class`;
@@ -28,10 +28,10 @@ Per questo la prima apertura di una JSP è più lenta e le successive sono veloc
 | direttiva | `<%@ page … %>`, `<%@ include file="…" %>`, `<%@ taglib … %>` | informazioni per la traduzione: import, codifica, librerie di tag |
 | dichiarazione | `<%! int contatore = 0; %>` | attributi e metodi della servlet generata (condivisi da tutti!) |
 | scriptlet | `<% for (int i = 0; i < 3; i++) { %>` | istruzioni Java eseguite a ogni richiesta |
-| espressione | `<%= nome %>` | scrive nella pagina il valore di un'espressione |
+| espressione JSP | `<%= nome %>` | scrive nella pagina il valore di un'espressione |
 | commento JSP | `<%-- non arriva al browser --%>` | commento eliminato durante la traduzione |
 | commento HTML | `<!-- arriva al browser -->` | commento visibile nel sorgente della pagina |
-| azione | `<jsp:include page="menu.jsp"/>`, `<jsp:forward page="…"/>`, `<jsp:useBean …/>` | tag XML con un comportamento predefinito |
+| azione standard | `<jsp:include page="menu.jsp"/>`, `<jsp:forward page="…"/>`, `<jsp:useBean …/>` | tag XML con un comportamento predefinito |
 
 ```jsp
 <%@ page contentType="text/html; charset=UTF-8" import="java.time.LocalTime" %>
@@ -67,22 +67,9 @@ Nota come lo scriptlet del `for` si apre in un blocco `<% … %>` e si chiude in
 - **Azione standard** (standard action): un tag `<jsp:…>` che include, inoltra o crea oggetti senza scrivere codice Java.
 :::
 
-## Gli oggetti impliciti
-Dentro scriptlet ed espressioni ci sono variabili già pronte, senza dichiararle:
+## Oggetti impliciti e parametri
+Dentro scriptlet ed espressioni ci sono variabili già pronte, gli **oggetti impliciti**: `request` (la richiesta), `response`, `out` (dove si scrive la pagina), `session` (la sessione dell'utente), `application` (i dati comuni a tutti). Nelle pagine dichiarate con `isErrorPage="true"`, le **pagine di errore**, c'è anche `exception`. Ogni attributo vive in un **ambito** diverso: la pagina, la richiesta, la sessione o l'applicazione.
 
-| Oggetto | Tipo | Che cos'è |
-|---|---|---|
-| `request` | `HttpServletRequest` | la richiesta: parametri, attributi |
-| `response` | `HttpServletResponse` | la risposta |
-| `out` | `JspWriter` | dove scrivere il testo della pagina |
-| `session` | `HttpSession` | la sessione dell'utente |
-| `application` | `ServletContext` | i dati comuni a tutta l'applicazione |
-| `config` | `ServletConfig` | la configurazione della pagina |
-| `pageContext` | `PageContext` | accesso a tutti gli altri oggetti |
-| `page` | `Object` | la servlet stessa (`this`) |
-| `exception` | `Throwable` | l'errore, solo nelle pagine con `isErrorPage="true"` |
-
-## Passare parametri a una JSP
 Una JSP legge i parametri di un modulo o dell'URL come una servlet:
 
 ```jsp
@@ -107,7 +94,7 @@ Con le azioni si possono anche **aggiungere** parametri quando si include o si i
 - **Ambito** (scope): la durata di un attributo: pagina, richiesta, sessione o applicazione.
 :::
 
-## EL e JSTL: JSP senza Java
+## EL, JSTL e database
 Lo stile moderno toglie il Java dalle pagine. Al suo posto:
 
 - l'**Expression Language** (EL): `${param.nome}`, `${sessionScope.utente}`, `${libro.titolo}` (chiama `getTitolo()`), `${voto >= 6 ? 'sufficiente' : 'insufficiente'}`;
@@ -124,7 +111,7 @@ Lo stile moderno toglie il Java dalle pagine. Al suo posto:
 <p>Ciao <c:out value="${param.nome}"/></p>      <%-- c:out fa l'escape: niente XSS --%>
 ```
 
-## Una JSP che legge un database
+### Una JSP che legge un database
 Nei progetti piccoli capita di vedere JDBC direttamente in una JSP:
 
 ```jsp
@@ -165,7 +152,7 @@ Allo stesso modo una JSP può **modificare** i dati: la pagina che riceve il mod
   } %>
 ```
 
-Funziona, ma mescola dati e grafica. Appena il progetto cresce si sposta la query in un DAO chiamato da una servlet, e la JSP mostra solo la lista con `<c:forEach>` (lo schema MVC della lezione precedente).
+Funziona, ma mescola dati e grafica, e va contro la **separazione delle responsabilità**: ogni parte del programma dovrebbe avere un compito solo. Appena il progetto cresce si sposta la query in un DAO chiamato da una servlet, e la JSP mostra solo la lista con `<c:forEach>` (lo schema MVC della lezione precedente).
 
 :::run
 Una JSP con un ciclo diventa, una volta tradotta, una serie di `out.write`. Premi **▶ Prova nell'editor**: il programma fa a mano quello che farebbe la servlet generata per la lista `<% for … %><li>Riga <%= i %></li><% } %>`.

@@ -6,7 +6,7 @@ minutes: 25
 ---
 
 ## JList e il suo modello
-Una `JList` mostra un elenco di voci tra cui l'utente sceglie. Come la casella di testo con il suo documento, anche la lista separa la **vista** (il componente) dal **modello** (i dati): si lavora sul modello, `DefaultListModel`, e la lista si aggiorna da sola.
+Una `JList` mostra un elenco di voci tra cui l'utente sceglie. Come la casella di testo con il suo documento, anche la lista separa la **vista** (il componente) dal **modello** (i dati): è la **separazione modello-vista**. Si lavora sul **modello di lista**, `DefaultListModel`, e la lista si aggiorna da sola.
 
 | Operazione | Codice |
 |---|---|
@@ -86,7 +86,7 @@ public class Main {
 :::
 
 ## JTree: le gerarchie
-Un `JTree` mostra dati **gerarchici**, come le cartelle del disco o un promemoria diviso in categorie. È fatto di **nodi**: in cima c'è la **radice**, ogni nodo può avere dei **figli**, i nodi senza figli sono le **foglie**. Si costruisce con oggetti `DefaultMutableTreeNode` (in `javax.swing.tree`), che si possono usare anche senza finestra:
+Un `JTree` mostra dati **gerarchici**, come le cartelle del disco o un promemoria diviso in categorie. È fatto di **nodi**: in cima c'è la **radice**, ogni nodo può avere dei **figli**, i nodi senza figli sono le **foglie**. La distanza di un nodo dalla radice è il suo **livello** (la radice ha livello 0). Si costruisce con oggetti `DefaultMutableTreeNode` (in `javax.swing.tree`), che si possono usare anche senza finestra:
 
 ```java run
 import javax.swing.tree.DefaultMutableTreeNode;
@@ -141,7 +141,7 @@ Nella finestra: `JTree albero = new JTree(radice);` dentro uno `JScrollPane`; la
 :::
 
 ## JTable: dati in tabella
-Per mostrare dati a righe e colonne (un registro, un elenco di prodotti) si usa `JTable`, con il suo modello `DefaultTableModel`:
+Per mostrare dati a righe e colonne (un registro, un elenco di prodotti) si usa `JTable`, con il suo **modello di tabella** `DefaultTableModel`. Ogni incrocio tra riga e colonna è una **cella**:
 
 ```java run
 import javax.swing.table.DefaultTableModel;
@@ -170,7 +170,7 @@ Marco | 4B | 6.8
 Intestazione: Media
 ```
 
-Nella finestra: `JTable t = new JTable(tab); t.setAutoCreateRowSorter(true);` (clic sulle intestazioni per ordinare) e `f.add(new JScrollPane(t));`. La tabella mostra le intestazioni solo dentro uno `JScrollPane`.
+Nella finestra: `JTable t = new JTable(tab); t.setAutoCreateRowSorter(true);` (clic sulle intestazioni per l'**ordinamento delle righe**) e `f.add(new JScrollPane(t));`. La tabella mostra le intestazioni solo dentro uno `JScrollPane`.
 
 :::run
 Premi **▶ Prova nell'editor** sull'esempio dell'albero e aggiungi sotto «Casa» la voce «Pagare la bolletta».

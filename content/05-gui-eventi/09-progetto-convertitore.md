@@ -6,6 +6,8 @@ minutes: 30
 ---
 
 ## Il progetto
+Il cuore del programma è il **tasso di cambio**: quanto vale 1 euro in ogni valuta. Il risultato passa da un **arrotondamento** a due decimali, gli errori dell'utente diventano un **messaggio di errore all'utente** chiaro, e prima di disegnare la finestra il modello si verifica da solo: è la **prova del modello**.
+
 Un **convertitore di valute** con interfaccia grafica:
 
 - una casella per l'importo, due elenchi a discesa per le valute di partenza e di arrivo, un pulsante **Converti** e un'etichetta per il risultato;

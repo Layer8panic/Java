@@ -30,7 +30,7 @@ Snackbar.make(view, "Elemento eliminato", Snackbar.LENGTH_LONG)
 :::
 
 ## AlertDialog: la domanda che aspetta una risposta
-Quando l'utente **deve** scegliere (confermare un'eliminazione, salvare prima di uscire) si usa una finestra di dialogo. La si costruisce con `AlertDialog.Builder`, impostando i pezzi uno alla volta:
+Quando l'utente **deve** scegliere (confermare un'eliminazione, salvare prima di uscire) si usa una finestra di dialogo. La si costruisce con `AlertDialog.Builder`, un **costruttore a catena**: imposti i pezzi uno alla volta, una chiamata dopo l'altra:
 
 ```java
 new AlertDialog.Builder(this)
@@ -42,7 +42,7 @@ new AlertDialog.Builder(this)
         .show();
 ```
 
-È lo stesso ruolo di `JOptionPane.showConfirmDialog` in Swing, con una differenza importante: su Android il dialogo **non blocca** il codice. `show()` ritorna subito, e quello che deve succedere dopo la scelta va scritto dentro i listener dei pulsanti.
+È lo stesso ruolo di `JOptionPane.showConfirmDialog` in Swing, con una differenza importante: su Android il dialogo è **non bloccante**: non ferma il codice. `show()` ritorna subito, e quello che deve succedere dopo la scelta va scritto dentro i listener dei pulsanti.
 
 :::quiz
 ? Dopo `.show()` di un AlertDialog scrivi `svuotaLista();`. Quando viene eseguita?
@@ -61,7 +61,7 @@ new AlertDialog.Builder(this)
 ## La localizzazione
 **Localizzare** un'app vuol dire adattarla a un altro paese: soprattutto tradurre i testi, a volte anche formati di date, numeri e valute. Con le risorse di Android non si tocca una riga di codice.
 
-Il file `res/values/strings.xml` è la risorsa **predefinita** (*default*), scritta nella lingua che si pensa più usata. Per ogni altra lingua si crea una cartella con il **qualificatore** della lingua e, se serve, della regione:
+Il file `res/values/strings.xml` è la risorsa **predefinita** (*default*), da cui partono le **risorse alternative**, scritta nella lingua che si pensa più usata. Per ogni altra lingua si crea una cartella con il **qualificatore** della lingua e, se serve, della regione:
 
 ```text
 res/
@@ -78,7 +78,7 @@ res/
 <string name="cognome">Last name</string>
 ```
 
-All'avvio Android sceglie la risorsa che corrisponde meglio alla lingua del telefono: prima lingua **e** regione (`pt-rBR`), poi solo la lingua (`pt`), infine la predefinita. Se una stringa manca nella traduzione, viene presa dalla predefinita: per questo `values/strings.xml` deve contenere **tutte** le stringhe, altrimenti l'app si chiude su un telefono in una lingua non prevista.
+All'avvio Android sceglie la risorsa che corrisponde meglio alla lingua del telefono: prima lingua **e** regione (`pt-rBR`), poi solo la lingua (`pt`), infine la predefinita, che fa da **ripiego**. Se una stringa manca nella traduzione, viene presa dalla predefinita: per questo `values/strings.xml` deve contenere **tutte** le stringhe, altrimenti l'app si chiude su un telefono in una lingua non prevista.
 
 Android Studio ha il **Translations Editor** (clic destro su `strings.xml` → *Open Translations Editor*): una tabella con una colonna per lingua, dove le traduzioni mancanti sono in rosso.
 

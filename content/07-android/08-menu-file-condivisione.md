@@ -6,7 +6,7 @@ minutes: 25
 ---
 
 ## La barra dell'app e il menu
-In cima a quasi ogni schermata c'è la **barra dell'app** (*Action Bar* o *Toolbar*): mostra il titolo e i comandi principali. I comandi stanno in un **menu** descritto in XML, in `res/menu/menu_main.xml`:
+In cima a quasi ogni schermata c'è la **barra dell'app** (*Action Bar* o *Toolbar*): mostra il titolo e i comandi principali. I comandi stanno nel **menu delle opzioni**, descritto in XML, in `res/menu/menu_main.xml`:
 
 ```xml
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
@@ -22,14 +22,14 @@ In cima a quasi ogni schermata c'è la **barra dell'app** (*Action Bar* o *Toolb
 </menu>
 ```
 
-`showAsAction` decide dove compare la voce: `ifRoom` come icona nella barra se c'è spazio, `always` sempre come icona, `never` nel menu a tendina dei tre puntini (*overflow*).
+`showAsAction` decide dove compare la voce: `ifRoom` come icona nella barra se c'è spazio, `always` sempre come icona, `never` nel **menu di overflow**, quello a tendina dei tre puntini.
 
-L'activity crea il menu e risponde ai tocchi con due metodi:
+L'activity crea il menu e risponde ai tocchi con due metodi. Trasformare l'XML del menu in oggetti si dice **gonfiare un layout** (*inflate*):
 
 ```java
 @Override
 public boolean onCreateOptionsMenu(Menu menu) {
-    getMenuInflater().inflate(R.menu.menu_main, menu);   // dall'XML agli oggetti
+    getMenuInflater().inflate(R.menu.menu_main, menu);   // «gonfia» l'XML in oggetti
     return true;
 }
 
@@ -58,7 +58,7 @@ Un'app ha due archivi in cui scrivere:
 | Archivio | Come si raggiunge | Caratteristiche |
 |---|---|---|
 | **interno** | `getFilesDir()` | privato dell'app, nessun permesso, viene cancellato quando l'app viene disinstallata |
-| **esterno privato** | `getExternalFilesDir(null)` | cartella `Android/data/<pacchetto>/files`, visibile collegando il telefono al PC |
+| **archivio esterno** privato | `getExternalFilesDir(null)` | cartella `Android/data/<pacchetto>/files`, visibile collegando il telefono al PC |
 | **esterno pubblico** | `Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)` | cartelle comuni (Immagini, Download, Musica…), condivise tra le app |
 
 Per i dati dell'app basta quasi sempre l'archivio interno, e si usano le stesse classi di `java.io` viste nel Corso 4:
@@ -91,7 +91,7 @@ private void carica() {
 
 Il posto giusto per `carica()` è `onCreate`; quello per un salvataggio automatico è `onStop` (ricorda: dopo `onStop` il sistema può chiudere l'app senza avvisare).
 
-Per poche impostazioni (il tema scelto, l'ultimo nome inserito) c'è un sistema più comodo, le **SharedPreferences**, che salvano coppie chiave-valore:
+Per poche impostazioni (il tema scelto, l'ultimo nome inserito) c'è un sistema più comodo, le **preferenze condivise** (*SharedPreferences*), che salvano coppie chiave-valore:
 
 ```java
 SharedPreferences pref = getSharedPreferences("impostazioni", MODE_PRIVATE);
@@ -114,7 +114,7 @@ String nome = pref.getString("ultimoNome", "");   // "" se non c'è
 :::
 
 ## Condividere con le altre app
-Il pulsante *Condividi* che apre l'elenco di WhatsApp, Gmail, Messaggi… è un **Intent implicito** con l'azione `ACTION_SEND`. L'app non sa (e non le interessa) chi riceverà il contenuto: ci pensa il sistema.
+La **condivisione** funziona così: il pulsante *Condividi* che apre l'elenco di WhatsApp, Gmail, Messaggi… è un **Intent implicito** con l'azione `ACTION_SEND`. L'app non sa (e non le interessa) chi riceverà il contenuto: ci pensa il sistema.
 
 ```java
 private void condividi() {
@@ -128,7 +128,7 @@ private void condividi() {
 }
 ```
 
-`setType` indica il **tipo MIME** del contenuto: `text/plain` per il testo, `image/jpeg` per una foto. `createChooser` mostra sempre la scelta dell'app, anche se l'utente ne aveva impostata una predefinita.
+`setType` indica il **tipo MIME** del contenuto: `text/plain` per il testo, `image/jpeg` per una foto. `createChooser` mostra sempre il **selettore di app**, anche se l'utente ne aveva impostata una predefinita.
 
 Vale anche al contrario: un'app può **ricevere** contenuti condivisi dichiarando nel Manifest un `intent-filter` con l'azione `SEND` e il tipo che accetta.
 

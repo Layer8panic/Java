@@ -118,7 +118,9 @@ hint: secondo suggerimento
 
 ## Il linguaggio tecnico
 
-Ogni lezione ha almeno una scheda `:::lessico` (la build si ferma se manca): va messa **dopo** la spiegazione dell'argomento, perché prima si capisce con parole semplici e poi si impara il nome preciso. Ogni riga ha il termine in grassetto, il termine inglese tra parentesi e una spiegazione di almeno 15 caratteri; nella stessa lezione un termine non si ripete. L'app mostra la scheda come passo «Il linguaggio tecnico», genera da lì un mini quiz di vocabolario e raccoglie tutti i termini nel dizionario 📘.
+Ogni lezione ha almeno una scheda `:::lessico` (la build si ferma se manca): va messa **dopo** la spiegazione dell'argomento, perché prima si capisce con parole semplici e poi si impara il nome preciso. Ogni riga ha il termine in grassetto, il termine inglese tra parentesi e una spiegazione di almeno 15 caratteri; nella stessa lezione un termine non si ripete. Il termine deve comparire nel testo della sezione (anche al plurale): lì l'app lo trasforma in un pulsante che mostra la definizione. A fine lezione tutti i termini compaiono in un'unica scheda, il ripasso lampo della lezione successiva ne chiede uno, e il dizionario 📘 li raccoglie tutti. Se un termine non compare nel testo, l'app aggiunge da sola una riga «In gergo tecnico» alla sezione più vicina, ma è meglio nominarlo nella spiegazione.
+
+Se una spiegazione è seguita da una domanda o da un esercizio della stessa sezione, l'app li mostra insieme, senza il pulsante «Ho capito»: conviene quindi chiudere ogni sezione con una verifica. Una lezione ha di solito tre sezioni.
 
 La riga `input:` di un passo `:::run` è l'input da tastiera usato da «Fallo per me» e dai test (`\n` separa le righe).
 

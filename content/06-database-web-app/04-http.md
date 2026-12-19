@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## Client e server
-Quando apri una pagina, il tuo browser (il **client**) manda una **richiesta** a un **server**, che risponde con una pagina HTML, un'immagine o dei dati. Il linguaggio di questa conversazione è **HTTP** (*HyperText Transfer Protocol*); HTTPS è la sua versione cifrata.
+Quando apri una pagina, il tuo browser (il **client**) manda una **richiesta** a un **server**, che risponde con una pagina HTML, un'immagine o dei dati: è l'**architettura client/server**. Le regole di questa conversazione formano un **protocollo**, **HTTP** (*HyperText Transfer Protocol*); HTTPS è la sua versione cifrata.
 
 Un **URL** ha queste parti:
 
@@ -36,20 +36,7 @@ Content-Length: 46
 <html><body><h1>Voti della 4A</h1></body></html>
 ```
 
-| Metodo | Uso |
-|---|---|
-| `GET` | leggere una risorsa; i parametri vanno nell'URL |
-| `POST` | inviare dati (un modulo, un login); i parametri vanno nel corpo |
-| `PUT` / `DELETE` | modificare o cancellare (usati dalle API REST) |
-
-| Codice | Significato |
-|---|---|
-| `200 OK` | tutto bene |
-| `301` / `302` | la risorsa si è spostata (redirezione) |
-| `400 Bad Request` | richiesta sbagliata |
-| `401` / `403` | non autenticato / non autorizzato |
-| `404 Not Found` | la risorsa non esiste |
-| `500 Internal Server Error` | errore nel programma del server |
+La prima parola della richiesta è il **metodo HTTP**: `GET` per leggere (i parametri vanno nell'URL), `POST` per inviare dati come un modulo o un login (i parametri vanno nel corpo). La risposta comincia con un **codice di stato**: `200` tutto bene, `302` la pagina si è spostata, `404` non esiste, `500` il programma del server è andato in errore.
 
 :::quiz
 ? Un modulo di login con la password deve usare GET o POST?
@@ -67,9 +54,9 @@ Content-Length: 46
 :::
 
 ## Il server web e la sua estensione
-Un **server web** (Apache HTTP Server, Nginx, Microsoft IIS) è un programma sempre in ascolto sulla rete, di solito sulla **porta** 80 (HTTP) o 443 (HTTPS). Da solo sa fare una cosa: ricevere una richiesta e restituire un **file** che ha sul disco, sempre uguale per tutti. Sono le pagine **statiche**.
+Un **server web** (Apache HTTP Server, Nginx, Microsoft IIS) è un programma sempre in ascolto sulla rete, di solito sulla **porta** 80 (HTTP) o 443 (HTTPS). Da solo sa fare una cosa: ricevere una richiesta e restituire un **file** che ha sul disco, sempre uguale per tutti. Sono le pagine statiche: una **pagina statica** è un file sempre uguale.
 
-Per avere pagine **dinamiche** (il registro con i *tuoi* voti, il carrello con i *tuoi* acquisti) il server va **esteso** con programmi che costruiscono la risposta al momento:
+Per avere una **pagina dinamica** (il registro con i *tuoi* voti, il carrello con i *tuoi* acquisti) il server va **esteso** con programmi che costruiscono la risposta al momento:
 
 | Tecnologia | Come funziona |
 |---|---|
@@ -91,7 +78,7 @@ I dati arrivano dal browser soprattutto attraverso i **moduli HTML** (*form*). L
 
 Premendo il pulsante, il browser manda `POST /scuola/iscrizione` con il corpo `nome=Ada&classe=4A&corsi=java&corsi=web`: lo stesso formato della query string.
 
-Il codice Java gira sul **server**. Nel **browser** invece gira **JavaScript**, il linguaggio delle pagine web (nonostante il nome, con Java ha in comune solo un po' di sintassi): serve per controllare i campi prima dell'invio, mostrare e nascondere parti della pagina, chiedere dati al server senza ricaricare (in formato JSON, come vedrai). I due lati collaborano, ma il server deve comunque ricontrollare tutto quello che riceve.
+Il codice Java gira sul server, **lato server**. Nel browser, **lato client**, gira invece **JavaScript**, il linguaggio delle pagine web (nonostante il nome, con Java ha in comune solo un po' di sintassi): serve per controllare i campi prima dell'invio, mostrare e nascondere parti della pagina, chiedere dati al server senza ricaricare (in formato JSON, come vedrai). I due lati collaborano, ma il server deve comunque ricontrollare tutto quello che riceve.
 
 ```html
 <script>
@@ -105,7 +92,8 @@ Il codice Java gira sul **server**. Nel **browser** invece gira **JavaScript**, 
 ```
 
 :::lessico
-- **Lato client e lato server** (client-side, server-side): il codice eseguito nel browser dell'utente e quello eseguito sul server.
+- **Lato server** (server side): ciò che viene eseguito sul server, come le servlet.
+- **Lato client** (client side): ciò che viene eseguito nel browser dell'utente, come JavaScript.
 - **JavaScript** (JavaScript): il linguaggio di programmazione eseguito dai browser dentro le pagine web.
 - **Server web** (web server): il programma che risponde alle richieste HTTP inviando pagine e file.
 - **Pagina statica** (static page): un file HTML restituito sempre uguale, così com'è sul disco.

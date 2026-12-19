@@ -6,18 +6,14 @@ minutes: 20
 ---
 
 ## I componenti più usati
-| Componente | A cosa serve | Metodi principali |
-|---|---|---|
-| `JLabel` | testo fisso o immagine | `setText`, `getText` |
-| `JButton` | pulsante | `setText`, `setEnabled`, `addActionListener` |
-| `JTextField` | una riga di testo | `getText`, `setText`, `setEditable` |
-| `JPasswordField` | password (caratteri nascosti) | `getPassword()` → `char[]` |
-| `JTextArea` | più righe di testo | `append`, `setLineWrap` |
-| `JCheckBox` | casella di spunta (sì/no) | `isSelected`, `setSelected` |
-| `JRadioButton` | una scelta tra tante (con `ButtonGroup`) | `isSelected` |
-| `JComboBox<T>` | elenco a discesa | `getSelectedItem`, `getSelectedIndex` |
-| `JList<T>` | elenco visibile, anche a scelta multipla | `getSelectedValuesList` |
-| `JOptionPane` | finestre di dialogo pronte | `showMessageDialog`, `showInputDialog` |
+Ogni **componente** è un oggetto con i suoi metodi. Quelli che userai di più:
+
+- l'**etichetta**, `JLabel`: un testo fisso, che il programma cambia con `setText`;
+- il pulsante, `JButton`: si attiva e disattiva con `setEnabled`;
+- la **casella di testo**, `JTextField`, per una riga (`getText` per leggere); `JPasswordField` nasconde i caratteri; `JTextArea` contiene più righe;
+- la **casella di spunta**, `JCheckBox`, per un sì o un no: `isSelected()`;
+- i pulsanti di opzione, `JRadioButton`, per scegliere una sola voce: vanno messi in un **gruppo di pulsanti di opzione** (`ButtonGroup`), che spegne gli altri quando ne accendi uno;
+- la **casella combinata**, `JComboBox`, un elenco a discesa: `getSelectedItem()` dice la voce scelta.
 
 ## Un modulo di iscrizione
 ```java run noverify

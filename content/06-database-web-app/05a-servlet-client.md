@@ -1,61 +1,12 @@
 ---
 id: c6-servlet
-title: Servlet: moduli, sessioni e database in rete
-goal: Ricevere i dati dei moduli con doPost, ricordare l'utente con le sessioni e collegare una servlet a un database.
+title: Sessioni e database in rete
+goal: Ricordare l'utente tra una pagina e l'altra con le sessioni e collegare una servlet a un database.
 minutes: 25
 ---
 
-## Interazione con il client: doGet e doPost
-Una servlet riceve la richiesta in un oggetto `HttpServletRequest` e scrive la risposta in un `HttpServletResponse`. Per i moduli inviati con `method="post"` si sovrascrive **`doPost`**; per i link e le richieste con parametri nell'URL **`doGet`**.
-
-| Metodo della richiesta | Che cosa restituisce |
-|---|---|
-| `getParameter("nome")` | il valore del parametro, oppure `null` se manca |
-| `getParameterValues("corsi")` | tutti i valori di un parametro ripetuto (caselle di spunta), oppure `null` |
-| `getMethod()`, `getRequestURI()` | metodo e percorso richiesti |
-| `getSession()` | la sessione dell'utente (vedi sotto) |
-
-| Metodo della risposta | A che cosa serve |
-|---|---|
-| `setContentType("text/html; charset=UTF-8")` | dice al browser che cosa riceve |
-| `getWriter()` | il flusso su cui scrivere l'HTML |
-| `sendRedirect("pagina")` | manda il browser a un altro indirizzo (codice 302) |
-| `sendError(404, "messaggio")` | risponde con un codice d'errore |
-
-```java
-@WebServlet("/media")
-public class MediaServlet extends HttpServlet {
-    @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        req.setCharacterEncoding("UTF-8");                 // per leggere bene accenti e simboli
-        resp.setContentType("text/html; charset=UTF-8");
-        PrintWriter out = resp.getWriter();
-        String[] voti = req.getParameterValues("voto");    // <input name="voto"> ripetuto più volte
-        if (voti == null) { resp.sendError(400, "Nessun voto"); return; }
-        double somma = 0; int n = 0;
-        for (String v : voti) {
-            try { somma += Double.parseDouble(v.replace(',', '.')); n++; }
-            catch (NumberFormatException e) { /* voto non valido: lo si ignora */ }
-        }
-        out.println("<p>Voti validi: " + n + "</p>");
-        out.println(n == 0 ? "<p>Nessun voto valido</p>" : String.format("<p>Media: %.2f</p>", somma / n));
-    }
-}
-```
-
-> Un modulo HTML controlla i dati (`required`, `type="number"`), ma i controlli del browser si possono aggirare facilmente. La servlet deve **sempre** ricontrollare tutto: il server non si fida mai del client.
-
-Dopo un POST che modifica dei dati si risponde di solito con `sendRedirect` verso una pagina di conferma: così se l'utente ricarica la pagina il browser non reinvia il modulo (è lo schema **Post/Redirect/Get**).
-
-:::lessico
-- **Richiesta** (request): l'oggetto `HttpServletRequest` con tutto ciò che il browser ha inviato: parametri, intestazioni, sessione.
-- **Risposta** (response): l'oggetto `HttpServletResponse` in cui la servlet scrive la pagina o il codice d'errore.
-- **Validazione lato server** (server-side validation): il controllo dei dati fatto dal server, indispensabile anche se il browser li ha già controllati.
-- **Redirezione** (redirect): la risposta che dice al browser di caricare un altro indirizzo.
-:::
-
 ## Le sessioni
-HTTP è un protocollo **senza stato** (*stateless*): ogni richiesta è indipendente, il server non ricorda chi l'ha mandata. Per riconoscere l'utente tra una pagina e l'altra (il login, il carrello) si usa la **sessione**:
+HTTP è un **protocollo senza stato** (*stateless*): ogni richiesta è indipendente, il server non ricorda chi l'ha mandata. Per riconoscere l'utente tra una pagina e l'altra (il login, il carrello) si usa la **sessione**:
 
 1. alla prima richiesta il server crea una sessione con un **identificativo** casuale e lo manda al browser in un **cookie** (`JSESSIONID`);
 2. il browser rimanda quel cookie a ogni richiesta successiva;
@@ -76,7 +27,7 @@ Ci sono tre «contenitori» di dati, con durate diverse:
 |---|---|---|
 | `request.setAttribute` | una sola richiesta | dati da passare a una JSP |
 | `session.setAttribute` | finché l'utente naviga | utente loggato, carrello |
-| `getServletContext().setAttribute` | finché l'applicazione è attiva, per **tutti** gli utenti | contatore delle visite totali |
+| `getServletContext().setAttribute` (il **contesto dell'applicazione**) | finché l'applicazione è attiva, per **tutti** gli utenti | contatore delle visite totali |
 
 :::quiz
 ? Dove salvi il carrello degli acquisti di un utente?
@@ -94,7 +45,7 @@ Ci sono tre «contenitori» di dati, con durate diverse:
 :::
 
 ## Accesso ai database in rete
-Una servlet può usare JDBC come qualunque programma Java: legge i parametri, interroga il database, scrive l'HTML. In un'applicazione ordinata il codice è diviso secondo **MVC**: la servlet fa da controllore e chiama un **DAO**, che sa parlare con il database.
+Una servlet può usare JDBC come qualunque programma Java: legge i parametri, interroga il database, scrive l'HTML. In un'applicazione ordinata il codice è diviso secondo **MVC**: la servlet fa da controllore e chiama un **DAO**, che sa parlare con il database; poi passa i dati alla JSP con un **inoltro** (`forward`). Browser, server e database formano un'**applicazione a tre livelli**.
 
 ```java
 @WebServlet("/utenti")
@@ -114,7 +65,7 @@ public class UtentiServlet extends HttpServlet {
 }
 ```
 
-> Aprire una connessione al database è un'operazione lenta. Nei server veri le connessioni si prendono da un **pool** (un gruppo di connessioni già aperte e riusate), configurato in Tomcat come `DataSource`.
+> Aprire una connessione al database è un'operazione lenta. Nei server veri le connessioni si prendono da un **pool di connessioni** (un gruppo di connessioni già aperte e riusate), configurato in Tomcat come `DataSource`.
 
 :::run
 Le servlet girano solo dentro un server, ma il meccanismo della sessione si può simulare. Premi **▶ Prova nell'editor**: una mappa fa da elenco delle sessioni, la chiave è l'identificativo che il browser rimanda nel cookie. Tre richieste, due utenti: A torna una seconda volta e il «server» lo riconosce.
@@ -265,8 +216,6 @@ public class Main {
 :::
 
 :::recap
-- doGet per link e parametri nell'URL, doPost per i moduli; getParameter, getParameterValues, sendRedirect, sendError.
-- Il server ricontrolla sempre i dati: il client non è affidabile.
 - HTTP è senza stato: la sessione (cookie JSESSIONID) ricorda l'utente; request, session e contesto hanno durate diverse.
 - Una servlet usa JDBC tramite un DAO e passa i dati a una JSP con forward; le connessioni si prendono da un pool.
 :::

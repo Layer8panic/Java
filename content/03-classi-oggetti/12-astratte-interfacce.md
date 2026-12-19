@@ -56,7 +56,7 @@ Triangolo di area 10.00
 :::
 
 ## Interfacce: un contratto
-Un'**interfaccia** dichiara un insieme di metodi che una classe **promette** di avere, senza dire come. Una classe la **implementa** con `implements`. A differenza dell'ereditarietà, una classe può implementare **più interfacce**: è il modo in cui Java ottiene i vantaggi dell'ereditarietà multipla.
+Un'**interfaccia** dichiara un insieme di metodi che una classe **promette** di avere, senza dire come. Una classe la **implementa** con `implements`. Un'interfaccia può anche contenere un **metodo predefinito**, scritto con `default` e già pronto, che chi implementa eredita. A differenza dell'ereditarietà, una classe può implementare **più interfacce**: è il modo in cui Java ottiene i vantaggi dell'ereditarietà multipla.
 
 ```java run
 interface Pagabile {

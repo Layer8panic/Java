@@ -6,7 +6,7 @@ minutes: 25
 ---
 
 ## Inserimento, cancellazione e aggiornamento
-Le tre operazioni che **modificano** i dati usano `executeUpdate`, che restituisce il **numero di righe toccate**: è il modo per sapere se l'operazione ha avuto effetto (un `DELETE` con un id inesistente tocca 0 righe, senza errori).
+Insieme alla lettura formano le quattro operazioni **CRUD** (*Create, Read, Update, Delete*). Le tre che **modificano** i dati usano `executeUpdate`, che restituisce il numero di **righe interessate**: è il modo per sapere se l'operazione ha avuto effetto (un `DELETE` con un id inesistente tocca 0 righe, senza errori).
 
 ```java run noverify
 import java.sql.*;
@@ -51,7 +51,7 @@ public class Main {
 }
 ```
 
-Gli errori del database arrivano come **`SQLException`**: tabella inesistente, chiave primaria duplicata, campo `NOT NULL` lasciato vuoto, database bloccato. Oltre al messaggio, `getSQLState()` restituisce un codice standard di 5 caratteri (per esempio `23000` per la violazione di un vincolo) che permette di reagire in modo diverso a ogni tipo di errore.
+Dopo un `INSERT` si può chiedere al database la **chiave generata**, cioè l'id che ha assegnato da solo alla nuova riga (con `RETURN_GENERATED_KEYS`). Gli errori del database arrivano come **`SQLException`**: tabella inesistente, chiave primaria duplicata, campo `NOT NULL` lasciato vuoto, database bloccato. Oltre al messaggio, `getSQLState()` restituisce il codice **SQLState**, uno standard di 5 caratteri (per esempio `23000` per la violazione di un vincolo) che permette di reagire in modo diverso a ogni tipo di errore.
 
 :::quiz
 ? `executeUpdate` di un DELETE restituisce 0. Che cosa significa?
@@ -70,7 +70,7 @@ Gli errori del database arrivano come **`SQLException`**: tabella inesistente, c
 :::
 
 ## Interrogazioni con parametri
-Una `SELECT` con parametri si scrive con `PreparedStatement` come gli altri comandi; il risultato è un **`ResultSet`**, un **cursore** che parte *prima* della prima riga e avanza con `next()`. I campi si leggono per nome o per posizione (da 1), con il metodo del tipo giusto.
+Un'**interrogazione parametrica**, cioè una `SELECT` con parametri, si scrive con `PreparedStatement` come gli altri comandi; il risultato è un **`ResultSet`**, un **cursore** che parte *prima* della prima riga e avanza con `next()`. I campi si leggono per nome o per posizione (da 1), con il metodo del tipo giusto.
 
 ```java run noverify
 import java.sql.*;
@@ -102,7 +102,7 @@ public class Main {
 }
 ```
 
-> `getInt` restituisce 0 quando il campo è `NULL` nel database: per distinguere «zero» da «sconosciuto» si chiama `wasNull()` subito dopo.
+> `getInt` restituisce 0 quando il campo contiene il **valore NULL**, cioè nessun valore: per distinguere «zero» da «sconosciuto» si chiama `wasNull()` subito dopo.
 
 :::lessico
 - **Cursore** (cursor): il segnaposto del ResultSet che indica la riga corrente; `next()` lo sposta avanti.
@@ -111,7 +111,7 @@ public class Main {
 :::
 
 ## I metadati
-I **metadati** sono «dati sui dati»: quante colonne ha un risultato, come si chiamano, di che tipo sono; quali tabelle contiene il database. Servono per scrivere programmi **generici**, che funzionano con qualunque tabella senza conoscerla in anticipo.
+I **metadati** sono «dati sui dati»: quante colonne ha un risultato, come si chiamano, di che tipo sono; quali tabelle contiene il database (il **catalogo del database**). Servono per scrivere un **programma generico**, che funziona con qualunque tabella senza conoscerla in anticipo.
 
 | Oggetto | Si ottiene con | Metodi utili |
 |---|---|---|

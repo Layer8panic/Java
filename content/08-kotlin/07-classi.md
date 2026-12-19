@@ -29,7 +29,7 @@ public class Rettangolo {
 
 Gli oggetti si creano **senza `new`**: `val r = Rettangolo(3.0, 4.0)`. Le proprietà si leggono con il punto, `r.base`; dietro c'è comunque un getter, generato dal compilatore (e un setter per le `var`). Le proprietà sono **pubbliche** per default; per nasconderle si scrive `private val`.
 
-Il blocco **`init`** viene eseguito alla creazione dell'oggetto: è il posto per controllare i parametri. `require(condizione) { "messaggio" }` lancia `IllegalArgumentException` se la condizione è falsa.
+Il **blocco di inizializzazione** `init` viene eseguito alla creazione dell'oggetto: è il posto per controllare i parametri. `require(condizione) { "messaggio" }` lancia `IllegalArgumentException` se la condizione è falsa. Una proprietà con `get()` e senza valore memorizzato, come `quadrato` qui sotto, è una **proprietà calcolata**: il risultato si ricalcola a ogni lettura.
 
 ```kotlin run
 class Rettangolo(val base: Double, val altezza: Double) {
@@ -65,7 +65,7 @@ Errore: dimensioni non positive: -1.0 x 2.0
 :::
 
 ## Data class
-Molte classi servono solo a tenere dei dati. Con **`data class`** Kotlin genera da solo `equals`, `hashCode`, `toString`, `copy` e la scomposizione nei componenti: è il `record` di Java, ma con più funzioni.
+Molte classi servono solo a tenere dei dati. Con **`data class`**, la **classe di dati**, Kotlin genera da solo `equals`, `hashCode`, `toString`, `copy` (la **copia con modifiche**: un oggetto uguale con alcuni campi cambiati) e la scomposizione nei componenti: è il `record` di Java, ma con più funzioni.
 
 ```kotlin run
 data class Studente(val nome: String, val classe: String, val media: Double)
@@ -103,7 +103,7 @@ Ada 4A 9.0
 :::
 
 ## Ereditarietà
-In Kotlin le classi sono **chiuse** per default (come se fossero `final` in Java): per poterle estendere bisogna dichiararle **`open`**. Lo stesso vale per i metodi: si possono ridefinire solo se sono `open`, e chi li ridefinisce deve scrivere **`override`** (obbligatorio, non un'annotazione facoltativa come `@Override`).
+In Kotlin le classi sono **chiuse** per default (come se fossero `final` in Java): per poterle estendere bisogna dichiararle **`open`**: una **classe aperta**. Lo stesso vale per i metodi: si possono ridefinire solo se sono `open`, e la **ridefinizione** richiede di scrivere **`override`** (obbligatorio, non un'annotazione facoltativa come `@Override`).
 
 ```kotlin run
 open class Figura(val nome: String) {
@@ -139,7 +139,7 @@ cubo: 8.0
 raggio 1.0
 ```
 
-La sottoclasse si scrive con i **due punti** e chiama subito il costruttore della superclasse: `class Cerchio(...) : Figura("cerchio")`. Le interfacce si implementano allo stesso modo, senza parentesi: `class A : Comparable<A>`. `is` sostituisce `instanceof` e, dopo il controllo, la variabile è già del tipo giusto (smart cast).
+Una classe `abstract`, la **classe astratta**, non si può istanziare ed è già aperta; con `object : Tipo { … }` si crea al volo un **oggetto anonimo**. La sottoclasse si scrive con i **due punti** e chiama subito il costruttore della superclasse: `class Cerchio(...) : Figura("cerchio")`. Le interfacce si implementano allo stesso modo, senza parentesi: `class A : Comparable<A>`. `is` sostituisce `instanceof` e, dopo il controllo, la variabile è già del tipo giusto (smart cast).
 
 :::lessico
 - **Classe aperta** (open class): una classe che si può estendere; in Kotlin le classi sono chiuse se non sono dichiarate `open`.

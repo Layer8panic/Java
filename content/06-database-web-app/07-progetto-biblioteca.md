@@ -6,6 +6,8 @@ minutes: 30
 ---
 
 ## Il progetto
+È un'**architettura a strati**: il dominio (libri, utenti, prestiti), l'accesso ai dati (il DAO), il **livello di servizio** con le **regole di business** (al massimo tre prestiti per utente, un libro prestato non si presta di nuovo) e la presentazione, che alla fine produce un **report** dei prestiti.
+
 L'ultimo progetto mette insieme quasi tutto il percorso: la gestione dei **prestiti** di una biblioteca scolastica, organizzata a **strati** come un'applicazione professionale.
 
 ```text

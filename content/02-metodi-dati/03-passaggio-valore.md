@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## Il parametro è una copia
-In Java un parametro riceve sempre una **copia** del valore dell'argomento. Se il metodo la modifica, la variabile del chiamante non cambia:
+In Java un parametro riceve sempre una **copia** del valore dell'argomento: si chiama **passaggio per valore**. Se il metodo la modifica, la variabile del chiamante non cambia:
 
 ```java run
 public class Main {
@@ -40,7 +40,7 @@ fuori: 5
 :::
 
 ## Come si «restituisce» una modifica
-Se vuoi che il chiamante riceva il nuovo valore, il modo giusto in Java è **restituirlo** e assegnarlo:
+Un metodo che cambia qualcosa fuori da sé, oltre a restituire un risultato, produce un **effetto collaterale**: con i tipi primitivi non può farlo. Se vuoi che il chiamante riceva il nuovo valore, il modo giusto in Java è **restituirlo** e assegnarlo:
 
 ```java run
 public class Main {
@@ -63,7 +63,7 @@ public class Main {
 >! In C++ esistono i parametri «per riferimento» (`int&`) che modificano la variabile originale. In Java **non esistono**: tutto passa per valore. Quando un metodo deve produrre più risultati si usano altri strumenti, come gli array (lezione 6) o gli oggetti (Corso 3).
 
 ## Le String non cambiano mai
-Una `String` passata a un metodo è anch'essa una copia (di un riferimento, lo capirai nel Corso 4), ma c'è di più: le `String` in Java sono **immutabili**. Nessun metodo può modificarne le lettere. `toUpperCase()` non cambia il testo: ne crea uno **nuovo**.
+Una `String` passata a un metodo è anch'essa una copia (di un riferimento, lo capirai nel Corso 4), ma c'è di più: le `String` in Java sono **immutabili**: ogni String è un **oggetto immutabile**. Nessun metodo può modificarne le lettere. `toUpperCase()` non cambia il testo: ne crea uno **nuovo**.
 
 ```java run
 public class Main {
@@ -101,7 +101,6 @@ expect: 10
 
 :::lessico
 - **Passaggio per valore** (pass by value): il meccanismo per cui il metodo riceve una copia del valore, non la variabile originale.
-- **Copia del parametro** (parameter copy): la variabile locale del metodo che contiene il valore ricevuto e che può cambiare senza toccare l'originale.
 - **Oggetto immutabile** (immutable object): un oggetto il cui contenuto non può cambiare dopo la creazione, come una String.
 - **Effetto collaterale** (side effect): una modifica che un metodo fa fuori da sé, oltre a restituire un risultato.
 :::

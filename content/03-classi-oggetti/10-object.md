@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## Tutte le classi discendono da Object
-In Java ogni classe che non dichiara `extends` estende automaticamente **`Object`**, la radice di tutta la gerarchia. Per questo ogni oggetto ha già alcuni metodi, ereditati da `Object`:
+In Java ogni classe che non dichiara `extends` estende automaticamente **`Object`**, la radice di tutta la gerarchia: la **superclasse universale**. Per questo ogni oggetto ha già alcuni metodi, ereditati da `Object`:
 
 | Metodo | Che cosa fa (versione di Object) |
 |---|---|
@@ -90,7 +90,7 @@ false
 true
 ```
 
->! Regola: se sovrascrivi `equals`, sovrascrivi anche `hashCode`, in modo che oggetti uguali abbiano lo stesso hashCode. Altrimenti `HashSet` e `HashMap` (Corso 4) non li riconoscono come uguali.
+>! Regola: se sovrascrivi `equals`, sovrascrivi anche `hashCode` (il **codice hash**, un numero calcolato dal contenuto), in modo che oggetti uguali abbiano lo stesso hashCode. Altrimenti `HashSet` e `HashMap` (Corso 4) non li riconoscono come uguali.
 
 :::quiz
 ? Perché `equals` riceve un `Object` e non un `Punto`?
@@ -113,7 +113,7 @@ expect: (3, -1)
 :::
 
 ## final: le ultime classi della gerarchia
-La gerarchia parte da `Object` e scende verso classi sempre più specifiche. Alcune classi si trovano in fondo e **non possono avere sottoclassi**: sono dichiarate `final`.
+La gerarchia parte da `Object` e scende verso classi sempre più specifiche. Alcune classi si trovano in fondo e **non possono avere sottoclassi**: sono dichiarate `final`. Una **classe final** è una **classe foglia** dell'albero; allo stesso modo un **metodo final** non può essere sovrascritto.
 
 ```java
 final class Moneta { … }

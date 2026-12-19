@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## Chi decide la posizione
-In Swing di solito non si scrivono le coordinate dei componenti: ogni contenitore ha un **layout manager** che li dispone e li ridimensiona quando la finestra cambia dimensione. Così l'interfaccia si adatta a schermi e caratteri diversi.
+In Swing di solito non si scrivono le coordinate dei componenti: ogni contenitore ha un **layout manager** che li dispone, tenendo conto della **dimensione preferita** di ognuno (la misura che vorrebbe avere), e li ridimensiona quando la finestra cambia dimensione. Così l'interfaccia si adatta a schermi e caratteri diversi.
 
 | Layout | Come dispone | Predefinito per |
 |---|---|---|
@@ -126,8 +126,8 @@ public class Main {
 ## Contenitori speciali: scorrimento e schede
 Due contenitori di Swing risolvono problemi frequenti:
 
-- **`JScrollPane`** aggiunge le **barre di scorrimento** a un componente più grande dello spazio disponibile, tipicamente una `JTextArea`, una `JList` o una `JTable`. Si costruisce passandogli il componente: `new JScrollPane(area)`.
-- **`JTabbedPane`** mostra più pannelli nello stesso spazio, uno alla volta, scelti con delle **schede** (*tab*) come in un browser.
+- **`JScrollPane`** aggiunge le **barre di scorrimento**, e mostra solo una parte del contenuto, l'**area visibile**, a un componente più grande dello spazio disponibile, tipicamente una `JTextArea`, una `JList` o una `JTable`. Si costruisce passandogli il componente: `new JScrollPane(area)`.
+- **`JTabbedPane`**, il **pannello a schede**, mostra più pannelli nello stesso spazio, uno alla volta, scelti con delle **schede** (*tab*) come in un browser.
 - **`JSplitPane`** divide lo spazio in due parti con un separatore trascinabile.
 
 ```java run noverify

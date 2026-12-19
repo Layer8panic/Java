@@ -1,19 +1,18 @@
 ---
 id: c6-05
-title: Servlet e JSP
-goal: Conoscere servlet e pagine JSP, il loro ciclo di vita e come generare pagine dinamiche in modo sicuro.
+title: Le servlet
+goal: Scrivere una servlet, leggere i dati di un modulo con doGet e doPost e mostrare il testo degli utenti in modo sicuro.
 minutes: 25
 ---
 
 ## Pagine dinamiche con Java
-Una pagina **statica** è un file HTML sempre uguale. Una pagina **dinamica** viene generata da un programma a ogni richiesta: la lista dei voti di *quello* studente, il carrello di *quel* cliente. In Java lo si fa con le **servlet**, classi che girano dentro un **servlet container** (il più usato è **Apache Tomcat**) e rispondono alle richieste HTTP.
+Una pagina **statica** è un file HTML sempre uguale. Una pagina **dinamica** viene generata da un programma a ogni richiesta: la lista dei voti di *quello* studente, il carrello di *quel* cliente. In Java lo si fa con le **servlet**, classi che girano dentro un **contenitore di servlet** (*servlet container*) (il più usato è **Apache Tomcat**) e rispondono alle richieste HTTP.
 
 ```text
  browser ──richiesta──▶ Tomcat ──▶ trova la servlet per quel percorso ──▶ doGet / doPost
          ◀──risposta HTML──────────────────────────────────────────────────┘
 ```
 
-## Una servlet
 Le classi stanno nel package `jakarta.servlet` (prima di Tomcat 10 era `javax.servlet`): fanno parte di **Jakarta EE**, non del JDK, quindi questo codice si compila solo in un progetto web.
 
 ```java
@@ -41,38 +40,73 @@ public class SalutaServlet extends HttpServlet {
 }
 ```
 
-Il **ciclo di vita** di una servlet è gestito dal container:
+Il **ciclo di vita** di una servlet lo gestisce il container: `init()` una volta, quando la servlet viene caricata; `doGet` o `doPost` a ogni richiesta; `destroy()` una volta, quando l'applicazione si ferma. Una sola istanza serve **tutte** le richieste, anche contemporanee: per questo i dati di un singolo utente non vanno mai negli attributi della servlet.
 
-| Fase | Metodo | Quante volte |
-|---|---|---|
-| caricamento | `init()` | una, alla prima richiesta (o all'avvio) |
-| servizio | `service()` → `doGet`, `doPost`… | a ogni richiesta, anche in parallelo |
-| distruzione | `destroy()` | una, quando l'applicazione si ferma |
+:::quiz
+? Quante istanze di una servlet crea normalmente Tomcat?
++ Una sola, che serve tutte le richieste
+- Una per ogni richiesta
+- Una per ogni utente
+> Per questo gli attributi della servlet sono condivisi tra tutti gli utenti e i dati personali vanno nella sessione.
+:::
 
-Una sola istanza serve **tutte** le richieste, in thread diversi: niente attributi che cambiano per un singolo utente. Per ricordare qualcosa di un utente tra una richiesta e l'altra c'è la **sessione**: `req.getSession().setAttribute("carrello", carrello)`.
+:::lessico
+- **Servlet** (servlet): una classe Java che gira in un server web e genera la risposta alle richieste HTTP.
+- **Contenitore di servlet** (servlet container): il server, come Tomcat, che carica le servlet e passa loro le richieste.
+- **Ciclo di vita** (lifecycle): le fasi di una servlet, dal caricamento con init alla chiusura con destroy.
+:::
 
-## JSP
-Scrivere HTML dentro `println` è scomodo. Una **JSP** (*Jakarta Server Pages*) è il contrario: una pagina HTML con dentro pezzi dinamici. Tomcat la trasforma in una servlet la prima volta che viene richiesta.
+## Moduli: doGet e doPost
+Una servlet riceve la richiesta in un oggetto `HttpServletRequest` e scrive la risposta in un `HttpServletResponse`. Per i moduli inviati con `method="post"` si sovrascrive **`doPost`**; per i link e le richieste con parametri nell'URL **`doGet`**.
 
-```jsp
-<%@ page contentType="text/html; charset=UTF-8" %>
-<%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<html>
-<body>
-  <h1>Voti di ${studente.nome}</h1>          <%-- Expression Language --%>
-  <ul>
-    <c:forEach var="v" items="${voti}">
-      <li><c:out value="${v.materia}"/>: ${v.voto}</li>
-    </c:forEach>
-  </ul>
-</body>
-</html>
+| Metodo della richiesta | Che cosa restituisce |
+|---|---|
+| `getParameter("nome")` | il valore del parametro, oppure `null` se manca |
+| `getParameterValues("corsi")` | tutti i valori di un parametro ripetuto (caselle di spunta), oppure `null` |
+| `getMethod()`, `getRequestURI()` | metodo e percorso richiesti |
+| `getSession()` | la sessione dell'utente (vedi sotto) |
+
+| Metodo della risposta | A che cosa serve |
+|---|---|
+| `setContentType("text/html; charset=UTF-8")` | dice al browser che cosa riceve |
+| `getWriter()` | il flusso su cui scrivere l'HTML |
+| `sendRedirect("pagina")` | manda il browser a un altro indirizzo (codice 302) |
+| `sendError(404, "messaggio")` | risponde con un codice d'errore |
+
+```java
+@WebServlet("/media")
+public class MediaServlet extends HttpServlet {
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        req.setCharacterEncoding("UTF-8");                 // per leggere bene accenti e simboli
+        resp.setContentType("text/html; charset=UTF-8");
+        PrintWriter out = resp.getWriter();
+        String[] voti = req.getParameterValues("voto");    // <input name="voto"> ripetuto più volte
+        if (voti == null) { resp.sendError(400, "Nessun voto"); return; }
+        double somma = 0; int n = 0;
+        for (String v : voti) {
+            try { somma += Double.parseDouble(v.replace(',', '.')); n++; }
+            catch (NumberFormatException e) { /* voto non valido: lo si ignora */ }
+        }
+        out.println("<p>Voti validi: " + n + "</p>");
+        out.println(n == 0 ? "<p>Nessun voto valido</p>" : String.format("<p>Media: %.2f</p>", somma / n));
+    }
+}
 ```
 
-Nelle applicazioni ben fatte si usa MVC anche sul web: la **servlet** fa da controller (legge i parametri, chiama il DAO, mette i dati nella richiesta con `req.setAttribute`), la **JSP** fa da vista (mostra i dati), il **DAO** e le classi del dominio sono il modello.
+> Un modulo HTML controlla i dati (`required`, `type="number"`), ma i controlli del browser si possono aggirare facilmente. Serve la **validazione lato server**: la servlet deve **sempre** ricontrollare tutto: il server non si fida mai del client.
+
+Dopo un POST che modifica dei dati si risponde di solito con una **redirezione**, `sendRedirect`, verso una pagina di conferma: così se l'utente ricarica la pagina il browser non reinvia il modulo (è lo schema **Post/Redirect/Get**).
+
+:::lessico
+- **Richiesta** (request): l'oggetto `HttpServletRequest` con tutto ciò che il browser ha inviato: parametri, intestazioni, sessione.
+- **Risposta** (response): l'oggetto `HttpServletResponse` in cui la servlet scrive la pagina o il codice d'errore.
+- **Validazione lato server** (server-side validation): il controllo dei dati fatto dal server, indispensabile anche se il browser li ha già controllati.
+- **Redirezione** (redirect): la risposta che dice al browser di caricare un altro indirizzo.
+:::
 
 ## Un pericolo: XSS
-Se una pagina mostra così com'è un testo scritto da un utente, e quel testo contiene `<script>…</script>`, il browser di chi guarda lo esegue: è il **Cross-Site Scripting** (XSS). Per questo il nome nella servlet passa da `escapeHtml`, e nelle JSP si usa `<c:out>`, che sostituisce `<`, `>`, `&` e `"` con le loro *entità* HTML.
+Se una pagina mostra così com'è un testo scritto da un utente, e quel testo contiene `<script>…</script>`, il browser di chi guarda lo esegue: è il **Cross-Site Scripting** (XSS). Per questo il nome nella servlet passa da `escapeHtml`: è l'**escape HTML**, e nelle JSP si usa `<c:out>`, che sostituisce `<`, `>`, `&` e `"` con le loro *entità* HTML.
 
 ```java run
 public class Main {
@@ -95,14 +129,6 @@ public class Main {
 
 >! L'ordine conta: `&` va sostituito **per primo**, altrimenti trasformeresti anche le `&` delle entità appena create (`&lt;` diventerebbe `&amp;lt;`).
 
-:::quiz
-? Quante istanze di una servlet crea normalmente Tomcat?
-+ Una sola, che serve tutte le richieste
-- Una per ogni richiesta
-- Una per ogni utente
-> Per questo gli attributi della servlet sono condivisi tra tutti gli utenti e i dati personali vanno nella sessione.
-:::
-
 :::run
 Premi **▶ Prova nell'editor** e completa `escapeHtml` sostituendo anche l'apice singolo `'` con `&#39;`; prova con il commento `L'ora <b>giusta</b>`.
 expect: L&#39;ora &lt;b&gt;giusta&lt;/b&gt;
@@ -122,19 +148,23 @@ public class Main {
 :::
 
 :::lessico
-- **Servlet** (servlet): una classe Java che gira in un server web e genera la risposta alle richieste HTTP.
-- **Contenitore di servlet** (servlet container): il server, come Tomcat, che gestisce il ciclo di vita delle servlet.
-- **JSP** (Jakarta Server Pages): una pagina HTML con parti dinamiche, trasformata dal server in una servlet.
 - **Cross-site scripting** (XSS): l'attacco che inserisce codice JavaScript in una pagina attraverso dati non controllati.
 - **Escape HTML** (HTML escaping): la sostituzione dei caratteri speciali con le entità HTML per mostrarli come testo.
 :::
 
 ## Sfida
 :::sfida
-Un mini motore di template, come fanno JSP ed Expression Language: leggi un template (prima riga) con segnaposto `${nome}`, poi coppie `chiave=valore` fino a `fine`. Sostituisci ogni `${chiave}` con il valore **dopo l'escape HTML** (`&`, `<`, `>`, `"`); `${!chiave}` inserisce il valore **senza** escape (per HTML fidato); una chiave non definita diventa una stringa vuota e viene segnalata dopo il risultato con `Attenzione: chiave X non definita` (una volta per chiave, nell'ordine in cui compaiono). Un `${` senza `}` resta com'è.
+La servlet della **media dei voti** riceve i dati di un modulo come query string, per esempio `nome=Ada&voto=7&voto=8,5&voto=dieci`. Leggi la query string (una riga), separa i parametri con `split("&")` e ognuno in nome e valore con `split("=", 2)`.
+
+Stampa le righe della pagina di risposta:
+
+- `<h1>Voti di NOME</h1>`, con il nome dopo l'escape HTML (`ospite` se il parametro `nome` manca o è vuoto);
+- `<p>Ignorato: X</p>` per ogni voto che non è un numero (accetta anche la virgola come separatore decimale), anch'esso dopo l'escape;
+- `<p>Media: M</p>` con due decimali e il punto, oppure `<p>Nessun voto valido</p>`.
 
 ```java starter
-import java.util.*;
+import java.util.Locale;
+import java.util.Scanner;
 
 public class Main {
     static String escapeHtml(String s) {
@@ -143,43 +173,34 @@ public class Main {
 
     public static void main(String[] args) {
         Scanner in = new Scanner(System.in);
-        String template = in.nextLine();
-        Map<String, String> valori = new HashMap<>();
-        String r = in.nextLine();
-        while (!r.equals("fine")) {
-            int uguale = r.indexOf('=');
-            valori.put(r.substring(0, uguale), r.substring(uguale + 1));
-            r = in.nextLine();
-        }
-        // sostituisci i segnaposto
+        String query = in.hasNextLine() ? in.nextLine().trim() : "";
+        // leggi i parametri e scrivi la pagina
     }
 }
 ```
 
 ```test
-<h1>Ciao ${nome}</h1><p>${!firma}</p><p>${voto}</p>
-nome=<i>Ada</i> & co
-firma=<b>Prof</b>
-fine
+nome=Ada&voto=7&voto=8,5&voto=dieci
 >>>
-<h1>Ciao &lt;i&gt;Ada&lt;/i&gt; &amp; co</h1><p><b>Prof</b></p><p></p>
-Attenzione: chiave voto non definita
+<h1>Voti di Ada</h1>
+<p>Ignorato: dieci</p>
+<p>Media: 7.75</p>
 ```
 
 ```test
-Totale: ${a} ${b} ${a} ${incompleto
-a=1
-fine
+voto=<b>&nome=
 >>>
-Totale: 1  1 ${incompleto
-Attenzione: chiave b non definita
+<h1>Voti di ospite</h1>
+<p>Ignorato: &lt;b&gt;</p>
+<p>Nessun voto valido</p>
 ```
 
-hint: Scorri con `int i = template.indexOf("${", da)`; trova la chiusura con `template.indexOf('}', i)`. Se non c'è, copia il resto e fermati.
-hint: Usa un `LinkedHashSet<String>` per le chiavi mancanti: evita i doppioni e mantiene l'ordine.
+hint: Per ogni pezzo: `String[] kv = p.split("=", 2); String chiave = kv[0]; String valore = kv.length > 1 ? kv[1] : "";`
+hint: Accumula prima le righe «Ignorato» in uno StringBuilder e stampa il titolo per primo, perché il nome può arrivare dopo i voti.
 
 ```java solution
-import java.util.*;
+import java.util.Locale;
+import java.util.Scanner;
 
 public class Main {
     static String escapeHtml(String s) {
@@ -188,47 +209,37 @@ public class Main {
 
     public static void main(String[] args) {
         Scanner in = new Scanner(System.in);
-        String template = in.nextLine();
-        Map<String, String> valori = new HashMap<>();
-        String r = in.nextLine();
-        while (!r.equals("fine")) {
-            int uguale = r.indexOf('=');
-            valori.put(r.substring(0, uguale), r.substring(uguale + 1));
-            r = in.nextLine();
-        }
-        StringBuilder out = new StringBuilder();
-        Set<String> mancanti = new LinkedHashSet<>();
-        int da = 0;
-        while (true) {
-            int i = template.indexOf("${", da);
-            int j = i < 0 ? -1 : template.indexOf('}', i);
-            if (i < 0 || j < 0) {
-                out.append(template.substring(da));
-                break;
+        String query = in.hasNextLine() ? in.nextLine().trim() : "";
+        String nome = "";
+        StringBuilder ignorati = new StringBuilder();
+        double somma = 0;
+        int n = 0;
+        for (String p : query.split("&")) {
+            if (p.isEmpty()) continue;
+            String[] kv = p.split("=", 2);
+            String valore = kv.length > 1 ? kv[1] : "";
+            if (kv[0].equals("nome")) {
+                nome = valore.trim();
+            } else if (kv[0].equals("voto")) {
+                try {
+                    somma += Double.parseDouble(valore.replace(',', '.'));
+                    n++;
+                } catch (NumberFormatException e) {
+                    ignorati.append("<p>Ignorato: ").append(escapeHtml(valore)).append("</p>\n");
+                }
             }
-            out.append(template, da, i);
-            String chiave = template.substring(i + 2, j);
-            boolean grezzo = chiave.startsWith("!");
-            if (grezzo) chiave = chiave.substring(1);
-            String v = valori.get(chiave);
-            if (v == null) {
-                mancanti.add(chiave);
-            } else {
-                out.append(grezzo ? v : escapeHtml(v));
-            }
-            da = j + 1;
         }
-        System.out.println(out);
-        for (String m : mancanti) System.out.println("Attenzione: chiave " + m + " non definita");
+        System.out.println("<h1>Voti di " + escapeHtml(nome.isEmpty() ? "ospite" : nome) + "</h1>");
+        System.out.print(ignorati);
+        System.out.println(n == 0 ? "<p>Nessun voto valido</p>" : String.format(Locale.ROOT, "<p>Media: %.2f</p>", somma / n));
     }
 }
 ```
 :::
 
 :::recap
-- Una servlet estende HttpServlet e risponde con doGet/doPost; gira in un container come Tomcat.
-- Ciclo di vita: init una volta, service a ogni richiesta (in parallelo), destroy alla fine.
-- JSP: HTML con parti dinamiche (EL ${…}, tag JSTL); diventa una servlet.
-- MVC sul web: servlet controller, JSP vista, DAO modello.
-- Tutto ciò che arriva dall'utente va «escapato» prima di finire nell'HTML (XSS).
+- Una servlet estende HttpServlet, risponde a un percorso (@WebServlet) e scrive la pagina con resp.getWriter().
+- Il container chiama init una volta, doGet o doPost a ogni richiesta, destroy alla fine; un'istanza serve tutti.
+- getParameter e getParameterValues leggono i dati; il server ricontrolla sempre tutto; dopo un POST si usa sendRedirect.
+- Ogni testo dell'utente va mostrato dopo l'escape HTML, contro l'XSS.
 :::

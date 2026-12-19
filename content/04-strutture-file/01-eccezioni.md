@@ -26,8 +26,8 @@ Throwable
 ```
 
 ## Checked e unchecked
-- Le eccezioni **checked** (come `IOException`) segnalano problemi esterni che il programma non può evitare: il disco pieno, un file mancante. Il compilatore **obbliga** a gestirle con `try`/`catch` oppure a dichiararle con `throws`.
-- Le eccezioni **unchecked** (le `RuntimeException`) di solito sono **errori nel codice**: invece di catturarle, conviene correggere il programma (controllare l'indice, il divisore, il `null`).
+- Le eccezioni **checked** o **eccezioni controllate** (come `IOException`) segnalano problemi esterni che il programma non può evitare: il disco pieno, un file mancante. Il compilatore **obbliga** a gestirle con `try`/`catch` oppure a dichiararle con `throws`.
+- Le eccezioni **unchecked** o **eccezioni non controllate** (le `RuntimeException`) di solito sono **errori nel codice**: invece di catturarle, conviene correggere il programma (controllare l'indice, il divisore, il `null`).
 
 :::quiz
 ? `NumberFormatException` è checked o unchecked?
@@ -38,7 +38,7 @@ Throwable
 :::
 
 ## throws: passare la responsabilità
-Un metodo che non vuole gestire un'eccezione checked la dichiara con `throws`: sarà chi lo chiama a occuparsene. L'eccezione risale lo *stack* delle chiamate:
+Un metodo che non vuole gestire un'eccezione checked la dichiara con `throws`: sarà chi lo chiama a occuparsene. L'eccezione risale lo *stack* delle chiamate: è la **propagazione**.
 
 ```java run
 import java.io.IOException;
@@ -79,7 +79,7 @@ Età: 42
 ```
 
 ## Multi-catch e ordine dei catch
-Se due eccezioni si gestiscono allo stesso modo, si uniscono con `|`:
+Se due eccezioni si gestiscono allo stesso modo, si uniscono con `|` in una **cattura multipla**:
 
 ```java
 catch (NumberFormatException | ArithmeticException e) {

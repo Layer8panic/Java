@@ -64,13 +64,15 @@ public class Main {
 - **Valore di ritorno del dialogo** (return option): la costante che dice quale pulsante ha premuto l'utente, come `YES_OPTION`.
 :::
 
+I metodi che fanno una domanda restituiscono un numero, il **valore di ritorno del dialogo**: con `showConfirmDialog` lo confronti con `JOptionPane.YES_OPTION` per sapere se l'utente ha risposto Sì.
+
 ## JDialog, JFileChooser e JColorChooser
 Per dialoghi con più campi si crea un **`JDialog`**, che si costruisce come un `JFrame` (componenti, layout, `pack`, `setVisible`). Il secondo parametro del costruttore dice se è **modale**:
 
-- **modale** (`true`): blocca la finestra principale finché non si chiude; `setVisible(true)` si ferma lì e il codice continua solo dopo la chiusura. Si usa per chiedere dati indispensabili;
-- **non modale** (`false`): l'utente può continuare a lavorare anche nella finestra principale, come una tavolozza degli strumenti.
+- **modale** (`true`), un **dialogo modale**: blocca la finestra principale finché non si chiude; `setVisible(true)` si ferma lì e il codice continua solo dopo la chiusura. Si usa per chiedere dati indispensabili;
+- **non modale** (`false`), un **dialogo non modale**: l'utente può continuare a lavorare anche nella finestra principale, come una tavolozza degli strumenti.
 
-Per i compiti più comuni Swing ha dialoghi già pronti: `JFileChooser` per scegliere un file da aprire o dove salvare, `JColorChooser` per scegliere un colore.
+Per i compiti più comuni Swing ha dialoghi già pronti: il **selettore di file** `JFileChooser` per scegliere un file da aprire o dove salvare, `JColorChooser` per scegliere un colore.
 
 ```java run noverify
 import javax.swing.*;

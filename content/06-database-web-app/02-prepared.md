@@ -18,7 +18,7 @@ Se nel campo password qualcuno scrive `' OR '1'='1`, la query diventa:
 SELECT * FROM utenti WHERE nome = 'admin' AND password = '' OR '1'='1'
 ```
 
-La condizione è sempre vera: entra senza conoscere la password. È la **SQL injection**, uno degli attacchi più comuni al mondo. Il programma seguente costruisce la query come farebbe quel login:
+La condizione è sempre vera: entra senza conoscere la password. È la **SQL injection**, in italiano **iniezione SQL**, uno degli attacchi più comuni al mondo. Il programma seguente costruisce la query come farebbe quel login:
 
 ```java run
 public class Main {
@@ -41,7 +41,7 @@ SELECT * FROM utenti WHERE nome = 'x'; DROP TABLE utenti; --' AND password = 'a'
 ```
 
 ## La soluzione: PreparedStatement
-Con un **PreparedStatement** la query si scrive con dei segnaposto `?`; i valori si passano a parte con `setString`, `setInt`, `setDouble`… Il driver li tratta sempre come **dati**, mai come codice SQL: l'iniezione diventa impossibile. In più la query viene preparata una volta e si può eseguire più volte, più velocemente.
+Con un **PreparedStatement**, un'**istruzione preparata**, la query si scrive con dei segnaposto `?`; i valori si passano a parte con `setString`, `setInt`, `setDouble`… Il driver li tratta sempre come **dati**, mai come codice SQL: l'iniezione diventa impossibile. In più la query viene preparata una volta e si può eseguire più volte, più velocemente.
 
 ```java run noverify
 import java.sql.*;
@@ -79,7 +79,7 @@ public class Main {
 :::
 
 ## Le transazioni
-Un bonifico sono due UPDATE: togliere da un conto e aggiungere all'altro. Se il secondo fallisce, il primo non deve restare. Una **transazione** raggruppa più comandi in un'unità «tutto o niente»:
+Un bonifico sono due UPDATE: togliere da un conto e aggiungere all'altro. Se il secondo fallisce, il primo non deve restare. Una **transazione** raggruppa più comandi in un'unità «tutto o niente»: alla fine si fa `commit()` per confermare o `rollback()` per annullare tutto. **Conferma e annullamento** sono le due sole uscite possibili.
 
 ```java
 con.setAutoCommit(false);                  // da qui i comandi restano in sospeso

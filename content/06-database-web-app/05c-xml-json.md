@@ -58,7 +58,7 @@ Un documento è **valido** se, oltre a essere ben formato, rispetta una **gramma
 :::
 
 ## Leggere XML in Java: il DOM
-Il **DOM** (*Document Object Model*) carica tutto il documento in memoria come un **albero** di nodi: il documento, gli elementi, gli attributi, i testi. Le classi stanno già nel JDK (`javax.xml.parsers` e `org.w3c.dom`).
+Il programma che legge un testo e ne ricostruisce la struttura si chiama **parser**. Il **DOM** (*Document Object Model*) carica tutto il documento in memoria come un **albero** di nodi: il documento, gli elementi, gli attributi, i testi. Le classi stanno già nel JDK (`javax.xml.parsers` e `org.w3c.dom`).
 
 ```java run
 import javax.xml.parsers.*;
@@ -96,7 +96,7 @@ L2 Se questo è un uomo (no)
 
 Se il documento non è ben formato, `parse` lancia una `SAXParseException` con la riga e la colonna dell'errore: va gestita con `try/catch`, come ogni dato che arriva dall'esterno.
 
-> Il DOM è comodo ma tiene tutto in memoria. Per file enormi si usa **SAX** o **StAX**, che leggono il documento un pezzo alla volta e avvisano il programma a ogni tag che incontrano.
+> Il DOM è comodo ma tiene tutto in memoria. Per file enormi si usa la **lettura a eventi**, con **SAX** o **StAX**, che leggono il documento un pezzo alla volta e avvisano il programma a ogni tag che incontrano.
 
 :::lessico
 - **Parser** (parser): il programma che legge un testo e ne ricostruisce la struttura, segnalando gli errori.
@@ -125,7 +125,7 @@ Se il documento non è ben formato, `parse` lancia una `SAXParseException` con l
 | grammatica | DTD, XML Schema | JSON Schema (meno usato) |
 | uso tipico | configurazioni, documenti, scambi tra aziende | API REST, app, browser |
 
-Il JDK non ha un lettore JSON: si usano librerie come **Jackson** o **Gson**, che trasformano un oggetto Java in JSON e viceversa (`new Gson().toJson(libro)`).
+Trasformare un oggetto in testo da salvare o spedire si chiama **serializzazione**. Il JDK non ha un lettore JSON: si usano librerie come **Jackson** o **Gson**, che trasformano un oggetto Java in JSON e viceversa (`new Gson().toJson(libro)`).
 
 :::lessico
 - **JSON** (JavaScript Object Notation): un formato di testo per i dati, fatto di oggetti con chiavi e valori e di array.

@@ -46,7 +46,7 @@ Il layout: una casella per il nuovo articolo, un pulsante con il simbolo + e la 
 </LinearLayout>
 ```
 
-`layout_weight="1"` con larghezza `0dp` fa occupare alla casella tutto lo spazio lasciato libero dal pulsante. `contentDescription` è il testo che legge lo screen reader a chi non vede l'icona.
+`layout_weight="1"` con larghezza `0dp` fa occupare alla casella tutto lo spazio lasciato libero dal pulsante. `contentDescription` è la **descrizione del contenuto**, il testo che legge lo screen reader a chi non vede l'icona.
 
 ```java
 public class MainActivity extends AppCompatActivity {
@@ -94,9 +94,9 @@ public class MainActivity extends AppCompatActivity {
 }
 ```
 
-I tre parametri di `ArrayAdapter` sono il contesto, il layout di una riga (`simple_list_item_1` è una riga con un solo testo, già pronta in Android) e la lista dei dati.
+L'**adattatore** più semplice è `ArrayAdapter`. I suoi tre parametri sono il contesto, il layout di una riga (`simple_list_item_1` è una riga con un solo testo, già pronta in Android) e la lista dei dati. Il **tocco lungo** su una riga (premere e tenere premuto) apre di solito le azioni secondarie, come eliminare.
 
->! Se modifichi l'`ArrayList` e dimentichi `adapter.notifyDataSetChanged()`, lo schermo non si aggiorna. In alternativa puoi modificare direttamente l'adapter con `adapter.add(…)` e `adapter.remove(…)`, che avvisano da soli.
+>! Se modifichi l'`ArrayList` e dimentichi la **notifica di cambiamento**, `adapter.notifyDataSetChanged()`, lo schermo non si aggiorna. In alternativa puoi modificare direttamente l'adapter con `adapter.add(…)` e `adapter.remove(…)`, che avvisano da soli.
 
 :::quiz
 ? Che cosa riceve il listener di setOnItemClickListener nel parametro posizione?
@@ -113,9 +113,9 @@ I tre parametri di `ArrayAdapter` sono il contesto, il layout di una riga (`simp
 :::
 
 ## Righe personalizzate e RecyclerView
-Con `simple_list_item_1` ogni riga è solo un testo. Per righe più ricche (immagine, nome, prezzo) si crea un layout per la riga e un adapter proprio, sottoclasse di `ArrayAdapter`, che ridefinisce `getView(posizione, …)` riempiendo i componenti della riga.
+Con `simple_list_item_1` ogni riga è solo un testo. Per righe più ricche (immagine, nome, prezzo) si crea un layout per la riga e un adapter proprio, che costruisce la **vista della riga** sottoclasse di `ArrayAdapter`, che ridefinisce `getView(posizione, …)` riempiendo i componenti della riga.
 
-Nelle app moderne al posto di ListView si usa spesso **RecyclerView**, che **ricicla** le righe uscite dallo schermo per mostrare quelle nuove: con migliaia di elementi consuma molta meno memoria. Il principio è lo stesso: dati, adapter, vista.
+Nelle app moderne al posto di ListView si usa spesso **RecyclerView**, che fa il **riciclo delle viste**: riusa le righe uscite dallo schermo per mostrare quelle nuove: con migliaia di elementi consuma molta meno memoria. Il principio è lo stesso: dati, adapter, vista.
 
 :::run
 La logica della lista è un normale `ArrayList`. Premi **▶ Prova nell'editor**: il programma aggiunge, elimina per posizione e stampa le righe come le mostrerebbe la ListView.

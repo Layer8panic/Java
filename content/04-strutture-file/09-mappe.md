@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## Chiave → valore
-Una **mappa** associa a ogni **chiave** (unica) un **valore**, come una rubrica associa il nome al numero. Le operazioni sono velocissime anche con milioni di elementi.
+Una **mappa** associa a ogni **chiave** (unica) un **valore**: ogni elemento è una **coppia chiave-valore**, come una rubrica associa il nome al numero. Le operazioni sono velocissime anche con milioni di elementi.
 
 ```java run
 import java.util.*;
@@ -108,7 +108,7 @@ public class Main {
 
 
 ## Come funziona una tabella hash: HashMap e Hashtable
-Perché `get` è così veloce anche con milioni di chiavi? `HashMap` è una **tabella hash**: un array di «cassetti» (*bucket*). Per sapere in quale cassetto mettere una chiave, Java calcola il suo **codice hash** con `hashCode()` e lo riduce alla dimensione dell'array. Per cercare la chiave si rifà lo stesso calcolo e si guarda subito nel cassetto giusto, senza scorrere tutto: in media O(1).
+Perché `get` è così veloce anche con milioni di chiavi? `HashMap` è una **tabella hash**: un array di «cassetti» (*bucket*). Per sapere in quale cassetto mettere una chiave, Java calcola il suo **codice hash** con `hashCode()`, una **funzione hash**, e lo riduce alla dimensione dell'array. Per cercare la chiave si rifà lo stesso calcolo e si guarda subito nel cassetto giusto, senza scorrere tutto: in media O(1).
 
 ```text
  chiave "Ada"  → hashCode → 2  ┐      0: [ ]

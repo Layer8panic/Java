@@ -48,7 +48,7 @@ Ada, 16 anni
 3B
 ```
 
-- `extends` dichiara la superclasse;
+- `extends` dichiara la superclasse; `super(…)` è la **chiamata alla superclasse**;
 - la sottoclasse **eredita** attributi e metodi (non i costruttori);
 - `super(…)` chiama il costruttore della superclasse e deve essere la **prima** istruzione;
 - `protected` rende un attributo visibile anche alle sottoclassi.
@@ -65,7 +65,7 @@ Ada, 16 anni
 :::
 
 ## Gerarchie e vantaggi
-Le classi formano una **gerarchia** ad albero. Java ammette **ereditarietà singola**: ogni classe estende **una sola** superclasse (l'ereditarietà multipla, presente in altri linguaggi, in Java si ottiene in parte con le interfacce).
+Le classi formano una **gerarchia di classi**, ad albero. Tra sottoclasse e superclasse c'è una **relazione «è un»**: uno studente è una persona. Java ammette **ereditarietà singola**: ogni classe estende **una sola** superclasse (l'ereditarietà multipla, presente in altri linguaggi, in Java si ottiene in parte con le interfacce).
 
 ```text
           Veicolo

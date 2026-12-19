@@ -5,24 +5,15 @@ goal: Capire che cosa distingue un dispositivo mobile, come è fatto il sistema 
 minutes: 20
 ---
 
-## Benvenuto nel Corso 7
+## Dal computer al telefono
 Fin qui i tuoi programmi giravano su un computer: console, finestre, server web. In questo corso li porti sul **telefono**. Il linguaggio resta Java (alla fine vedrai anche Kotlin), ma cambia l'ambiente: schermo piccolo e touch, batteria da risparmiare, l'utente che passa da un'app all'altra di continuo.
 
 Il codice Android usa librerie che non fanno parte del JDK, quindi gli esempi Android li proverai in **Android Studio**. Nell'editor del corso, invece, eserciterai in Java puro la **logica** delle app: i calcoli, le liste, le macchine a stati, la validazione dei dati.
 
-## Informatica mobile
-Con **informatica mobile** si intende l'uso di dispositivi che l'utente porta con sé: smartphone, tablet, smartwatch, ma anche il sistema dell'auto. Rispetto a un PC hanno caratteristiche proprie:
-
-| Caratteristica | Che cosa comporta per chi programma |
-|---|---|
-| schermo piccolo e touch | pochi elementi per schermata, pulsanti grandi, niente mouse né tasto destro |
-| batteria | evitare calcoli e connessioni inutili, fermare il lavoro quando l'app non è in primo piano |
-| connessione variabile | gestire l'assenza di rete senza bloccare l'app |
-| sensori | GPS, accelerometro, fotocamera, microfono, battito cardiaco |
-| dati personali | contatti, posizione, foto: servono **permessi** espliciti dell'utente |
+Con **informatica mobile** si intende l'uso di dispositivi che l'utente porta con sé: smartphone, tablet, smartwatch, ma anche il sistema dell'auto. Per chi programma cambiano parecchie cose. Lo schermo è piccolo e si usa con le dita: pochi elementi per schermata, pulsanti grandi. La batteria va risparmiata, quindi niente calcoli inutili quando l'app non è in primo piano. La rete va e viene. In compenso ci sono i sensori (GPS, fotocamera, accelerometro), e dati personali come contatti e posizione, che si usano solo con il **permesso** dell'utente.
 
 ## Il sistema operativo Android
-**Android** è il sistema operativo di Google per dispositivi mobili, basato sul **kernel Linux**. Il suo codice è **open source**: ogni produttore (Samsung, Xiaomi, Motorola…) può adattarlo ai propri telefoni. Il principale concorrente è **iOS** di Apple, che invece gira solo sui dispositivi Apple e ha il codice chiuso.
+**Android** è il sistema operativo di Google per dispositivi mobili, basato sul **kernel Linux**. È un **sistema operativo open source**: il codice è pubblico, e ogni produttore (Samsung, Xiaomi, Motorola…) può adattarlo ai propri telefoni. Il principale concorrente è **iOS** di Apple, che invece gira solo sui dispositivi Apple e ha il codice chiuso.
 
 Le **app** sono programmi scaricati da un negozio online (*marketplace*): per Android il principale è **Google Play**. Si scrivono in **Java** o **Kotlin**, vengono compilate e impacchettate in un file **APK** (*Android Package*) ed eseguite dalla macchina virtuale di Android, **ART** (*Android Run Time*).
 
@@ -47,7 +38,7 @@ Un'app dichiara la versione **minima** su cui funziona (`minSdk`): più è bassa
 - **APK** (Android Package): il file che contiene un'app Android compilata, pronta da installare.
 :::
 
-## L'interfaccia di un dispositivo Android
+### L'interfaccia di un dispositivo Android
 Gli elementi che l'utente vede sempre:
 
 - la **schermata Home**, con le icone delle app e i **widget** (piccoli riquadri informativi, come meteo e orologio);
@@ -58,8 +49,8 @@ Gli elementi che l'utente vede sempre:
 
 Il pulsante *Indietro* è importante per chi programma: chiude la schermata corrente e torna alla precedente. Un'app ben fatta lo rispetta sempre.
 
-## Android Studio
-**Android Studio** è l'ambiente di sviluppo (**IDE**) ufficiale di Google, gratuito, per Windows, macOS e Linux. Si scarica da `developer.android.com/studio`; l'installazione guidata scarica anche:
+## Android Studio ed emulatori
+**Android Studio** è l'**ambiente di sviluppo integrato** (**IDE**) ufficiale di Google, gratuito, per Windows, macOS e Linux. Si scarica da `developer.android.com/studio`; l'installazione guidata scarica anche:
 
 - l'**Android SDK** (*Software Development Kit*): librerie, strumenti di compilazione e le immagini delle varie versioni di Android;
 - l'**emulatore**, per provare le app senza telefono;
@@ -67,7 +58,7 @@ Il pulsante *Indietro* è importante per chi programma: chiude la schermata corr
 
 Dallo **SDK Manager** (menu *Tools*) si aggiungono o aggiornano le versioni di Android e gli strumenti.
 
-## Gli emulatori
+### Gli emulatori
 Un **emulatore**, o **AVD** (*Android Virtual Device*), è un telefono simulato sul computer. Si crea dal **Device Manager** scegliendo:
 
 - la **categoria** (*Phone*, *Tablet*, *Wear OS*, *TV*, *Automotive*);

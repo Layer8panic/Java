@@ -6,7 +6,7 @@ minutes: 25
 ---
 
 ## Interfacce e implementazioni
-Le strutture che hai costruito a mano esistono già, ottimizzate, nel **Collection framework** di `java.util`. È organizzato in **interfacce** (che cosa sa fare una collezione) e **classi** che le implementano (come lo fa):
+Le strutture che hai costruito a mano esistono già, ottimizzate, nel **Collection framework** di `java.util`. Ci sono liste, code e l'**insieme** (*set*), che non ammette doppioni. È organizzato in **interfacce** (che cosa sa fare una collezione) e **classi** che le implementano (come lo fa):
 
 | Interfaccia | Caratteristiche | Implementazioni |
 |---|---|---|
@@ -86,7 +86,8 @@ public class Main {
 ## Ordinare oggetti: Comparable e Comparator
 Per ordinare oggetti tuoi, Java deve sapere come confrontarli. Due strade:
 
-- la classe implementa **`Comparable<T>`** con il metodo `compareTo`: è l'ordine **naturale** (negativo se `this` viene prima, 0 se uguali, positivo se dopo);
+- un **comparatore** (`Comparator`) esterno stabilisce un altro criterio, senza toccare la classe;
+- la classe implementa **`Comparable<T>`** con il metodo `compareTo`: è l'**ordinamento naturale** (negativo se `this` viene prima, 0 se uguali, positivo se dopo);
 - passi un **`Comparator`** a `sort`, per ordini diversi.
 
 ```java run

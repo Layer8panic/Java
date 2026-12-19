@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## FIFO: chi arriva prima esce prima
-Una **coda** (*queue*) funziona come la fila alla cassa: si entra in fondo (**enqueue**, in Java `offer` o `add`) e si esce dalla testa (**dequeue**, `poll` o `remove`). È una struttura **FIFO**: *First In, First Out*.
+Una **coda** (*queue*) funziona come la fila alla cassa: si entra in fondo (**enqueue**, in Java `offer` o `add`) e si esce dalla testa (**dequeue**, `poll` o `remove`). **Accodare e servire** sono le sue due operazioni. È una struttura **FIFO**: *First In, First Out*.
 
 Esempi: la coda di stampa, i messaggi da elaborare, i clienti in attesa di un operatore.
 

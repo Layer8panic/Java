@@ -6,7 +6,7 @@ minutes: 25
 ---
 
 ## File binari
-In un file di testo il numero `1234567` occupa 7 caratteri; in un file **binario** un `int` occupa sempre **4 byte**. I file binari sono più compatti e veloci da leggere, ma non si aprono con un editor di testo: sono **file strutturati**, e chi li legge deve conoscere l'ordine e il tipo dei campi.
+In un file di testo il numero `1234567` occupa 7 caratteri; in un **file binario** un `int` occupa sempre **4 byte**. I file binari sono più compatti e veloci da leggere, ma non si aprono con un editor di testo: sono **file strutturati**, e chi li legge deve conoscere l'ordine e il tipo dei campi.
 
 `DataOutputStream` e `DataInputStream` scrivono e leggono i tipi primitivi:
 
@@ -56,7 +56,7 @@ fine del file raggiunta
 > 4 byte per l'int più 4 × 8 per i double: 36. Leggere oltre la fine lancia `EOFException`.
 
 ## Record a lunghezza fissa e accesso diretto
-Se ogni record ha **la stessa lunghezza**, il record numero *i* comincia al byte *i · lunghezza*. `RandomAccessFile` può spostarsi lì con `seek` e leggerlo direttamente, senza scorrere quelli prima: è l'**accesso diretto** (o casuale), contrapposto all'accesso **sequenziale**.
+Se ogni record ha **la stessa lunghezza**, il record numero *i* comincia al byte *i · lunghezza*. `RandomAccessFile` sposta il **puntatore del file** lì con `seek` e leggerlo direttamente, senza scorrere quelli prima: è l'**accesso diretto** (o casuale), contrapposto all'accesso **sequenziale**.
 
 ```java run
 import java.io.*;

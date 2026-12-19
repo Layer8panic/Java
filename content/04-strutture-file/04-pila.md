@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## LIFO: l'ultimo che entra è il primo che esce
-Una **pila** (*stack*) è come una pila di piatti: si appoggia sopra (**push**) e si toglie da sopra (**pop**). Si guarda la cima senza toglierla con **peek** (o *top*). È una struttura **LIFO**: *Last In, First Out*.
+Una **pila** (*stack*) è come una pila di piatti: si appoggia sopra (**push**) e si toglie da sopra (**pop**). **Inserimento e prelievo** avvengono quindi sempre in cima. Si guarda la cima senza toglierla con **peek** (o *top*). È una struttura **LIFO**: *Last In, First Out*.
 
 Le pile sono ovunque: il tasto Annulla di un editor, il pulsante Indietro del browser, lo stack delle chiamate di metodo che hai visto nella lezione precedente.
 

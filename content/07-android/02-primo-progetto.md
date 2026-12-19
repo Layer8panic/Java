@@ -5,7 +5,7 @@ goal: Creare un progetto in Android Studio, riconoscerne i file (Manifest, layou
 minutes: 25
 ---
 
-## Le fasi di sviluppo di un'app
+## Creare il progetto
 Realizzare un'app Android passa sempre da quattro fasi:
 
 1. **sviluppo**: si scrivono il codice Java e i file XML delle risorse;
@@ -13,13 +13,12 @@ Realizzare un'app Android passa sempre da quattro fasi:
 3. **pubblicazione**: si prepara il pacchetto firmato e lo si carica su un negozio (lo vedrai alla fine del corso);
 4. **manutenzione**: si correggono i difetti e si pubblicano nuove versioni.
 
-## Creare il progetto
 Dalla schermata di benvenuto di Android Studio: **New Project**, poi si sceglie un modello (*Empty Views Activity* è il più semplice per Java) e si compilano:
 
 | Campo | Esempio | Significato |
 |---|---|---|
 | Name | `Orario` | il nome che l'utente vedrà sotto l'icona |
-| Package name | `it.scuola.orario` | identificativo **unico al mondo** dell'app: per convenzione il dominio al contrario |
+| Package name | `it.scuola.orario` | il **nome del pacchetto**, identificativo **unico al mondo** dell'app: per convenzione il dominio al contrario |
 | Save location | `…/AndroidStudioProjects/Orario` | la cartella del progetto |
 | Language | Java | o Kotlin |
 | Minimum SDK | API 28 | la versione minima di Android |
@@ -60,7 +59,7 @@ Gradle Scripts/build.gradle (Module :app)
 </manifest>
 ```
 
-L'**intent-filter** con `MAIN` e `LAUNCHER` dice che quella activity è il punto di partenza e che deve comparire tra le icone. Ogni nuova activity va dichiarata qui, altrimenti l'app si chiude con un errore quando provi ad aprirla.
+Il **filtro degli intent** (`intent-filter`) con `MAIN` e `LAUNCHER` dice che quella activity è il punto di partenza e che deve comparire tra le icone. Ogni nuova activity va dichiarata qui, altrimenti l'app si chiude con un errore quando provi ad aprirla.
 
 :::lessico
 - **Manifest** (manifest file): il file `AndroidManifest.xml` che descrive al sistema l'app, le sue schermate e i permessi.
@@ -84,7 +83,7 @@ Il file `activity_main.xml` si modifica in due modi: con l'editor grafico (**Des
 ```
 
 - `match_parent` occupa tutto lo spazio del contenitore, `wrap_content` solo quello che serve al contenuto;
-- `dp` (*density-independent pixel*) è l'unità per le misure: ha la stessa dimensione reale su schermi con densità diverse; per i caratteri si usa `sp`, che rispetta anche la dimensione del testo scelta dall'utente;
+- `dp` (*density-independent pixel*, il **pixel indipendente dalla densità**) è l'unità per le misure: ha la stessa dimensione reale su schermi con densità diverse; per i caratteri si usa `sp`, che rispetta anche la dimensione del testo scelta dall'utente;
 - `@+id/orario` crea un identificativo che il codice Java userà per trovare il componente.
 
 ```java
@@ -109,7 +108,7 @@ public class MainActivity extends AppCompatActivity {
 }
 ```
 
-## Il file build.gradle
+### Il file build.gradle
 Il file `build.gradle` del modulo `app` contiene le impostazioni di compilazione:
 
 ```groovy
@@ -129,7 +128,7 @@ dependencies {
 }
 ```
 
-Dopo ogni modifica Android Studio chiede di **sincronizzare** (*Sync Now*): Gradle scarica le librerie indicate nelle `dependencies`.
+Dopo ogni modifica Android Studio chiede di **sincronizzare** (*Sync Now*): Gradle scarica le librerie indicate nelle `dependencies`: ognuna è una **dipendenza** del progetto. Il `versionCode` è il **codice di versione**, un intero che deve crescere a ogni pubblicazione.
 
 :::lessico
 - **Layout** (layout): il file XML che descrive i componenti di una schermata e la loro disposizione.
@@ -151,7 +150,7 @@ Gli errori durante l'esecuzione e i messaggi del programma finiscono in **Logcat
 | `Log.w` | *warning*, avviso |
 | `Log.e` | *error* |
 
-Il primo parametro è un'etichetta (*tag*), di solito il nome della classe: la scrivi nella casella di ricerca di Logcat per vedere solo i tuoi messaggi. Quando l'app si chiude da sola (*crash*), in Logcat c'è l'eccezione in rosso con lo stack trace, come in Java.
+Il primo parametro è l'**etichetta di log** (*tag*), di solito il nome della classe: la scrivi nella casella di ricerca di Logcat per vedere solo i tuoi messaggi. Quando l'app si chiude da sola, con un **arresto anomalo** (*crash*), in Logcat c'è l'eccezione in rosso con lo stack trace, come in Java.
 
 :::quiz
 ? Pubblichi un aggiornamento dell'app. Che cosa devi cambiare per forza in build.gradle?

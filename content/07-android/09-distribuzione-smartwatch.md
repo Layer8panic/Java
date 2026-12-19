@@ -5,8 +5,8 @@ goal: Firmare e pubblicare un'app su Google Play, conoscere i dispositivi indoss
 minutes: 25
 ---
 
-## Gli store delle applicazioni
-Le app si distribuiscono negli **store**, negozi online gestiti da chi produce il sistema o i dispositivi. Per Android il principale è **Google Play**, raggiungibile dall'app *Play Store* preinstallata sui telefoni e dal sito `play.google.com`; ne esistono altri (Samsung Galaxy Store, Amazon Appstore, F-Droid per il software libero).
+## Pubblicare l'app
+Le app si distribuiscono negli **store di applicazioni**, negozi online gestiti da chi produce il sistema o i dispositivi. Per Android il principale è **Google Play**, raggiungibile dall'app *Play Store* preinstallata sui telefoni e dal sito `play.google.com`; ne esistono altri (Samsung Galaxy Store, Amazon Appstore, F-Droid per il software libero).
 
 Per pubblicare su Google Play:
 
@@ -16,12 +16,12 @@ Per pubblicare su Google Play:
 4. compilazione della **scheda dello store**: nome, descrizione, icona, schermate, categoria, classificazione dei contenuti, informativa sulla privacy;
 5. caricamento e **revisione** da parte di Google; poi l'app è pubblica.
 
-Si può pubblicare prima su un canale di **test** (interno, chiuso, aperto) per farla provare a pochi utenti.
+Si può pubblicare prima su un **canale di test** (interno, chiuso, aperto) per farla provare a pochi utenti.
 
-## Firma, APK e App Bundle
-Ogni app deve essere **firmata digitalmente** con una chiave privata che conosce solo chi l'ha scritta. La firma garantisce che gli aggiornamenti arrivino dallo stesso autore: Android installa un aggiornamento solo se è firmato con la stessa chiave della versione installata.
+### Firma, APK e App Bundle
+Ogni app deve avere una **firma digitale**: va firmata con una chiave privata che conosce solo chi l'ha scritta. La firma garantisce che gli aggiornamenti arrivino dallo stesso autore: Android installa un aggiornamento solo se è firmato con la stessa chiave della versione installata.
 
-La chiave sta in un file **keystore** (`.jks`), protetto da password. Si crea in Android Studio dal menu **Build → Generate Signed Bundle / APK**, indicando percorso del keystore, password, **alias** della chiave, anni di validità e dati dell'autore.
+La chiave sta in un **archivio delle chiavi**, il file **keystore** (`.jks`), protetto da password. Si crea in Android Studio dal menu **Build → Generate Signed Bundle / APK**, indicando percorso del keystore, password, **alias** della chiave, anni di validità e dati dell'autore.
 
 | Pacchetto | Estensione | A che cosa serve |
 |---|---|---|
@@ -48,18 +48,18 @@ La chiave sta in un file **keystore** (`.jks`), protetto da password. Si crea in
 :::
 
 ## Smartwatch e Wear OS
-Uno **smartwatch** è un orologio con un sistema operativo che esegue vere app. È un dispositivo **indossabile** (*wearable*): schermo touch piccolo, tondo o quadrato, connessione Bluetooth o Wi-Fi verso il telefono, e molti sensori:
+Uno **smartwatch** è un orologio con un sistema operativo che esegue vere app. È un **dispositivo indossabile** (*wearable*): schermo touch piccolo, tondo o quadrato, connessione Bluetooth o Wi-Fi verso il telefono, e molti sensori:
 
 - di **movimento**: accelerometro, giroscopio (contapassi, riconoscimento delle attività);
 - **ambientali**: barometro, altimetro, bussola;
-- **biometrici**: battito cardiaco, a volte ossigenazione del sangue;
+- ogni **sensore biometrico** misura dati del corpo: battito cardiaco, a volte ossigenazione del sangue;
 - spesso un **GPS** proprio, per correre senza telefono.
 
 **Wear OS** è la versione di Android per orologi. Le app si scrivono con Android Studio scegliendo il modello *Wear OS* nel nuovo progetto e si provano su un emulatore della categoria *Wear OS*. I quadranti personalizzati sono app speciali chiamate **Watch Faces**.
 
 Le regole dell'interfaccia cambiano: una sola informazione importante per schermata, testi grandi, pochi tocchi (meglio un pulsante grande che tre piccoli), interazioni brevi di pochi secondi. I layout come `BoxInsetLayout` tengono il contenuto dentro l'area visibile anche sugli schermi rotondi.
 
-## Orologio e telefono che si parlano
+### Orologio e telefono che si parlano
 Se l'app deve scambiare dati tra orologio e telefono si creano **due app**, una per dispositivo, nello stesso progetto (due moduli) e con lo stesso nome di pacchetto. Comunicano con le API **Wearable** di Google Play Services:
 
 ```java

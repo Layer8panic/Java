@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## Un'interfaccia per i dati
-Se le query SQL sono sparse in tutto il programma, cambiare database (o anche solo una tabella) significa toccare decine di classi. Il pattern **DAO** (*Data Access Object*) raccoglie tutto l'accesso ai dati di un'entità in un'**interfaccia**:
+Se le query SQL sono sparse in tutto il programma, cambiare database (o anche solo una tabella) significa toccare decine di classi. Il pattern **DAO** (*Data Access Object*, **oggetto di accesso ai dati**) raccoglie tutto l'accesso ai dati di un'entità in un'**interfaccia**:
 
 ```java
 interface StudenteDAO {
@@ -18,7 +18,7 @@ interface StudenteDAO {
 }
 ```
 
-Il resto del programma usa solo l'interfaccia. Dietro possono esserci implementazioni diverse: una con JDBC per il database vero, una **in memoria** per i test o per una demo. È il polimorfismo del Corso 3 al servizio dei dati.
+Il resto del programma usa solo l'interfaccia. Il DAO offre le **operazioni CRUD** e forma il **livello di persistenza** dell'applicazione. Dietro possono esserci implementazioni diverse, ognuna una **implementazione intercambiabile**: una con JDBC per il database vero, una **in memoria** per i test o per una demo. È il polimorfismo del Corso 3 al servizio dei dati.
 
 `Optional<T>` è il modo moderno di dire «può esserci o no»: invece di restituire `null`, `trova` restituisce un Optional vuoto. Chi lo riceve è costretto a gestire il caso.
 

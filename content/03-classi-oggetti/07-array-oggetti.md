@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## Array e liste di oggetti
-Un array può contenere oggetti. Attenzione: `new Prodotto[3]` crea un array di **3 riferimenti nulli**, non tre prodotti: ogni elemento va creato con `new`.
+Un array può contenere oggetti: è un **array di oggetti**. Attenzione: `new Prodotto[3]` crea un array di **3 riferimenti nulli**, non tre prodotti: ogni elemento va creato con `new`.
 
 ```java run
 class Prodotto {
@@ -53,7 +53,7 @@ Il più caro: Zaino
 Quando il numero di oggetti cambia, si usa `ArrayList<Prodotto>`, esattamente come hai fatto con le String.
 
 ## Dividere i compiti tra classi
-Un programma a oggetti ben progettato ha classi diverse con responsabilità diverse. Per esempio una classe `Carrello` che **contiene** dei prodotti e sa calcolare il totale: è una relazione di **composizione** («ha un»).
+Un programma a oggetti ben progettato ha classi diverse con responsabilità diverse, che lavorano insieme chiamandosi i metodi: la **collaborazione tra classi**. Per esempio una **classe contenitore** `Carrello` che **contiene** dei prodotti e sa calcolare il totale: è una relazione di **composizione** («ha un»).
 
 ```java run
 import java.util.ArrayList;

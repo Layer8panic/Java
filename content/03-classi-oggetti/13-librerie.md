@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## Package e import
-Le migliaia di classi della libreria standard sono organizzate in **package** (pacchetti), come cartelle:
+Le migliaia di classi della libreria standard sono organizzate in **package** (pacchetti), come cartelle. Per usare una classe di un altro package si scrive una **importazione**, `import java.util.Scanner;`, oppure il suo **nome completo**, `java.util.Scanner`, ogni volta:
 
 | Package | Contiene |
 |---|---|

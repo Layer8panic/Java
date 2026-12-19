@@ -11,11 +11,11 @@ Lezioni da **circa 20 minuti**, la durata di una sessione di attenzione piena: o
 | # | Corso | Lezioni | Livello | Esecuzione del codice |
 |---|---|---|---|---|
 | 1 | Fondamenti | 31 | principiante assoluto | interprete Java didattico nel browser, tutor passo passo |
-| 2 | Linguaggio, metodi e dati | 24 | base | JDK reale (javac + java) |
+| 2 | Linguaggio, metodi e dati | 19 | base | JDK reale (javac + java) |
 | 3 | Classi e oggetti | 14 | intermedio | JDK reale |
 | 4 | Strutture di dati e file | 14 | avanzato | JDK reale |
-| 5 | Interfacce grafiche ed eventi | 15 | avanzato | JDK reale (le finestre si compilano online e si aprono sul tuo computer) |
-| 6 | Database e applicazioni web | 11 | avanzato | JDK reale (JDBC, XML e la logica web si eseguono online; servlet e JSP si leggono e si provano con Tomcat) |
+| 5 | Interfacce grafiche ed eventi | 14 | avanzato | JDK reale (le finestre si compilano online e si aprono sul tuo computer) |
+| 6 | Database e applicazioni web | 10 | avanzato | JDK reale (JDBC, XML e la logica web si eseguono online; servlet e JSP si leggono e si provano con Tomcat) |
 | 7 | App Android | 10 | avanzato | JDK reale per la logica delle app; il codice Android si prova in Android Studio |
 | 8 | Linguaggio Kotlin | 8 | avanzato | compilatore Kotlin reale (kotlinc) |
 
@@ -23,7 +23,7 @@ Lezioni da **circa 20 minuti**, la durata di una sessione di attenzione piena: o
 
 | Capitolo del libro | Dove si trova |
 |---|---|
-| 1. Linguaggio Java: ambiente e JVM, identificatori e parole chiave, tipi, casting, operatori, output e input (Scanner, BufferedReader, Console), argomenti da riga di comando, bit e ternario, eccezioni, strutture di controllo, array, complessità | Corso 1 e Corso 2 (modulo «Il linguaggio Java a fondo»), javadoc nel Corso 3 |
+| 1. Linguaggio Java: ambiente e JVM, identificatori e parole chiave, tipi, casting, operatori, output e input (Scanner, BufferedReader, Console), argomenti da riga di comando, bit e ternario, eccezioni, strutture di controllo, array, complessità | Corso 1 e Corso 2 (modulo «Java più da vicino»), javadoc nel Corso 3 |
 | 2. Classi e oggetti: classi e UML, costruttori, riferimenti, static e singleton, information hiding, ereditarietà, Object e final, polimorfismo e collegamento dinamico, classi astratte, interfacce, librerie, stringhe | Corso 3 |
 | 3. Strutture di dati e file: Vector, garbage collector, pila e Stack, coda e Queue, lista concatenata, albero binario, Collection framework e iteratori, hash table, flussi, file di testo, strutturati e ad accesso casuale, file e cartelle, StringTokenizer | Corso 4 |
 | 4. Interfacce grafiche: interfaccia per l'utente, AWT e Swing, NetBeans, componenti, layout, ScrollPane e TabbedPane, Canvas, JavaFX | Corso 5, modulo 1 e lezioni su grafica e JavaFX |
@@ -36,7 +36,7 @@ Lezioni da **circa 20 minuti**, la durata di una sessione di attenzione piena: o
 
 Online il codice gira su una macchina senza schermo, senza rete e senza thread aggiuntivi: le finestre Swing e il disegno con Graphics si compilano ma non si aprono (l'app lo spiega e i passi guidati controllano che il codice compili). Per questo ogni lezione su grafica, database e web ha la parte di logica (eventi, modello MVC, query, HTTP, escape HTML, ciclo di vita) eseguibile e verificata da test.
 
-Ogni lezione ha lo stesso ritmo: **capisci** (spiegazione breve con esempi eseguibili con un clic), **prova** (domande con spiegazione degli errori), **impara i termini** (la scheda «Il linguaggio tecnico» con le parole precise, in italiano e in inglese, e un mini quiz di vocabolario), **dimostra** (una sfida verificata da test automatici). Il Corso 1 ha in più un tutor che controlla ogni passo mentre scrivi e spiega gli errori in italiano.
+Ogni lezione ha lo stesso ritmo: **capisci** (spiegazione breve con esempi eseguibili con un clic), **prova** (domande con spiegazione degli errori), **impara i termini** (le parole tecniche sono evidenziate nel testo: si toccano per leggerne la definizione; a fine lezione una scheda le riassume e il ripasso lampo della lezione dopo le richiede), **dimostra** (una sfida verificata da test automatici). Il Corso 1 ha in più un tutor che controlla ogni passo mentre scrivi e spiega gli errori in italiano.
 
 ### Il simulatore del Corso 1
 

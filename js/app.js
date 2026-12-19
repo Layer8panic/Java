@@ -627,8 +627,27 @@ async function runRemote(opts = {}) {
 
 /* ---------- tutor ---------- */
 const CUR = { L: null, li: -1, items: [], i: 0, stepStart: 0, startCode: '', hintN: 0 };
+/* Ogni termine della lezione deve comparire nella spiegazione, perché lì diventa toccabile. Se il testo non
+   lo nomina (succede nelle lezioni scritte prima delle schede), si aggiunge una riga «In gergo tecnico» alla
+   sezione che ne parla di più, scelta confrontando le parole della definizione con quelle del testo. */
+function plainText(h) { return String(h || '').replace(/<pre[^]*?<\/pre>/g, ' ').replace(/<code>[^<]*<\/code>/g, ' ').replace(/<[^>]+>/g, ' '); }
+function placeTerms(L) {
+  if (L._placed) return; L._placed = true;
+  const lex = lessonLex(L); if (!lex.length || !L.parts.length) return;
+  const words = t => (t.toLowerCase().match(/[\p{L}]{5,}/gu) || []);
+  lex.forEach(x => {
+    const re = termRe(x.t);
+    if (L.parts.some(p => re.test(plainText(p.ex)))) return;
+    const key = new Set(words(x.d + ' ' + x.t));
+    let best = L.parts.length - 1, score = -1;
+    L.parts.forEach((p, i) => { const sc = words(plainText(p.ex)).filter(w => key.has(w)).length; if (sc > score) { score = sc; best = i; } });
+    const d = String(x.d).replace(/\.\s*$/, '');
+    L.parts[best].ex += `<p class="gergo">🎓 In gergo tecnico: <b>${esc(x.t)}</b>${x.en ? ` (<i lang="en">${esc(x.en)}</i>)` : ''}, cioè ${d.charAt(0).toLowerCase() + d.slice(1)}.</p>`;
+  });
+}
 function itemsOf(L) {
   if (L._items) return L._items;
+  placeTerms(L);
   const items = [];
   const lex = lessonLex(L);
   L.parts.forEach((p, pi) => {
@@ -807,7 +826,7 @@ function renderTutor(scrollTo) {
 function termRe(t) {
   const words = t.trim().split(/\s+/).map(w => {
     let x = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    if (w.length >= 4 && /[aeio]$/i.test(w)) x = x.slice(0, -1) + ({ o: '[oi]', a: '[ae]', e: '[ei]', i: 'i' })[w.slice(-1).toLowerCase()];
+    if (w.length >= 4 && /[aeio]$/i.test(w)) x = x.slice(0, -1) + ({ o: '[oi]', a: '[aei]', e: '[ei]', i: 'i' })[w.slice(-1).toLowerCase()];
     return x;
   });
   return new RegExp('(^|[^\\p{L}\\p{N}_])(' + words.join('\\s+') + ')(?![\\p{L}\\p{N}_])', 'iu');
@@ -842,7 +861,9 @@ function showTerm(btn) {
   if (pop) pop.remove();
   pop = document.createElement('div'); pop.id = 'termPop'; pop.className = 'term-pop'; pop.setAttribute('role', 'note'); pop._for = btn;
   pop.innerHTML = `<b>${esc(x.t)}</b>${x.en ? ` <span class="lex-en" lang="en">${esc(x.en)}</span>` : ''}<div>${x.d}</div>`;
-  btn.after(pop); btn.setAttribute('aria-expanded', 'true');
+  // sotto il paragrafo, per non spezzare la frase a metà
+  const blk = btn.closest('table') || btn.closest('p,li,blockquote,dd') || btn;
+  blk.after(pop); btn.setAttribute('aria-expanded', 'true');
 }
 function stepHTML(it, done) {
   if (it.type === 'lex') {

@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## Commenti per chi userà la classe
-I commenti `//` spiegano il codice a chi lo legge. I commenti **di documentazione** `/** … */` invece descrivono **come si usa** una classe o un metodo, e lo strumento `javadoc` del JDK li trasforma in pagine web come quelle della documentazione ufficiale di Java.
+I commenti `//` spiegano il codice a chi lo legge. I **commenti di documentazione** `/** … */` invece descrivono **come si usa** una classe o un metodo, e lo strumento `javadoc` del JDK li trasforma in pagine web come quelle della **documentazione delle API** di Java. Ogni informazione si scrive con un'**etichetta javadoc**, come `@param` o `@return`. Nel commento si scrive anche la **precondizione**, cioè che cosa deve essere vero prima della chiamata (per esempio «il divisore non è zero»).
 
 ```java run
 /**

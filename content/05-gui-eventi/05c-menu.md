@@ -22,7 +22,7 @@ JMenuBar                    ← la barra, in alto nella finestra
         └── JRadioButtonMenuItem "Grande"
 ```
 
-Ogni voce si gestisce con un `ActionListener`, esattamente come un pulsante. Si possono aggiungere:
+Un `JMenu` messo dentro un altro menu diventa un **sottomenu**. Ogni voce si gestisce con un `ActionListener`, esattamente come un pulsante. Si possono aggiungere:
 
 - una **scorciatoia da tastiera** (*acceleratore*): `voce.setAccelerator(KeyStroke.getKeyStroke("control S"))`, cioè Ctrl+S;
 - una **lettera sottolineata** (*mnemonico*) per aprire il menu con Alt: `menuFile.setMnemonic(KeyEvent.VK_F)`.
@@ -95,7 +95,7 @@ public class Main {
 ## Menu contestuali e barre degli strumenti
 Il **menu contestuale** (*popup menu*) compare con il clic destro su un componente e contiene i comandi che riguardano proprio quel componente (Copia, Incolla…). Si crea un `JPopupMenu` con le sue voci e lo si assegna con `componente.setComponentPopupMenu(popup)`.
 
-La **barra degli strumenti** (`JToolBar`) mette i comandi più usati a portata di un clic, di solito come pulsanti con un'icona, sotto la barra dei menu. Per non scrivere due volte lo stesso comando (voce di menu e pulsante) si usa un oggetto **`Action`**, che riunisce testo, icona, scorciatoia e codice da eseguire:
+La **barra degli strumenti** (`JToolBar`) mette i comandi più usati a portata di un clic, di solito come pulsanti con un'icona, sotto la barra dei menu. Per non scrivere due volte lo stesso comando (voce di menu e pulsante) si usa un'**azione**, un oggetto `Action`, che riunisce testo, icona, scorciatoia e codice da eseguire:
 
 ```java run noverify
 import javax.swing.*;

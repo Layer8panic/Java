@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## La variabile non è l'oggetto
-Una variabile di tipo classe **non contiene** l'oggetto: contiene un **riferimento**, cioè l'indirizzo dell'oggetto in memoria. Assegnare un riferimento a un'altra variabile **non copia** l'oggetto: crea un secondo nome per lo stesso oggetto.
+Una variabile di tipo classe **non contiene** l'oggetto: contiene un **riferimento**, cioè l'indirizzo dell'oggetto in memoria. Assegnare un riferimento a un'altra variabile **non copia** l'oggetto: crea un secondo nome per lo stesso oggetto, un **alias**.
 
 ```java run
 class Scatola {
@@ -45,7 +45,7 @@ false
 :::
 
 ## Il riferimento nullo
-Una variabile oggetto che non indica nessun oggetto vale **`null`**. Usare un metodo o un attributo attraverso `null` provoca la famosa `NullPointerException`:
+Una variabile oggetto che non indica nessun oggetto vale **`null`**. Usare un metodo o un attributo attraverso `null` provoca la famosa `NullPointerException`, l'**eccezione di puntatore nullo**:
 
 ```java run
 class Persona {

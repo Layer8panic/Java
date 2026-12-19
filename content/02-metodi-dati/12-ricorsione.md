@@ -61,7 +61,7 @@ fattoriale(3) = 3 * fattoriale(2)
 fattoriale(3) = 3 * 2 = 6
 ```
 
-Questa pila si chiama **stack delle chiamate**: è anche quella che vedi nello *stack trace* quando un programma Java si ferma per un'eccezione.
+Questa pila si chiama **pila delle chiamate** (*call stack*). Se il caso base manca, le chiamate non finiscono mai, la pila si riempie e Java si ferma con un **traboccamento della pila**, lo `StackOverflowError`. È la stessa pila che vedi nello *stack trace* quando un programma Java si ferma per un'eccezione.
 
 ## Ricorsione su testi e numeri
 La ricorsione è naturale per tutto ciò che si può definire «in termini di sé stesso»:

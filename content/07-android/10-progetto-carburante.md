@@ -6,7 +6,7 @@ minutes: 30
 ---
 
 ## L'app «Consumo»
-L'ultima lezione del corso unisce i pezzi in un'app vera. Prima parte: calcolare il **consumo medio** di un veicolo. Due schermate:
+L'ultima lezione del corso unisce i pezzi in un'app vera. Prima parte: calcolare il **consumo medio** di un veicolo. La **navigazione tra schermate** coinvolge due activity:
 
 1. **MainActivity**: due caselle (*Km percorsi*, *Litri consumati*) e il pulsante *Calcola*;
 2. **ConsumoActivity**: mostra il risultato in km/l e in l/100 km, con un pulsante per tornare indietro.
@@ -30,7 +30,7 @@ Il layout della prima schermata usa caselle numeriche:
     android:layout_width="wrap_content" android:layout_height="wrap_content"/>
 ```
 
-La prima activity controlla i dati e apre la seconda:
+La prima activity controlla i dati e apre la seconda. Ogni costante, come `EXTRA_KM`, è la **chiave dell'extra**: scritta una volta e usata da entrambe le activity:
 
 ```java
 public class MainActivity extends AppCompatActivity {
@@ -68,7 +68,7 @@ public class MainActivity extends AppCompatActivity {
 }
 ```
 
-La seconda legge gli extra, calcola e mostra:
+La seconda legge gli extra, calcola e mostra. Controlla comunque che i dati ci siano, anche se la prima li ha già verificati: è la **programmazione difensiva**.
 
 ```java
 public class ConsumoActivity extends AppCompatActivity {
@@ -98,9 +98,9 @@ con `<string name="consumo">%1$.1f km/l\n%2$.1f l/100 km</string>` in `strings.x
 :::
 
 ## La seconda parte: il registro delle emissioni
-L'Unione Europea controlla le emissioni dei veicoli nuovi anche su strada, con il test **RDE** (*Real Driving Emissions*): la **CO₂** si misura in g/km, gli **ossidi di azoto** (NOx) in mg/km. Estendiamo l'app per un'officina che registra le rilevazioni.
+L'Unione Europea controlla le emissioni dei veicoli nuovi anche su strada: le **emissioni su strada** si misurano con il test **RDE** (*Real Driving Emissions*): la **CO₂** si misura in g/km, gli **ossidi di azoto** (NOx) in mg/km. Estendiamo l'app per un'officina che registra le rilevazioni.
 
-Come in un progetto vero, il lavoro si divide tra quattro gruppi:
+Come in un progetto vero, il **lavoro in team** si divide tra quattro gruppi:
 
 | Gruppo | Compito | Che cosa usa |
 |---|---|---|
@@ -109,7 +109,7 @@ Come in un progetto vero, il lavoro si divide tra quattro gruppi:
 | 3 | date e messaggi | `LocalDate` per la data della rilevazione, Toast di conferma, AlertDialog prima di cancellare |
 | 4 | localizzazione | `values-en/strings.xml` con tutte le traduzioni |
 
-Ogni rilevazione si salva come una riga di testo `data;modello;CO2`, per esempio `2026-03-14;Panda;118`. Conviene tenere la logica (lettura della riga, filtri, medie) in una classe Java **senza dipendenze da Android**: si può provare subito con il JDK e la si riusa nell'activity. È esattamente quello che farai nella sfida.
+Ogni rilevazione si salva come una riga di testo `data;modello;CO2`, per esempio `2026-03-14;Panda;118`. Conviene tenere la logica (lettura della riga, filtri, medie), cioè il **modello di dominio**, in una classe Java **senza dipendenze da Android**: si può provare subito con il JDK e la si riusa nell'activity. È esattamente quello che farai nella sfida.
 
 ```java
 record Rilevazione(LocalDate data, String modello, int co2) {

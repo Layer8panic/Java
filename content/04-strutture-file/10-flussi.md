@@ -18,7 +18,7 @@ Le classi di `java.io` sono divise in due famiglie:
 `System.in` è un `InputStream`, `System.out` un `PrintStream`: li usi dal primo giorno.
 
 ## Flussi «a strati»
-Le classi si **combinano**: un flusso base si collega alla sorgente, altri flussi intorno aggiungono funzioni. È lo schema che hai già visto con `new BufferedReader(new InputStreamReader(System.in))`:
+Ci sono due famiglie: il **flusso di caratteri** per il testo (`Reader`, `Writer`) e il **flusso di byte** per i dati binari (`InputStream`, `OutputStream`). Le classi si **combinano**, secondo lo schema del **decoratore**: un flusso base si collega alla sorgente, altri flussi intorno aggiungono funzioni. È lo schema che hai già visto con `new BufferedReader(new InputStreamReader(System.in))`:
 
 ```text
  file ──▶ FileReader ──▶ BufferedReader ──▶ programma

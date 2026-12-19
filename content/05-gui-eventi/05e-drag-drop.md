@@ -6,15 +6,9 @@ minutes: 20
 ---
 
 ## Trascinare e rilasciare
-Con il **drag and drop** l'utente prende un elemento con il mouse (o con il dito), lo trascina e lo rilascia in un altro punto: un file nel cestino, un film nella lista dei preferiti, una carta in un solitario. Ci sono sempre tre protagonisti:
+Con il **drag and drop** l'utente prende un elemento con il mouse (o con il dito), lo trascina e lo rilascia in un altro punto: un file nel cestino, un film nella lista dei preferiti, una carta in un solitario. Ci sono sempre tre protagonisti. La **sorgente del trascinamento** è il componente da cui parte (la lista dei film disponibili); la **destinazione del rilascio** è quello che riceve (la lista dei film scelti); in mezzo viaggiano i dati, per esempio il titolo del film come testo.
 
-| Protagonista | Ruolo | Esempio |
-|---|---|---|
-| **sorgente** (*drag source*) | il componente da cui parte il trascinamento | la lista dei film disponibili |
-| **destinazione** (*drop target*) | il componente dove si rilascia | la lista dei film scelti |
-| **dati trasferiti** (*transferable*) | che cosa viaggia, in uno o più formati | il titolo del film come testo |
-
-Il formato dei dati si chiama **flavor** (*sapore*): lo stesso oggetto può offrirsi come testo semplice, come elenco di file, come immagine. La destinazione accetta il rilascio solo se sa usare almeno uno dei formati offerti. È lo stesso meccanismo del **copia e incolla** (*clipboard*): cambia solo il gesto.
+I dati possono presentarsi in più forme: testo semplice, elenco di file, immagine. Ognuna è un **formato dei dati** (in Java *flavor*), e la destinazione accetta il rilascio solo se sa usarne almeno uno. È lo stesso meccanismo del copia e incolla, che passa dagli **appunti** (*clipboard*) del sistema: cambia solo il gesto.
 
 ```java run
 import java.awt.datatransfer.DataFlavor;
@@ -57,13 +51,10 @@ ricevuto: Inside Out
 ## Drag and drop in Swing
 Per molti componenti basta una riga: `campo.setDragEnabled(true)` attiva il trascinamento del testo tra caselle e aree di testo, che sanno già ricevere testo. Per regole personalizzate si scrive un **`TransferHandler`**, la classe che decide che cosa esportare e come importare:
 
-| Metodo da sovrascrivere | Quando viene chiamato | Che cosa fa |
-|---|---|---|
-| `getSourceActions(c)` | all'inizio del trascinamento | `COPY`, `MOVE` o `COPY_OR_MOVE` |
-| `createTransferable(c)` | all'inizio | prepara i dati che partono |
-| `canImport(supporto)` | mentre il mouse passa sopra la destinazione | accetta o rifiuta il rilascio |
-| `importData(supporto)` | al rilascio | inserisce i dati nella destinazione |
-| `exportDone(c, dati, azione)` | alla fine | con `MOVE` toglie l'elemento dalla sorgente |
+- all'inizio `getSourceActions` dice l'**azione di trasferimento** permessa, copia (`COPY`) o spostamento (`MOVE`), e `createTransferable` prepara i dati che partono;
+- mentre il mouse passa sopra la destinazione, `canImport` accetta o rifiuta;
+- al rilascio `importData` inserisce i dati, nel **punto di rilascio** scelto dall'utente;
+- alla fine `exportDone`, se l'azione era uno spostamento, toglie l'elemento dalla sorgente.
 
 ```java run noverify
 import javax.swing.*;

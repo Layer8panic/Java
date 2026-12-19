@@ -49,7 +49,9 @@ String[] nomi = new String[3];          // 3 elementi, tutti null
 :::
 
 ## Scorrere un array
-Il bello degli array è che si scorrono con un ciclo. Due modi:
+Attenzione agli estremi: l'ultimo elemento ha indice `length - 1`, e chiedere una posizione che non esiste ferma il programma con un errore di **indice fuori dai limiti**.
+
+Il bello degli array è che si scorrono con un ciclo. Due modi: il `for` con l'indice e il **ciclo for-each**, che prende un elemento alla volta senza indice.
 
 ```java run
 public class Main {
@@ -82,7 +84,7 @@ Media: 7.5
 >! L'errore più comune: `i <= voti.length`. All'ultimo giro `i` vale 4 e `voti[4]` non esiste: il programma si ferma con `ArrayIndexOutOfBoundsException`. La condizione corretta è `i < voti.length`.
 
 :::run
-Premi **▶ Prova nell'editor** sul secondo esempio e cambia la condizione del primo ciclo in `i <= voti.length`. Esegui e leggi l'eccezione: l'app ti indica la riga e l'indice sbagliato. Poi rimetti `<` ed esegui di nuovo.
+Premi **▶ Prova nell'editor** sul secondo esempio e cambia la condizione del primo ciclo in `i <= voti.length`. Esegui e leggi l'eccezione, un **indice fuori dai limiti**: l'app ti indica la riga e l'indice sbagliato. Poi rimetti `<` ed esegui di nuovo.
 expect: Media: 7.5
 :::
 

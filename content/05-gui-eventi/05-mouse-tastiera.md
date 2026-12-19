@@ -80,7 +80,9 @@ public class Main {
 :::
 
 ## I codici dei tasti
-`keyPressed` riceve il **codice** del tasto fisico (`e.getKeyCode()`), da confrontare con le costanti `KeyEvent.VK_…`: `VK_LEFT`, `VK_RIGHT`, `VK_UP`, `VK_DOWN`, `VK_ENTER`, `VK_SPACE`, `VK_A`… `keyTyped` invece riceve il **carattere** scritto (`e.getKeyChar()`), utile per i campi di testo.
+Gli eventi della tastiera arrivano solo al componente che ha il **focus**, cioè quello selezionato in quel momento (la casella con il cursore che lampeggia, il pulsante con il bordo evidenziato).
+
+`keyPressed` riceve il **codice del tasto** fisico (`e.getKeyCode()`), da confrontare con le costanti `KeyEvent.VK_…`: `VK_LEFT`, `VK_RIGHT`, `VK_UP`, `VK_DOWN`, `VK_ENTER`, `VK_SPACE`, `VK_A`… `keyTyped` invece riceve il **carattere** scritto (`e.getKeyChar()`), utile per i campi di testo.
 
 ```java run
 import java.awt.event.KeyEvent;

@@ -12,14 +12,14 @@ Costruirai un **registro di classe** che legge i dati degli studenti e produce u
 Nome;voto1,voto2,voto3,...
 ```
 
-Il programma deve:
+Questa è la **specifica**, cioè la descrizione precisa di che cosa deve fare il programma. Il programma deve:
 
 1. leggere le righe fino a una riga con scritto `FINE`;
 2. per ogni studente calcolare la **media**;
 3. stampare per ognuno nome, media con due decimali ed esito (**promosso** se la media è almeno 6);
 4. alla fine stampare il **migliore** e la **media della classe**.
 
-Lo divideremo in **metodi**, ognuno con un compito preciso e verificabile da solo: è così che si lavora nei progetti veri.
+Si parte dal problema intero e lo si divide in pezzi sempre più piccoli (la **progettazione dall'alto**): lo divideremo in **metodi**. Ogni metodo si prova da solo, con dati scelti apposta: è il **collaudo**, fatto soprattutto sui **casi limite** come uno studente con un solo voto o una media esattamente 6. È così che si lavora nei progetti veri.
 
 ## I mattoni
 Prima i metodi che lavorano su un singolo dato:

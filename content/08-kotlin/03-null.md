@@ -8,10 +8,10 @@ minutes: 20
 ## Il problema del null
 In Java qualunque riferimento può valere `null`, e il compilatore non dice niente: l'errore arriva durante l'esecuzione, come `NullPointerException`. È probabilmente l'eccezione più frequente di tutto Java (l'hai incontrata con `getParameter`, `readLine`, le mappe).
 
-Kotlin sposta il controllo **in compilazione**. Ogni tipo esiste in due versioni:
+Kotlin sposta il controllo **in compilazione**: è la **sicurezza rispetto al null** (*null safety*). Ogni tipo esiste in due versioni:
 
-- `String`: **non può** valere `null`;
-- `String?` (con il punto interrogativo): **può** valere `null`.
+- `String`, un **tipo non annullabile**: **non può** valere `null`;
+- `String?` (con il punto interrogativo), un **tipo annullabile**: **può** valere `null`.
 
 ```kotlin
 var a: String = "ciao"
@@ -32,10 +32,10 @@ Il compilatore non ti lascia usare un `String?` come se fosse un `String`: prima
 ## Gli operatori per il null
 | Operatore | Nome | Che cosa fa |
 |---|---|---|
-| `if (x != null)` | controllo | dentro il ramo `x` viene trattato come non nullo (*smart cast*) |
+| `if (x != null)` | controllo | dentro il ramo `x` viene trattato come non nullo: è la **conversione automatica dopo un controllo** (*smart cast*) |
 | `x?.length` | chiamata sicura | se `x` è `null` il risultato è `null`, altrimenti chiama `length` |
-| `x ?: valore` | operatore Elvis | usa `x` se non è `null`, altrimenti `valore` |
-| `x!!` | asserzione | «sono sicuro che non è null»: se lo è, lancia `NullPointerException` |
+| `x ?: valore` | operatore Elvis | usa `x` se non è `null`, altrimenti il **valore predefinito** |
+| `x!!` | asserzione di non nullità | «sono sicuro che non è null»: se lo è, lancia `NullPointerException` |
 | `x?.let { … }` | let | esegue il blocco solo se `x` non è `null`, con il valore in `it` |
 
 ```kotlin run stdin="Ada\nLovelace"

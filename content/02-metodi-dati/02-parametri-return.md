@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## I parametri: dati in ingresso
-Un metodo diventa davvero utile quando può lavorare su dati **diversi** a ogni chiamata. I dati si passano tra le parentesi: nella definizione si chiamano **parametri**, nella chiamata **argomenti**.
+Un metodo diventa davvero utile quando può lavorare su dati **diversi** a ogni chiamata. I dati si passano tra le parentesi: nella definizione si chiamano **parametri** (più precisamente **parametri formali**), nella chiamata **argomenti**.
 
 ```java run
 public class Main {
@@ -44,7 +44,7 @@ Ogni parametro ha **tipo e nome**, separati da virgole. Gli argomenti devono ris
 :::
 
 ## return: un risultato in uscita
-Un metodo può **restituire** un valore a chi lo chiama. Al posto di `void` si scrive il **tipo del risultato**, e dentro si usa `return`:
+Un metodo può **restituire** un valore a chi lo chiama: il **valore di ritorno**. Un metodo che non restituisce niente, con `void`, è un **metodo void**. Al posto di `void` si scrive il **tipo del risultato**, e dentro si usa `return`:
 
 ```java run
 public class Main {
@@ -140,7 +140,6 @@ public class Main {
 - **Argomento** (argument, actual parameter): il valore concreto passato al metodo nel momento della chiamata.
 - **Valore di ritorno** (return value): il risultato che il metodo restituisce a chi lo ha chiamato con l'istruzione return.
 - **Metodo void** (void method): un metodo che esegue delle azioni ma non restituisce alcun valore.
-- **Composizione di chiamate** (nested calls): l'uso del risultato di un metodo come argomento di un altro metodo.
 :::
 
 ## Sfida

@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## Il limite degli array
-Un array ha una lunghezza **fissa**, decisa quando lo crei. Ma spesso non sai in anticipo quanti dati arriveranno: una lista della spesa, i messaggi di una chat. Per questo Java ha **`ArrayList`**, un elenco che **cresce e si accorcia** da solo.
+Un array ha una lunghezza **fissa**, decisa quando lo crei. Ma spesso non sai in anticipo quanti dati arriveranno: una lista della spesa, i messaggi di una chat. Per questo Java ha **`ArrayList`**, un elenco che **cresce e si accorcia** da solo: una **lista dinamica**. Si scrive `ArrayList<String>`: il tipo tra `< >` dice che cosa contiene, ed è per questo che ArrayList si chiama **tipo generico**. Il numero di elementi, la **dimensione**, si legge con `size()`.
 
 ```java run
 import java.util.ArrayList;
@@ -57,7 +57,7 @@ Il primo: pane
 :::
 
 ## Numeri in un ArrayList: le classi wrapper
-Tra `< >` non si può scrivere un tipo primitivo come `int`: servono le classi «involucro» (*wrapper*): `Integer`, `Double`, `Character`, `Boolean`. Java converte da solo tra `int` e `Integer` (si chiama *autoboxing*), quindi in pratica le usi quasi come numeri normali:
+Tra `< >` non si può scrivere un tipo primitivo come `int`: servono le classi «involucro», le **classi wrapper**: `Integer`, `Double`, `Character`, `Boolean`. Java converte da solo tra `int` e `Integer` (si chiama *autoboxing*), quindi in pratica le usi quasi come numeri normali:
 
 ```java run
 import java.util.ArrayList;

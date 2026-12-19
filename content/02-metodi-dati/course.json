@@ -3,32 +3,26 @@
   "title": "Linguaggio, metodi e dati",
   "icon": "🧩",
   "level": "Base",
-  "desc": "Il linguaggio Java visto a fondo (ambiente, tipi, casting, operatori, input e output), poi i metodi, gli array, i testi, la complessità degli algoritmi e la ricorsione.",
+  "desc": "Il linguaggio visto più da vicino (compilatore e JVM, tipi e conversioni, operatori, input e output), poi i metodi, gli array e gli elenchi, i testi e la ricorsione, fino a un progetto completo.",
   "skills": [
-    "conoscere JDK, JVM, IDE e le fasi di sviluppo di un programma",
+    "capire come javac e la JVM eseguono un programma e leggere gli errori",
     "usare tutti i tipi primitivi, il casting e gli operatori",
-    "gestire input e output con Scanner, BufferedReader, Console e printf",
+    "leggere e scrivere dati con Scanner, BufferedReader e printf",
     "scrivere metodi static con parametri e valori di ritorno",
-    "usare array, matrici e ArrayList",
-    "valutare la complessità di un algoritmo",
+    "usare array, matrici e ArrayList e valutare la complessità di un algoritmo",
     "elaborare testi con String, char e StringBuilder",
-    "risolvere problemi con la ricorsione",
-    "compilare con javac sul proprio computer e leggere uno stack trace",
-    "usare args, gli operatori su bit e l'operatore ternario"
+    "risolvere problemi con la ricorsione"
   ],
   "modules": [
     {
-      "t": "Il linguaggio Java a fondo",
+      "t": "Java più da vicino",
       "icon": "☕",
       "badge": "Conoscitore di Java",
       "files": [
-        "00a-java-ambiente.md",
-        "00b-identificatori.md",
-        "00c-tipi.md",
-        "00d-casting.md",
-        "00e-operatori.md",
-        "00f-output.md",
-        "00g-input.md"
+        "00a-java-jvm.md",
+        "00b-tipi-casting.md",
+        "00c-operatori.md",
+        "00d-input-output.md"
       ]
     },
     {
@@ -44,7 +38,7 @@
       ]
     },
     {
-      "t": "Collezioni di dati",
+      "t": "Array ed elenchi",
       "icon": "📚",
       "badge": "Collezionista",
       "files": [
@@ -57,22 +51,13 @@
       ]
     },
     {
-      "t": "Testi, caratteri e bit",
+      "t": "Testi, ricorsione e progetto",
       "icon": "🔤",
-      "badge": "Manipolatore di testi",
+      "badge": "Risolutore",
       "files": [
         "10-string.md",
         "11-char-stringbuilder.md",
-        "11b-bit-ternario.md"
-      ]
-    },
-    {
-      "t": "Ricorsione, debug e progetto",
-      "icon": "🐞",
-      "badge": "Risolutore",
-      "files": [
         "12-ricorsione.md",
-        "13-debug-compilare.md",
         "14-progetto-voti.md"
       ]
     }

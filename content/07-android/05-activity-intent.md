@@ -18,8 +18,8 @@ Riassumendo, un'app è fatta di:
 | **Manifest** | `AndroidManifest.xml`: nome dell'app, activity, permessi |
 | **Intent** | il messaggio per aprire un'altra activity o un'altra app |
 
-## Layout e activity
-Il layout in XML, simile all'FXML di JavaFX:
+### Layout e activity
+Il layout in XML, simile all'FXML di JavaFX. Nel codice, `findViewById` serve a **trovare una vista**, cioè a collegare un componente del layout a una variabile:
 
 ```xml
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -60,7 +60,7 @@ public class MainActivity extends AppCompatActivity {
 }
 ```
 
-`R` è una classe generata automaticamente: `R.layout.activity_main` e `R.id.nome` sono i riferimenti alle risorse.
+`R` è la **classe generata R**, creata automaticamente: `R.layout.activity_main` e `R.id.nome` sono i riferimenti alle risorse.
 
 > Questo codice usa le librerie di Android, che non fanno parte del JDK: si prova in Android Studio, con l'emulatore o con il tuo telefono collegato.
 
@@ -71,7 +71,7 @@ public class MainActivity extends AppCompatActivity {
 :::
 
 ## Passare da una schermata all'altra: gli Intent
-Un **Intent** è una richiesta al sistema: «apri questa activity», «componi questo numero», «condividi questo testo». Quello **esplicito** indica proprio la classe da aprire; i dati da passare si aggiungono come **extra**, coppie chiave-valore:
+Un **Intent** è una richiesta al sistema: «apri questa activity», «componi questo numero», «condividi questo testo». L'**Intent esplicito** indica proprio la classe da aprire; i dati da passare si aggiungono come **extra**, coppie chiave-valore:
 
 ```java
 // nella prima activity, al clic su «Calcola»
@@ -98,7 +98,7 @@ protected void onCreate(Bundle savedInstanceState) {
 
 La seconda activity va dichiarata nel Manifest (`<activity android:name=".ConsumoActivity"/>`). Il pulsante *Indietro* la chiude e torna alla prima; da codice si chiude con `finish()`.
 
-Un Intent **implicito** invece descrive un'**azione** e lascia al sistema la scelta dell'app che la sa fare:
+Un **Intent implicito** invece descrive un'**azione** e lascia al sistema la scelta dell'app che la sa fare. L'indirizzo dell'azione, come `tel:…` o `https://…`, è un **URI**:
 
 ```java
 startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:0212345678")));     // apre il tastierino con il numero
@@ -161,7 +161,7 @@ Su un telefono l'utente cambia app di continuo, riceve chiamate, ruota lo scherm
 - **Primo piano** (foreground): la condizione di un'activity visibile e in uso; il contrario è il secondo piano (background).
 :::
 
-## Il ciclo di vita come macchina a stati
+### Il ciclo di vita come macchina a stati
 Il ciclo di vita è una **macchina a stati**: un insieme di stati e di transizioni permesse. Possiamo modellarla in Java puro con un `enum`:
 
 ```java run

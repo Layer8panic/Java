@@ -14,7 +14,7 @@ Questo è l'ultimo corso: un secondo linguaggio, **Kotlin**. Dopo sette corsi di
 Le sue caratteristiche principali:
 
 - la sintassi viene da Java ma è più **concisa**: meno simboli, meno righe;
-- è **interoperabile** con Java: un programma Kotlin può usare qualunque classe Java (`ArrayList`, `LocalDate`, `Scanner`) e viceversa;
+- ha piena **interoperabilità** con Java: un programma Kotlin può usare qualunque classe Java (`ArrayList`, `LocalDate`, `Scanner`) e viceversa;
 - di solito si compila in **bytecode** per la JVM, come Java; può anche produrre programmi nativi per Windows, macOS e Linux o codice JavaScript (*Kotlin Multiplatform*);
 - è progettato per evitare l'errore più comune di Java, la `NullPointerException` (lo vedrai nella lezione 3).
 
@@ -38,7 +38,7 @@ Le differenze si vedono subito:
 
 | Java | Kotlin |
 |---|---|
-| `main` deve stare in una classe | `main` è una **funzione** di primo livello, fuori da ogni classe |
+| `main` deve stare in una classe | `main` è una **funzione di primo livello**, fuori da ogni classe |
 | `public static void main(String[] args)` | `fun main()`: gli argomenti si scrivono solo se servono (`fun main(args: Array<String>)`) |
 | `System.out.println(...)` | `println(...)` e `print(...)` |
 | `;` obbligatorio | il punto e virgola a fine riga non serve |
@@ -50,7 +50,7 @@ Le differenze si vedono subito:
 :::
 
 ## Leggere e scrivere
-`print` scrive senza andare a capo, `println` va a capo. Per leggere una riga dalla tastiera c'è **`readln()`**; dentro le stringhe, `$nome` inserisce il valore di una variabile (lo **string template**, l'equivalente della concatenazione con `+`).
+`print` scrive senza andare a capo, `println` va a capo. Per leggere una riga dallo **standard input**, la tastiera, c'è **`readln()`**; dentro le stringhe, `$nome` inserisce il valore di una variabile (il **template di stringa**, *string template*, l'equivalente della concatenazione con `+`).
 
 ```kotlin run stdin="Ada"
 fun main() {
@@ -82,7 +82,7 @@ Ciao Ada
 :::
 
 ## Compilare ed eseguire
-Per scrivere programmi Kotlin sul computer si usa **IntelliJ IDEA** (la *Community Edition* è gratuita): *New Project*, linguaggio **Kotlin**, build system *IntelliJ*, il JDK da usare. Il codice sta in `src/main/kotlin/Main.kt`: i sorgenti Kotlin hanno estensione **`.kt`**. Con *Run* (Maiusc+F10) l'IDE compila ed esegue.
+Per scrivere programmi Kotlin sul computer si usa **IntelliJ IDEA** (la *Community Edition* è gratuita): *New Project*, linguaggio **Kotlin**, build system *IntelliJ*, il JDK da usare. Il codice sta in `src/main/kotlin/Main.kt`: ogni **file sorgente Kotlin** ha estensione **`.kt`**. Con *Run* (Maiusc+F10) l'IDE compila ed esegue.
 
 Il compilatore `kotlinc` trasforma `Main.kt` nel file **`MainKt.class`**: una classe Java a tutti gli effetti, con dentro il metodo statico `main`. Per questo un programma Kotlin si avvia con `java`, purché sia disponibile la libreria standard di Kotlin:
 

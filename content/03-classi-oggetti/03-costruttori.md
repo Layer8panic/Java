@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## Il metodo costruttore
-Riempire gli attributi uno per uno dopo `new` è scomodo e rischioso: è facile dimenticarne uno. Il **costruttore** è un metodo speciale che viene eseguito automaticamente da `new` per preparare l'oggetto:
+Riempire gli attributi uno per uno dopo `new` è scomodo e rischioso: è facile dimenticarne uno. Il **costruttore** è un metodo speciale che viene eseguito automaticamente da `new` per preparare l'oggetto. Creare un oggetto con new si chiama **istanziazione**:
 
 ```java run
 class Studente {
@@ -56,7 +56,7 @@ Il costruttore:
 :::
 
 ## Il costruttore di default e l'overloading
-Se non scrivi nessun costruttore, Java ne aggiunge uno **vuoto** (il *costruttore di default*): per questo `new Cane()` funzionava. Appena ne scrivi uno tu, quello vuoto sparisce. Puoi però scriverne **più di uno**, con parametri diversi (overloading), e un costruttore può chiamarne un altro con `this(…)`:
+Se non scrivi nessun costruttore, Java ne aggiunge uno **vuoto** (il *costruttore di default*): per questo `new Cane()` funzionava. Appena ne scrivi uno tu, quello vuoto sparisce. Puoi però scriverne **più di uno**, con parametri diversi (overloading), e un costruttore può chiamarne un altro con `this(…)`: è il **concatenamento dei costruttori**.
 
 ```java run
 class Orario {
@@ -138,7 +138,6 @@ public class Main {
 - **Costruttore** (constructor): il metodo speciale, con lo stesso nome della classe, eseguito quando si crea un oggetto.
 - **Istanziazione** (instantiation): la creazione di un nuovo oggetto con l'operatore new.
 - **Costruttore di default** (default constructor): il costruttore senza parametri che Java aggiunge se la classe non ne dichiara nessuno.
-- **Riferimento a sé stesso** (this): la parola chiave che indica l'oggetto corrente, usata per distinguere attributi e parametri.
 - **Concatenamento dei costruttori** (constructor chaining): la chiamata di un costruttore da un altro della stessa classe con this(...).
 :::
 

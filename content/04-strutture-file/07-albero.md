@@ -21,7 +21,7 @@ In un **albero binario di ricerca** (BST, *Binary Search Tree*) vale una regola:
 Cercare un valore è come il gioco «più alto o più basso»: a ogni nodo si scarta metà dell'albero. Con alberi bilanciati, in un milione di elementi bastano una ventina di confronti.
 
 ## Inserimento, ricerca e visite
-Gli alberi si trattano in modo naturale con la **ricorsione**: un sottoalbero è a sua volta un albero.
+Gli alberi si trattano in modo naturale con la **ricorsione**. La **visita in ordine** (sinistra, nodo, destra) elenca i valori ordinati: un sottoalbero è a sua volta un albero.
 
 ```java run
 class NodoA {

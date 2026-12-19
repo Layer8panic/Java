@@ -9,7 +9,7 @@ minutes: 25
 I dati personali (contatti, posizione, foto, microfono) non sono accessibili liberamente: l'app deve avere un **permesso**. Funziona in due passi:
 
 1. nel **Manifest** si dichiara il permesso che si vuole usare;
-2. per i permessi **pericolosi** (quelli che toccano dati personali) si chiede il consenso all'utente **mentre l'app gira**, con un popup del sistema. L'utente può concedere o negare, e può cambiare idea più tardi dalle impostazioni.
+2. per ogni **permesso pericoloso** (quelli che toccano dati personali) si chiede il consenso all'utente **mentre l'app gira**, con un popup del sistema: è la **richiesta durante l'esecuzione**. L'utente può concedere o negare, e può cambiare idea più tardi dalle impostazioni.
 
 ```xml
 <uses-permission android:name="android.permission.READ_CONTACTS"/>
@@ -43,7 +43,7 @@ public void onRequestPermissionsResult(int codice, String[] permessi, int[] risu
 }
 ```
 
-La risposta dell'utente arriva **dopo**, nella callback `onRequestPermissionsResult`: come per i dialoghi, `requestPermissions` non aspetta. Un'app ben fatta funziona anche se il permesso viene negato, magari con meno funzioni.
+La risposta dell'utente arriva **dopo**, nella callback `onRequestPermissionsResult`, insieme al **codice di richiesta** che avevi scelto (qui `RICHIESTA_CONTATTI`) per riconoscerla: come per i dialoghi, `requestPermissions` non aspetta. Un'app ben fatta funziona anche se il permesso viene negato, magari con meno funzioni.
 
 :::lessico
 - **Permesso** (permission): l'autorizzazione che un'app deve avere per usare dati o funzioni protette del dispositivo.
@@ -53,9 +53,9 @@ La risposta dell'utente arriva **dopo**, nella callback `onRequestPermissionsRes
 :::
 
 ## Leggere i contatti
-I contatti sono un piccolo database del telefono, condiviso tra le app tramite un **content provider**. Le classi stanno in `android.provider.ContactsContract`: `Contacts` per le persone, `CommonDataKinds.Phone` per i numeri, `Email`, `StructuredPostal` per gli indirizzi.
+I contatti sono un piccolo database del telefono, condiviso tra le app tramite un **content provider**, in italiano **fornitore di contenuti**. Le classi stanno in `android.provider.ContactsContract`: `Contacts` per le persone, `CommonDataKinds.Phone` per i numeri, `Email`, `StructuredPostal` per gli indirizzi.
 
-Si interroga con `getContentResolver().query(...)`, che ricorda molto JDBC: si indicano le colonne, la condizione `WHERE` con i parametri `?`, l'ordinamento, e si ottiene un **Cursor** da scorrere come un `ResultSet`.
+Si interroga attraverso il **risolutore di contenuti**, `getContentResolver().query(...)`, che ricorda molto JDBC: si indicano le colonne, la condizione `WHERE` con i parametri `?`, l'ordinamento, e si ottiene un **Cursor** da scorrere come un `ResultSet`.
 
 ```java
 private void caricaNumeriCellulare(long idContatto) {
@@ -88,7 +88,7 @@ Ogni numero ha un **tipo**: `TYPE_MOBILE` (cellulare), `TYPE_HOME` (casa), `TYPE
 :::
 
 ## La geolocalizzazione
-Il telefono conosce la sua posizione grazie al **GPS** (satelliti, preciso, consuma batteria) e alla rete (celle e Wi-Fi, meno preciso ma veloce). Una **posizione** è fatta di **latitudine** e **longitudine** in gradi, più altitudine, precisione in metri e ora del rilevamento.
+Il telefono conosce la sua posizione grazie al **GPS** (satelliti, preciso, consuma batteria) e alla rete (celle e Wi-Fi, meno preciso ma veloce): sono i due **fornitori di posizione**. Una **posizione** è fatta di **latitudine e longitudine** in gradi, più altitudine, precisione in metri e ora del rilevamento.
 
 Servono il permesso `ACCESS_FINE_LOCATION` (precisa) o `ACCESS_COARSE_LOCATION` (approssimativa), chiesti all'utente come sopra. Poi si chiede al `LocationManager` di ricevere gli aggiornamenti:
 

@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## Un testo è una fila di caratteri
-Una `String` è una sequenza di caratteri, ognuno con la sua **posizione** (da 0, come negli array). I metodi più usati:
+Una **stringa**, in Java `String`, è una sequenza di caratteri, ognuno con la sua **posizione** (da 0, come negli array). I metodi più usati (un pezzo di testo preso con `substring` si chiama **sottostringa**):
 
 ```java run
 public class Main {
@@ -48,7 +48,7 @@ true true false
 :::
 
 ## Confrontare i testi
-Te lo ricordi dal Corso 1: i testi si confrontano con `equals`, mai con `==`. Ci sono altre varianti utili:
+Te lo ricordi dal Corso 1: i testi si confrontano con `equals`, mai con `==`. `equals` controlla l'**uguaglianza di contenuto**, cioè lettera per lettera. Ci sono altre varianti utili:
 
 ```java run
 public class Main {
@@ -71,10 +71,10 @@ spazi|
 true true
 ```
 
-`compareTo` restituisce un numero **negativo** se il primo testo viene prima in ordine alfabetico, **zero** se sono uguali, **positivo** se viene dopo. Attenzione: l'ordine è quello dei codici dei caratteri, e le maiuscole vengono tutte prima delle minuscole.
+`compareTo` fa un **confronto lessicografico**, cioè in ordine alfabetico: restituisce un numero **negativo** se il primo testo viene prima in ordine alfabetico, **zero** se sono uguali, **positivo** se viene dopo. Attenzione: l'ordine è quello dei codici dei caratteri, e le maiuscole vengono tutte prima delle minuscole.
 
 ## Spezzare e unire
-`split` divide un testo in un **array** di pezzi, usando un separatore; `String.join` fa il contrario:
+`split` divide un testo in un **array** di pezzi, usando un **separatore**; `String.join` fa il contrario:
 
 ```java run
 public class Main {

@@ -24,7 +24,7 @@ fun saluta(nome: String) {          // : Unit sottinteso
 }
 ```
 
-Quando il corpo è una sola espressione si può usare la forma breve con `=`: niente graffe, niente `return`, e il tipo di ritorno viene dedotto.
+Quando il corpo è una sola espressione si può scrivere una **funzione a espressione singola**, con `=`: niente graffe, niente `return`, e il tipo di ritorno viene dedotto.
 
 ```kotlin
 fun quadrato(x: Int) = x * x
@@ -88,7 +88,7 @@ fun media(vararg numeri: Double) = if (numeri.isEmpty()) 0.0 else numeri.sum() /
 :::
 
 ## Funzioni come valori
-In Kotlin una funzione si può mettere in una variabile e passare a un'altra funzione, come le lambda di Java. Una **lambda** si scrive tra graffe: `{ x: Int -> x * 2 }`. Se ha un solo parametro, questo si chiama implicitamente **`it`**.
+In Kotlin una funzione si può mettere in una variabile e passare a un'altra funzione, come le lambda di Java. Una **lambda** si scrive tra graffe, e il suo tipo è un **tipo funzione**, come `(Int) -> Int`: `{ x: Int -> x * 2 }`. Se ha un solo parametro, non serve dargli un nome: è il **parametro implicito it**.
 
 ```kotlin run
 fun applica(n: Int, f: (Int) -> Int) = f(n)

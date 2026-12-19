@@ -6,7 +6,7 @@ minutes: 30
 ---
 
 ## Il progetto
-Costruirai un'**agenda di impegni** che si salva su file e si ricarica. Requisiti:
+Costruirai un'**agenda di impegni** che si salva su file e si ricarica: i dati sopravvivono alla chiusura del programma, cioè hanno **persistenza**. Il **formato di salvataggio** è una riga per impegno. Il programma ha una **separazione dei livelli**: il modello, il file, l'interfaccia. E ogni dato letto passa una **validazione** prima di essere usato. Requisiti:
 
 - un impegno ha **data**, **ora** e **descrizione**;
 - l'agenda li tiene **ordinati** per data e ora;

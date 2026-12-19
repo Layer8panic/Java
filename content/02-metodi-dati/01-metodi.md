@@ -8,7 +8,7 @@ minutes: 20
 ## Perché servono i metodi
 Immagina di dover stampare la stessa cornice in tre punti del programma. Copiare e incollare le stesse righe tre volte funziona, ma se poi vuoi cambiare la cornice devi correggerla in tre posti (e prima o poi ne dimentichi uno).
 
-Un **metodo** è un blocco di istruzioni con un **nome**. Lo scrivi una volta, dentro la classe, e lo **chiami** ogni volta che serve:
+Un **metodo** è un blocco di istruzioni con un **nome**. Lo scrivi una volta, dentro la classe, e lo **chiami** ogni volta che serve. Scrivere il nome del metodo seguito da `()` è una **chiamata di metodo**. Così eviti di copiare codice: è il **riuso del codice**, e in più dividi un problema grande in pezzi con un nome, la **scomposizione del problema**.
 
 ```java run
 public class Main {
@@ -76,7 +76,6 @@ expect: Buongiorno!
 :::lessico
 - **Metodo** (method): un blocco di istruzioni con un nome, che si esegue chiamandolo da altre parti del programma.
 - **Chiamata di metodo** (method call): l'istruzione che esegue un metodo scrivendone il nome seguito dalle parentesi.
-- **Firma del metodo** (method signature): il nome del metodo insieme al numero e al tipo dei suoi parametri.
 - **Scomposizione del problema** (decomposition): la divisione di un compito grande in compiti più piccoli, ognuno affidato a un metodo.
 - **Riuso del codice** (code reuse): la possibilità di usare più volte lo stesso codice senza riscriverlo.
 :::

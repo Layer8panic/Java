@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## Il sistema di coordinate
-Sullo schermo l'origine (0, 0) è nell'angolo **in alto a sinistra**: la x cresce verso destra, la y cresce verso il **basso** (al contrario della matematica). Le misure sono in pixel.
+Il **sistema di coordinate dello schermo** ha l'origine (0, 0) nell'angolo **in alto a sinistra**: la x cresce verso destra, la y cresce verso il **basso** (al contrario della matematica). Le misure sono in pixel.
 
 ```text
 (0,0) ──────────▶ x
@@ -18,7 +18,7 @@ Sullo schermo l'origine (0, 0) è nell'angolo **in alto a sinistra**: la x cresc
 ```
 
 ## paintComponent
-Per disegnare si crea una sottoclasse di `JPanel` e si sovrascrive **`paintComponent(Graphics g)`**. Swing la chiama da solo ogni volta che il pannello va ridisegnato (all'apertura, quando la finestra viene ridimensionata o scoperta). Per chiedere un nuovo disegno, per esempio dopo un clic, si chiama `repaint()`.
+Per disegnare si crea una sottoclasse di `JPanel` e si sovrascrive **`paintComponent(Graphics g)`**. Swing la chiama da solo ogni volta che il pannello va ridisegnato (all'apertura, quando la finestra viene ridimensionata o scoperta). Per chiedere un nuovo disegno, per esempio dopo un clic, si chiama `repaint()`: è la richiesta di **ridisegno**. L'oggetto `g` che ricevi è il **contesto grafico**, la «penna» con colore e carattere correnti.
 
 ```java run noverify
 import javax.swing.*;
@@ -170,7 +170,7 @@ public class Main {
 
 Le **immagini** si caricano con `new ImageIcon("file.png")` (oppure `ImageIO.read(new File("file.png"))`) e si disegnano con `g.drawImage(immagine, x, y, larghezza, altezza, this)`. Un'icona si può anche mettere direttamente su un componente: `new JLabel(icona)` o `bottone.setIcon(icona)`.
 
-I **suoni** brevi (file `.wav`) si riproducono con le classi di `javax.sound.sampled`:
+I **suoni** brevi (file `.wav`) si caricano in memoria come **clip audio** e si riproducono con le classi di `javax.sound.sampled`:
 
 ```java
 try (AudioInputStream audio = AudioSystem.getAudioInputStream(new File("campanello.wav"))) {

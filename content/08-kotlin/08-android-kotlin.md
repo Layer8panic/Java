@@ -57,10 +57,10 @@ Le differenze rispetto alla versione Java:
 | `extends AppCompatActivity` | `: AppCompatActivity()` |
 | `@Override protected void onCreate(Bundle b)` | `override fun onCreate(savedInstanceState: Bundle?)`: il `?` dice che può essere `null` |
 | `private TextView valore;` | `private lateinit var valore: TextView` |
-| `b.setOnClickListener(v -> { … })` | `b.setOnClickListener { … }` |
-| `valore.setText("…")`, `edit.getText()` | `valore.text = "…"`, `edit.text`: i getter e i setter Java diventano proprietà |
+| `b.setOnClickListener(v -> { … })` | `b.setOnClickListener { … }`: è una **lambda finale**, scritta fuori dalle parentesi |
+| `valore.setText("…")`, `edit.getText()` | `valore.text = "…"`, `edit.text`: ogni coppia getter e setter Java diventa una **proprietà sintetica** |
 
-**`lateinit`** dice al compilatore: «questa variabile non è nulla, ma la inizializzo più tardi» (in `onCreate`, perché prima di `setContentView` i componenti non esistono). Se la usi prima di assegnarla ottieni `UninitializedPropertyAccessException`, un errore chiaro al posto di un `NullPointerException`.
+**`lateinit`**, l'**inizializzazione ritardata**, dice al compilatore: «questa variabile non è nulla, ma la inizializzo più tardi» (in `onCreate`, perché prima di `setContentView` i componenti non esistono). Se la usi prima di assegnarla ottieni `UninitializedPropertyAccessException`, un errore chiaro al posto di un `NullPointerException`.
 
 :::lessico
 - **Inizializzazione ritardata** (lateinit): la dichiarazione di una proprietà non nulla a cui il valore viene assegnato dopo la creazione dell'oggetto.
@@ -69,7 +69,7 @@ Le differenze rispetto alla versione Java:
 :::
 
 ## La logica in classi separate
-Come in Java, conviene tenere la logica fuori dall'activity. L'app **Corso in palestra** gestisce le iscrizioni a un corso con due giorni a settimana e un numero massimo di iscritti per giorno. Le classi del modello non sanno niente di Android:
+Come in Java, conviene tenere la logica fuori dall'activity, in un **modello indipendente dalla piattaforma**: classi Kotlin che non usano niente di Android. L'app **Corso in palestra** gestisce le iscrizioni a un corso con due giorni a settimana e un numero massimo di iscritti per giorno. Le classi del modello non sanno niente di Android:
 
 ```kotlin
 class Partecipanti(val max: Int) {
@@ -89,7 +89,7 @@ class Corso(val nome: String, max: Int, val giorno1: String, val giorno2: String
 }
 ```
 
-L'activity si limita a leggere l'interfaccia (una casella per il nome e due `RadioButton` per il giorno), chiamare il modello e mostrare il risultato:
+L'activity si limita a leggere l'interfaccia (una casella per il nome e due `RadioButton`, i **pulsanti di opzione**, per il giorno), chiamare il modello e mostrare il risultato:
 
 ```kotlin
 class MainActivity : AppCompatActivity() {
@@ -118,7 +118,7 @@ class MainActivity : AppCompatActivity() {
 }
 ```
 
-`isChecked` è la proprietà Kotlin del metodo Java `isChecked()` del `RadioButton`.
+`isChecked` è la proprietà Kotlin del metodo Java `isChecked()` del `RadioButton`. In `postiLiberi` compare `let`, una **funzione di contesto let**: esegue il blocco sull'oggetto, chiamato `it`.
 
 :::quiz
 ? Perché nell'activity si scrive `private lateinit var partecipante: EditText` invece di `private var partecipante: EditText? = null`?

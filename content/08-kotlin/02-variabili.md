@@ -8,8 +8,8 @@ minutes: 20
 ## val e var
 In Kotlin una variabile si dichiara con una di due parole chiave:
 
-- **`val`** (*value*): il valore si assegna **una sola volta**, come una variabile `final` di Java;
-- **`var`** (*variable*): il valore può cambiare.
+- **`val`** (*value*), un **valore immutabile**: si assegna **una sola volta**, come una variabile `final` di Java;
+- **`var`** (*variable*), una **variabile mutabile**: il valore può cambiare.
 
 ```kotlin
 var totale = 0
@@ -20,7 +20,7 @@ totale = totale + 15          // va bene
 
 Il consiglio di Kotlin è usare `val` ogni volta che si può: meno cose cambiano, meno errori si fanno. Si passa a `var` solo quando il valore deve davvero cambiare (un contatore, un totale).
 
-Il **tipo** si può scrivere dopo il nome, con i due punti, ma spesso non serve: il compilatore lo **deduce** dal valore iniziale (*inferenza di tipo*). Il tipo resta comunque fisso: Kotlin è un linguaggio a tipizzazione **statica** come Java.
+Il **tipo** si può scrivere dopo il nome, con i due punti, ma spesso non serve: il compilatore lo **deduce** dal valore iniziale (*inferenza di tipo*). Il tipo resta comunque fisso: Kotlin ha una **tipizzazione statica**, come Java.
 
 ```kotlin
 val anni: Int = 17          // tipo esplicito
@@ -48,7 +48,7 @@ In Kotlin **tutto è un oggetto**: non ci sono tipi primitivi da scrivere in min
 
 Gli **operatori** aritmetici (`+ - * / %`), di confronto (`< <= > >=`) e logici (`&& || !`) sono quelli di Java, e la divisione tra interi tronca (`7 / 2` vale `3`). Due differenze da ricordare:
 
-- `==` confronta il **contenuto** (in Java era `equals`), anche per le stringhe; per confrontare i riferimenti c'è `===`;
+- `==` confronta il **contenuto** (in Java era `equals`), anche per le stringhe: è l'**uguaglianza strutturale**; per confrontare i riferimenti, l'**uguaglianza referenziale**, c'è `===`;
 - non esistono conversioni automatiche tra numeri: un `Int` non entra in una variabile `Long` o `Double` senza conversione esplicita.
 
 ```kotlin run
@@ -89,9 +89,9 @@ true
 :::
 
 ## Conversioni e stringhe
-Ogni tipo numerico ha le funzioni di conversione `toInt()`, `toLong()`, `toDouble()`, `toString()`. Le stringhe hanno `toInt()` e `toDouble()`, che lanciano `NumberFormatException` se il testo non è un numero, e le versioni **sicure** `toIntOrNull()` e `toDoubleOrNull()`, che restituiscono `null`: con l'input dell'utente si usano quasi sempre queste.
+Ogni tipo numerico ha le funzioni di conversione `toInt()`, `toLong()`, `toDouble()`, `toString()`. Le stringhe hanno `toInt()` e `toDouble()`, che lanciano `NumberFormatException` se il testo non è un numero, e le versioni per la **conversione sicura**, `toIntOrNull()` e `toDoubleOrNull()`, che restituiscono `null`: con l'input dell'utente si usano quasi sempre queste.
 
-Nei template, `$x` inserisce una variabile e `${…}` un'espressione qualsiasi. Le stringhe tra tre virgolette `"""…"""` (**raw string**) possono andare a capo e non interpretano le sequenze `\n`.
+Nei template, `$x` inserisce una variabile e `${…}` un'espressione qualsiasi. Le stringhe tra tre virgolette `"""…"""`, ognuna una **stringa grezza** (*raw string*), possono andare a capo e non interpretano le sequenze `\n`.
 
 ```kotlin run stdin="12\nabc"
 fun main() {

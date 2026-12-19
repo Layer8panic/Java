@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## Della classe o dell'oggetto?
-Un attributo normale esiste **in ogni oggetto**: ogni studente ha il suo nome. Un attributo `static` invece esiste **una volta sola**, nella classe, ed è condiviso da tutti gli oggetti. Tipico esempio: un contatore degli oggetti creati.
+Un attributo normale esiste **in ogni oggetto**: ogni studente ha il suo nome. È un **membro di istanza**. Un attributo `static` invece esiste **una volta sola**, nella classe, ed è condiviso da tutti gli oggetti. È un **membro statico**. Tipico esempio: un contatore degli oggetti creati. Con `static final` si ottiene una **costante di classe**, come `PREZZO` qui sotto.
 
 ```java run
 class Biglietto {

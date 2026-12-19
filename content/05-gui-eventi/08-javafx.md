@@ -50,6 +50,14 @@ public class Saluto extends Application {
 
 > Questo codice non si può compilare qui: le classi `javafx.*` non fanno parte del JDK. Per provarlo crea un progetto JavaFX nel tuo IDE (NetBeans, IntelliJ IDEA ed Eclipse hanno modelli pronti).
 
+:::quiz
+? In JavaFX, a che cosa corrisponde un JFrame di Swing?
+- Scene
++ Stage
+- Pane
+> Lo Stage è la finestra; la Scene è il suo contenuto.
+:::
+
 ## FXML e Scene Builder
 Invece di costruire i nodi nel codice, la disposizione si può descrivere in un file **FXML** (XML), separato dalla logica: è MVC applicato per davvero. Il file si disegna trascinando i componenti con **Scene Builder**, un editor visuale gratuito.
 
@@ -74,25 +82,8 @@ public class SalutoController {
 }
 ```
 
-## Gli editor visuali
-Gli IDE permettono di costruire le interfacce **trascinando** i componenti:
-
-- **NetBeans**, con il GUI Builder (Matisse) per Swing: genera il codice dentro un blocco protetto e tu scrivi solo i gestori degli eventi (doppio clic su un pulsante crea il suo `actionPerformed`);
-- **Scene Builder** per JavaFX (si integra con NetBeans, IntelliJ ed Eclipse);
-- **WindowBuilder** per Eclipse.
-
-Sono comodi per i prototipi. Saper scrivere il codice a mano resta però indispensabile: devi capire che cosa generano, correggerlo e collegare gli eventi.
-
-:::quiz
-? In JavaFX, a che cosa corrisponde un JFrame di Swing?
-- Scene
-+ Stage
-- Pane
-> Lo Stage è la finestra; la Scene è il suo contenuto.
-:::
-
 ## Le proprietà osservabili
-Una caratteristica di JavaFX sono le **proprietà**: valori che avvisano dei loro cambiamenti, e che si possono **collegare** (*binding*). Per esempio `risposta.textProperty().bind(nome.textProperty())` fa sì che l'etichetta copi da sola il testo del campo, a ogni tasto premuto. Dietro c'è lo stesso modello a eventi che conosci:
+Una caratteristica di JavaFX sono le **proprietà**: valori che avvisano dei loro cambiamenti, e che si possono **collegare**: il **collegamento** (*binding*) tiene due valori sempre uguali. Per esempio `risposta.textProperty().bind(nome.textProperty())` fa sì che l'etichetta copi da sola il testo del campo, a ogni tasto premuto. Dietro c'è lo stesso modello a eventi che conosci:
 
 ```java run
 import java.util.ArrayList;
@@ -181,7 +172,6 @@ public class Main {
 - **JavaFX** (JavaFX): la libreria grafica moderna di Java, con scene, nodi e fogli di stile.
 - **Scena** (scene): il contenitore di tutti i nodi grafici mostrati in una finestra JavaFX.
 - **FXML** (FXML): il formato XML che descrive l'interfaccia JavaFX separata dal codice.
-- **Editor visuale** (GUI builder): lo strumento che permette di disegnare l'interfaccia trascinando i componenti, come Scene Builder.
 - **Proprietà osservabile** (observable property): un valore che avvisa automaticamente chi lo osserva quando cambia.
 - **Collegamento** (binding): il legame automatico tra due proprietà, per cui una si aggiorna quando cambia l'altra.
 :::

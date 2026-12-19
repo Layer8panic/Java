@@ -6,7 +6,7 @@ minutes: 25
 ---
 
 ## Collezioni di sola lettura e modificabili
-Kotlin distingue due versioni di ogni collezione:
+Kotlin distingue due versioni di ogni collezione: la **collezione di sola lettura** e la **collezione modificabile**.
 
 | Sola lettura | Modificabile | Si crea con |
 |---|---|---|
@@ -50,7 +50,7 @@ Cleo → 9
 [rosso, blu]
 ```
 
-`"Ada" to 8` crea una **coppia** (`Pair`); `for ((nome, voto) in voti)` la scompone nelle due variabili.
+`"Ada" to 8` crea una **coppia** (`Pair`); `for ((nome, voto) in voti)` la divide nelle due variabili: è una **scomposizione**.
 
 :::lessico
 - **Collezione di sola lettura** (read-only collection): una collezione che offre solo operazioni di lettura, senza aggiungere né togliere.
@@ -60,7 +60,7 @@ Cleo → 9
 :::
 
 ## Trasformare le collezioni
-Le collezioni di Kotlin hanno decine di funzioni che ricevono una lambda. Fanno in una riga quello che in Java richiedeva un ciclo o uno stream:
+Le collezioni di Kotlin hanno decine di **funzioni di ordine superiore**, cioè funzioni che ricevono una lambda: il **filtro** (`filter`), la **trasformazione** (`map`), il **raggruppamento** (`groupBy`) e molte altre. Fanno in una riga quello che in Java richiedeva un ciclo o uno stream:
 
 | Funzione | Risultato |
 |---|---|

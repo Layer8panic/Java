@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## Contare le operazioni
-Due programmi possono dare lo stesso risultato ma impiegare tempi molto diversi. Per confrontarli non si usa il cronometro (dipende dal computer), ma si **contano le operazioni fondamentali** in funzione della quantità di dati, che si indica con *n*.
+Due programmi possono dare lo stesso risultato ma impiegare tempi molto diversi. Per confrontarli non si usa il cronometro (dipende dal computer), ma si conta l'**operazione dominante** (per una ricerca, i confronti) in funzione della quantità di dati, la **dimensione del problema**, che si indica con *n*. Questa misura si chiama **complessità computazionale**.
 
 Esempio: cercare un valore in un array. La **ricerca sequenziale** controlla gli elementi uno dopo l'altro:
 
@@ -59,16 +59,14 @@ Di solito conta il **caso peggiore**, perché è una garanzia: l'algoritmo non f
 :::
 
 ## La notazione O grande
-Non interessa il numero esatto di operazioni, ma **come cresce** con *n*. Si scrive con la notazione **O grande**: O(*n*) vuol dire «cresce al massimo come *n*». Le classi più comuni:
+Non interessa il numero esatto di operazioni, ma **come cresce** con *n*. Se raddoppiando i dati raddoppia il lavoro, la **complessità lineare**; se quadruplica, è **complessità quadratica**. Si scrive con la notazione **O grande**: O(*n*) vuol dire «cresce al massimo come *n*». Le classi più comuni:
 
 | Classe | Nome | Esempio | n = 1000 |
 |---|---|---|---|
-| O(1) | costante | leggere `v[i]` | 1 |
 | O(log *n*) | logaritmica | ricerca binaria in un array ordinato | 10 |
 | O(*n*) | lineare | ricerca sequenziale, somma degli elementi | 1.000 |
 | O(*n* log *n*) | quasi lineare | `Arrays.sort` | 10.000 |
 | O(*n*²) | quadratica | bubble sort, due cicli annidati | 1.000.000 |
-| O(2ⁿ) | esponenziale | provare tutti i sottoinsiemi | numero con 302 cifre |
 
 La **ricerca binaria** funziona su un array **ordinato**: guarda l'elemento centrale e scarta ogni volta metà dell'array, come quando cerchi una parola nel dizionario. Con 1000 elementi bastano al massimo 10 confronti, con un milione 20.
 
@@ -122,7 +120,7 @@ cerco 7: posizione -1, 10 confronti
 :::
 
 ## Scegliere l'algoritmo: il polinomio
-Anche per calcoli semplici l'algoritmo conta. Per calcolare un polinomio di terzo grado *p(x) = a·x³ + b·x² + c·x + d* il modo diretto calcola ogni potenza separatamente. Il **metodo di Horner** riscrive lo stesso polinomio raccogliendo la *x*:
+Anche per calcoli semplici l'algoritmo conta: a parità di risultato, è più efficiente quello che usa meno operazioni. Questa qualità si chiama **efficienza**. Per calcolare un polinomio di terzo grado *p(x) = a·x³ + b·x² + c·x + d* il modo diretto calcola ogni potenza separatamente. Il **metodo di Horner** riscrive lo stesso polinomio raccogliendo la *x*:
 
 *p(x) = ((a·x + b)·x + c)·x + d*
 
@@ -207,119 +205,90 @@ public class Main {
 
 ## Sfida
 :::sfida
-Confronta il lavoro di due ordinamenti. Leggi N e poi N interi; ordina **due copie** dell'array: una con il **bubble sort** (con l'uscita anticipata se in un passaggio non avviene nessuno scambio) e una con l'**ordinamento per selezione**. Conta i **confronti** fatti da ciascuno e stampa l'array ordinato e i due conteggi.
+Confronta le due ricerche. Leggi N, poi N interi **in ordine crescente**, poi il valore da cercare. Cerca il valore con la ricerca sequenziale e con la ricerca binaria, contando i confronti di ciascuna (un confronto ogni volta che guardi un elemento), e stampa:
+
+```text
+Sequenziale: posizione P, C confronti
+Binaria: posizione P, C confronti
+```
+
+La posizione è -1 se il valore non c'è.
 
 ```java starter
-import java.util.Arrays;
 import java.util.Scanner;
 
 public class Main {
-    static long bubble(int[] v) {
-        long c = 0;
-        // bubble sort con uscita anticipata
-        return c;
-    }
-
-    static long selezione(int[] v) {
-        long c = 0;
-        // per ogni posizione i cerca il minimo da i in poi e scambialo con v[i]
-        return c;
-    }
+    static int confronti;
 
     public static void main(String[] args) {
         Scanner in = new Scanner(System.in);
         int n = in.nextInt();
-        int[] a = new int[n];
-        for (int i = 0; i < n; i++) a[i] = in.nextInt();
-        int[] b = a.clone();
-        long cb = bubble(a);
-        long cs = selezione(b);
-        System.out.println(Arrays.toString(a));
-        System.out.println("Bubble: " + cb + " confronti");
-        System.out.println("Selezione: " + cs + " confronti");
+        int[] v = new int[n];
+        for (int i = 0; i < n; i++) v[i] = in.nextInt();
+        int x = in.nextInt();
+        // le due ricerche
     }
 }
 ```
 
 ```test
+8
+2 5 8 12 16 23 38 56
+23
+>>>
+Sequenziale: posizione 5, 6 confronti
+Binaria: posizione 5, 2 confronti
+```
+
+```test
 5
-5 1 4 2 8
->>>
-[1, 2, 4, 5, 8]
-Bubble: 9 confronti
-Selezione: 10 confronti
-```
-
-```test
-6
-1 2 3 4 5 6
->>>
-[1, 2, 3, 4, 5, 6]
-Bubble: 5 confronti
-Selezione: 15 confronti
-```
-
-```test
+1 3 5 7 9
 4
-4 3 2 1
 >>>
-[1, 2, 3, 4]
-Bubble: 6 confronti
-Selezione: 6 confronti
+Sequenziale: posizione -1, 5 confronti
+Binaria: posizione -1, 3 confronti
 ```
 
-hint: Bubble: `for (int giro = 0; giro < v.length - 1; giro++) { boolean scambiato = false; for (int j = 0; j < v.length - 1 - giro; j++) { c++; if (v[j] > v[j + 1]) { …scambia…; scambiato = true; } } if (!scambiato) break; }`
-hint: Selezione: due cicli, `for (int j = i + 1; j < v.length; j++) { c++; if (v[j] < v[min]) min = j; }`. Fa sempre n·(n-1)/2 confronti, anche su un array già ordinato.
+hint: Copia i due metodi delle spiegazioni, `cercaSequenziale` e `cercaBinaria`, con il campo static `confronti`. Rimetti `confronti = 0` prima di ogni ricerca.
+hint: Dopo ogni ricerca stampa con `"Sequenziale: posizione " + pos + ", " + confronti + " confronti"`.
 
 ```java solution
-import java.util.Arrays;
 import java.util.Scanner;
 
 public class Main {
-    static long bubble(int[] v) {
-        long c = 0;
-        for (int giro = 0; giro < v.length - 1; giro++) {
-            boolean scambiato = false;
-            for (int j = 0; j < v.length - 1 - giro; j++) {
-                c++;
-                if (v[j] > v[j + 1]) {
-                    int t = v[j];
-                    v[j] = v[j + 1];
-                    v[j + 1] = t;
-                    scambiato = true;
-                }
-            }
-            if (!scambiato) break;
+    static int confronti;
+
+    static int cercaSequenziale(int[] v, int x) {
+        for (int i = 0; i < v.length; i++) {
+            confronti++;
+            if (v[i] == x) return i;
         }
-        return c;
+        return -1;
     }
 
-    static long selezione(int[] v) {
-        long c = 0;
-        for (int i = 0; i < v.length - 1; i++) {
-            int min = i;
-            for (int j = i + 1; j < v.length; j++) {
-                c++;
-                if (v[j] < v[min]) min = j;
-            }
-            int t = v[i];
-            v[i] = v[min];
-            v[min] = t;
+    static int cercaBinaria(int[] v, int x) {
+        int sx = 0, dx = v.length - 1;
+        while (sx <= dx) {
+            int m = (sx + dx) / 2;
+            confronti++;
+            if (v[m] == x) return m;
+            if (v[m] < x) sx = m + 1; else dx = m - 1;
         }
-        return c;
+        return -1;
     }
 
     public static void main(String[] args) {
         Scanner in = new Scanner(System.in);
         int n = in.nextInt();
-        int[] a = new int[n];
-        for (int i = 0; i < n; i++) a[i] = in.nextInt();
-        int[] b = a.clone();
-        long cb = bubble(a);
-        long cs = selezione(b);
-        System.out.println(Arrays.toString(a));
-        System.out.println("Bubble: " + cb + " confronti");
-        System.out.println("Selezione: " + cs + " confronti");
+        int[] v = new int[n];
+        for (int i = 0; i < n; i++) v[i] = in.nextInt();
+        int x = in.nextInt();
+        confronti = 0;
+        int p = cercaSequenziale(v, x);
+        System.out.println("Sequenziale: posizione " + p + ", " + confronti + " confronti");
+        confronti = 0;
+        p = cercaBinaria(v, x);
+        System.out.println("Binaria: posizione " + p + ", " + confronti + " confronti");
     }
 }
 ```

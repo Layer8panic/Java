@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## Creare un'eccezione
-Quando una classe deve segnalare un errore del suo dominio, conviene una classe di eccezione con un nome che spiega il problema. Basta estendere `Exception` (checked) o `RuntimeException` (unchecked):
+Quando una classe deve segnalare un errore del suo dominio, conviene un'**eccezione personalizzata**, con un nome che spiega il problema. Per **lanciare** un'eccezione si usa `throw`. Basta estendere `Exception` (checked) o `RuntimeException` (unchecked):
 
 ```java run
 class SaldoInsufficienteException extends Exception {
@@ -74,7 +74,7 @@ Saldo: 20.0
 :::
 
 ## finally e try-with-resources
-Le risorse aperte (file, connessioni) vanno **sempre chiuse**, anche quando c'è un errore. Il blocco `finally` viene eseguito in ogni caso:
+Le risorse aperte (file, connessioni) vanno **sempre chiuse**, anche quando c'è un errore. Il **blocco finally** viene eseguito in ogni caso:
 
 ```java
 BufferedReader r = null;
@@ -90,7 +90,7 @@ try {
 }
 ```
 
-Scomodo, vero? Dal Java 7 c'è il **try-with-resources**: le risorse dichiarate tra parentesi dopo `try` vengono chiuse **automaticamente**, in ordine inverso, alla fine del blocco.
+Scomodo, vero? Dal Java 7 c'è il **try con risorse** (*try-with-resources*), che funziona con ogni **risorsa chiudibile**, cioè ogni classe che implementa `AutoCloseable`: le risorse dichiarate tra parentesi dopo `try` vengono chiuse **automaticamente**, in ordine inverso, alla fine del blocco.
 
 ```java run
 import java.io.*;

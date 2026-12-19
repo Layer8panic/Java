@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## I caratteri sono numeri
-Un `char` contiene un singolo carattere, ma per il computer è un **numero**: il suo codice **Unicode**. Per le lettere inglesi e le cifre coincide con il vecchio codice ASCII: `'A'` vale 65, `'a'` vale 97, `'0'` vale 48.
+Un `char` contiene un singolo carattere, ma per il computer è un **numero**: il suo **codice Unicode**. Per le lettere inglesi e le cifre coincide con la vecchia **tabella ASCII**: `'A'` vale 65, `'a'` vale 97, `'0'` vale 48.
 
 ```java run
 public class Main {
@@ -73,7 +73,7 @@ Vocali: 7, cifre: 6
 > Trucco: `"aeiou".indexOf(c) >= 0` è un modo compatto per chiedere «c è una vocale?».
 
 ## StringBuilder: costruire testi senza sprechi
-Siccome le String sono immutabili, ogni `s = s + "x"` dentro un ciclo crea una String **nuova** e butta la vecchia: con migliaia di giri diventa lentissimo. Per costruire un testo pezzo per pezzo si usa **`StringBuilder`**, un testo **modificabile**:
+Siccome le String sono immutabili, ogni **concatenazione** `s = s + "x"` dentro un ciclo crea una String **nuova** e butta la vecchia: con migliaia di giri diventa lentissimo. Per costruire un testo pezzo per pezzo si usa **`StringBuilder`**, un testo **modificabile**:
 
 ```java run
 public class Main {

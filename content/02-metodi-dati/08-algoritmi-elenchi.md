@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## Gli schemi classici
-Quasi tutti i problemi sugli elenchi si risolvono combinando pochi schemi. Scriverli a mano almeno una volta è il modo migliore per capirli:
+Un **algoritmo** è una sequenza precisa di passi che risolve un problema. Quasi tutti i problemi sugli elenchi si risolvono combinando pochi schemi: l'**accumulatore** (una variabile che raccoglie somme e conteggi), il massimo, la **ricerca lineare** (guardare gli elementi uno per uno finché trovi quello che cerchi). Scriverli a mano almeno una volta è il modo migliore per capirli:
 
 ```java run
 public class Main {
@@ -109,7 +109,7 @@ expect: [Zoe, Luca, Ada]
 :::
 
 ## Ordinare a mano: il bubble sort
-Come funziona un ordinamento? Il più semplice: confronta gli elementi vicini e scambiali se sono in ordine sbagliato; ripeti finché serve. I più grandi «salgono» in fondo come bolle.
+Come funziona un **ordinamento**? Il più semplice è l'**ordinamento a bolle** (*bubble sort*): confronta gli elementi vicini e fai uno **scambio** se sono in ordine sbagliato; ripeti finché serve. I più grandi «salgono» in fondo come bolle.
 
 ```java run
 import java.util.Arrays;

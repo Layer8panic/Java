@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## Stesso nome, parametri diversi
-In Java due metodi possono avere **lo stesso nome** se hanno parametri **diversi** (nel numero o nel tipo). Si chiama **overloading** (sovraccarico): il compilatore sceglie la versione giusta guardando gli argomenti.
+In Java due metodi possono avere **lo stesso nome** se hanno parametri **diversi** (nel numero o nel tipo). Si chiama **overloading** (sovraccarico): il compilatore sceglie la versione giusta guardando gli argomenti: è la **risoluzione del sovraccarico**.
 
 ```java run
 public class Main {
@@ -51,7 +51,7 @@ Lo usi da sempre: `System.out.println` ha una versione per `int`, una per `doubl
 :::
 
 ## Valori «di default» con l'overloading
-Java non ha gli argomenti con valore predefinito di altri linguaggi. Si ottiene lo stesso effetto con un overload che chiama l'altro:
+Java non ha gli argomenti con **valore di default** di altri linguaggi. Si ottiene lo stesso effetto con un overload che chiama l'altro:
 
 ```java run
 public class Main {
@@ -83,7 +83,7 @@ public class Main {
 ```
 
 ## Un numero variabile di argomenti
-Con i tre puntini `...` un metodo accetta **quanti argomenti vuoi** dello stesso tipo (si chiamano *varargs*). Dentro il metodo arrivano come un **array**, che scorrerai con un `for`:
+Con i tre puntini `...` un metodo accetta **quanti argomenti vuoi** dello stesso tipo (si chiamano **argomenti variabili**, in inglese *varargs*). Dentro il metodo arrivano come un **array**, che scorrerai con un `for`:
 
 ```java run
 public class Main {

@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## Overriding: stesso metodo, comportamento diverso
-Una sottoclasse può **sovrascrivere** (*override*) un metodo ereditato, riscrivendolo con la stessa firma. Con `super.metodo()` può comunque usare la versione della superclasse:
+Una sottoclasse può **sovrascrivere** (*override*) un metodo ereditato (in italiano si dice anche **ridefinizione**), riscrivendolo con la stessa firma. Con `super.metodo()` può comunque usare la versione della superclasse:
 
 ```java run
 class Dipendente {
@@ -87,7 +87,7 @@ Per questo si parla di due tipi di **collegamento** (*binding*) tra una chiamata
 - **collegamento dinamico** (*late binding*): deciso durante l'esecuzione guardando l'oggetto reale; vale per i metodi sovrascritti. È il cuore del polimorfismo.
 
 ## Casting tra classi e instanceof
-Una variabile della superclasse può contenere un oggetto della sottoclasse (*upcasting*, automatico). Per usare i metodi specifici della sottoclasse serve un *downcasting* esplicito, controllato prima con `instanceof`:
+Una variabile della superclasse può contenere un oggetto della sottoclasse (*upcasting*, automatico). Per usare i metodi specifici della sottoclasse serve una **conversione verso il basso** (*downcasting*) esplicita, preceduta da un **controllo del tipo** con `instanceof`:
 
 ```java run
 class Animale {

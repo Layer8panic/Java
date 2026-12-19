@@ -6,7 +6,7 @@ minutes: 25
 ---
 
 ## Nodi e riferimenti
-In un array gli elementi stanno uno accanto all'altro. In una **lista concatenata** (*linked list*) ogni elemento è un **nodo** separato nello heap che contiene il dato e il **riferimento al nodo successivo**. L'ultimo nodo punta a `null`.
+In un array gli elementi stanno uno accanto all'altro. In una **lista concatenata** (*linked list*) ogni elemento è un **nodo** separato nello heap che contiene il dato e il **riferimento al nodo successivo**. L'ultimo nodo punta a `null`. Visitare tutti i nodi seguendo i riferimenti si chiama **attraversamento**.
 
 ```text
  testa

@@ -16,37 +16,36 @@
   ],
   "modules": [
     {
-      "t": "Interfacce e componenti",
+      "t": "Finestre e componenti",
       "icon": "🪟",
-      "badge": "Arredatore di finestre",
+      "badge": "Costruttore di finestre",
       "files": [
-        "00-interfaccia-utente.md",
         "01-gui.md",
-        "01b-netbeans.md",
         "02-componenti.md",
-        "03-layout.md"
+        "03-layout.md",
+        "04-eventi.md",
+        "05-mouse-tastiera.md"
       ]
     },
     {
-      "t": "Gli eventi",
-      "icon": "🖱️",
-      "badge": "Ascoltatore",
+      "t": "Dialoghi, menu e dati",
+      "icon": "🗂️",
+      "badge": "Progettista di interfacce",
       "files": [
-        "04-eventi.md",
-        "05-mouse-tastiera.md",
         "05b-dialoghi.md",
         "05c-menu.md",
+        "05d-liste-alberi.md",
+        "05e-drag-drop.md",
         "06-mvc.md"
       ]
     },
     {
-      "t": "Liste, grafica e progetto",
+      "t": "Grafica, strumenti e progetto",
       "icon": "🎨",
-      "badge": "Designer di interfacce",
+      "badge": "Sviluppatore desktop",
       "files": [
-        "05d-liste-alberi.md",
-        "05e-drag-drop.md",
         "07-grafica.md",
+        "01b-netbeans.md",
         "08-javafx.md",
         "09-progetto-convertitore.md"
       ]

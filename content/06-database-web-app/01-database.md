@@ -19,21 +19,16 @@ I file vanno bene per pochi dati. Quando i dati sono tanti, condivisi da più ut
 └────┴────────┴────────┴───────┘
 ```
 
-| SQL | Che cosa fa |
-|---|---|
-| `SELECT nome, media FROM studenti WHERE classe = '4A' ORDER BY media DESC` | legge righe |
-| `INSERT INTO studenti (nome, classe, media) VALUES ('Luca', '4B', 7.4)` | aggiunge una riga |
-| `UPDATE studenti SET media = 7.0 WHERE id = 2` | modifica |
-| `DELETE FROM studenti WHERE id = 3` | cancella |
-
-### Richiami di SQL
-Un database relazionale è fatto di più tabelle **collegate**. Ogni riga ha una **chiave primaria** (*primary key*) che la identifica; una **chiave esterna** (*foreign key*) in un'altra tabella punta a quella riga.
+I comandi SQL si dividono in due famiglie. Quelli che cambiano i dati: `INSERT` aggiunge una riga, `UPDATE` la modifica, `DELETE` la cancella. E l'**interrogazione**, `SELECT`, che li legge:
 
 ```sql
-CREATE TABLE classi (
-    sigla   VARCHAR(5) PRIMARY KEY,
-    aula    VARCHAR(10)
-);
+SELECT nome, media FROM studenti WHERE classe = '4A' ORDER BY media DESC;
+```
+
+### Richiami di SQL
+Un database relazionale è fatto di più tabelle **collegate**. Ogni riga ha una **chiave primaria** (*primary key*) che la identifica; una **chiave esterna** (*foreign key*) in un'altra tabella punta a quella riga. Per leggere insieme i dati di due tabelle collegate si usa la **congiunzione**, `JOIN`; per fare conti su gruppi di righe, le funzioni come `COUNT` e `AVG` con `GROUP BY`.
+
+```sql
 CREATE TABLE studenti (
     id      INTEGER PRIMARY KEY AUTOINCREMENT,
     nome    VARCHAR(40) NOT NULL,
@@ -41,23 +36,11 @@ CREATE TABLE studenti (
     media   REAL
 );
 
--- congiunzione (JOIN): i dati di due tabelle collegate
 SELECT s.nome, c.aula FROM studenti s JOIN classi c ON s.classe = c.sigla;
 
--- funzioni di aggregazione e raggruppamento
 SELECT classe, COUNT(*) AS quanti, AVG(media) AS media_classe
-FROM studenti
-GROUP BY classe
-HAVING COUNT(*) >= 2
-ORDER BY media_classe DESC;
+FROM studenti GROUP BY classe ORDER BY media_classe DESC;
 ```
-
-| Gruppo | Comandi | A che cosa servono |
-|---|---|---|
-| DDL (definizione) | `CREATE`, `ALTER`, `DROP` | creare e modificare la struttura delle tabelle |
-| DML (manipolazione) | `INSERT`, `UPDATE`, `DELETE` | cambiare i dati |
-| interrogazione | `SELECT` con `WHERE`, `JOIN`, `GROUP BY`, `HAVING`, `ORDER BY` | leggere i dati |
-| funzioni di aggregazione | `COUNT`, `SUM`, `AVG`, `MIN`, `MAX` | calcolare un valore su più righe |
 
 :::lessico
 - **DBMS** (Database Management System): il programma che conserva i dati, ne garantisce la coerenza e risponde alle interrogazioni SQL.

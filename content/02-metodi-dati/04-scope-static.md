@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## Lo scope: dove esiste una variabile
-Ogni variabile esiste solo nel **blocco** (tra graffe) in cui è dichiarata, a partire dalla riga della dichiarazione. Questa zona si chiama **scope**.
+Ogni variabile esiste solo nel **blocco** (tra graffe) in cui è dichiarata, a partire dalla riga della dichiarazione. Questa zona si chiama **scope**, in italiano **visibilità**. Una variabile dichiarata dentro un metodo è una **variabile locale**: nasce alla dichiarazione e sparisce quando il blocco finisce. Il tempo in cui esiste è la sua **durata**.
 
 ```java run
 public class Main {
@@ -50,7 +50,7 @@ in main: 1
 :::
 
 ## I campi static: variabili della classe
-A volte un dato deve essere condiviso da più metodi e **durare** per tutto il programma, per esempio un contatore. Si dichiara **dentro la classe ma fuori dai metodi**, con `static`: si chiama **campo**.
+A volte un dato deve essere condiviso da più metodi e **durare** per tutto il programma, per esempio un contatore. Si dichiara **dentro la classe ma fuori dai metodi**, con `static`: si chiama **campo**, e con static è un **campo statico**. Se una variabile locale ha lo stesso nome di un campo, dentro il metodo nasconde il campo: è l'**oscuramento**, una fonte classica di errori.
 
 ```java run
 public class Main {

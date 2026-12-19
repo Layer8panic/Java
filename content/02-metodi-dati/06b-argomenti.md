@@ -39,7 +39,7 @@ expect: Argomenti ricevuti: 0
 :::
 
 ## Controllare gli argomenti
-Un programma serio controlla sempre quanti argomenti ha ricevuto, e li converte gestendo gli errori:
+Un programma serio controlla sempre quanti argomenti ha ricevuto e li converte gestendo gli errori. Se mancano, stampa un **messaggio di utilizzo** che spiega come avviarlo, e termina con `System.exit(1)`: quel numero è il **codice di uscita**, 0 se tutto è andato bene, diverso da 0 in caso di errore.
 
 ```java run
 public class Main {

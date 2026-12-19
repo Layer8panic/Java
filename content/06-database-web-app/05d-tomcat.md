@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## Installare Tomcat
-**Apache Tomcat** è il server più usato per servlet e JSP. Si scarica da `tomcat.apache.org` come archivio zip: basta estrarlo, serve solo un JDK installato (la variabile `JAVA_HOME` deve puntare alla sua cartella).
+**Apache Tomcat** è il **servlet container** più usato, il server che fa girare servlet e JSP. Si scarica da `tomcat.apache.org` come archivio zip: basta estrarlo, serve solo un JDK installato (la variabile `JAVA_HOME` deve puntare alla sua cartella).
 
 | Cartella | Che cosa contiene |
 |---|---|
@@ -14,7 +14,7 @@ minutes: 20
 | `conf/` | la configurazione: `server.xml` (porta, di solito 8080), `tomcat-users.xml` (utenti del pannello di gestione), `web.xml` comune |
 | `lib/` | le librerie del server, tra cui `servlet-api.jar` e `jsp-api.jar` |
 | `webapps/` | le applicazioni pubblicate: ogni sottocartella o file `.war` è un'applicazione |
-| `logs/` | i registri, da leggere quando qualcosa non parte (`catalina.out`, `localhost.….log`) |
+| `logs/` | i **file di log**, i registri, da leggere quando qualcosa non parte (`catalina.out`, `localhost.….log`) |
 | `work/` | le servlet generate dalle JSP |
 
 Avviato Tomcat, `http://localhost:8080/` mostra la pagina di benvenuto. Se la porta 8080 è già occupata da un altro programma, Tomcat non parte: la si cambia in `conf/server.xml`.
@@ -43,7 +43,7 @@ webapps/scuola/
         └── mysql-connector-j.jar
 ```
 
-Il file **`web.xml`** (descrittore di deployment) dice a Tomcat quali servlet esistono e a quali URL rispondono. Con le annotazioni `@WebServlet` non è più obbligatorio, ma si usa ancora per la pagina iniziale, le pagine d'errore, i parametri e la durata delle sessioni.
+Il file **`web.xml`** (descrittore di deployment) dice a Tomcat quali servlet esistono e a quali URL rispondono: ogni associazione tra percorso e servlet è una **mappatura**. Con le annotazioni `@WebServlet` non è più obbligatorio, ma si usa ancora per la pagina iniziale, le pagine d'errore, i parametri e la durata delle sessioni.
 
 ```xml
 <web-app xmlns="https://jakarta.ee/xml/ns/jakartaee" version="6.0">
@@ -83,10 +83,10 @@ Le classi `jakarta.servlet` non sono nel JDK: per compilare a mano bisogna aggiu
 javac -cp /percorso/tomcat/lib/servlet-api.jar -d webapps/scuola/WEB-INF/classes src/it/scuola/VotiServlet.java
 ```
 
-Per pubblicare ci sono due strade:
+La **pubblicazione** (*deploy*) si fa in due modi:
 
 1. copiare la cartella dell'applicazione dentro `webapps/` (comodo in sviluppo);
-2. preparare un **file WAR** (*Web ARchive*), cioè uno zip con la struttura vista sopra, e copiarlo in `webapps/`: Tomcat lo estrae e avvia l'applicazione da solo. Si crea con `jar -cvf scuola.war -C webapps/scuola .` oppure con il pulsante *Build* dell'ambiente di sviluppo.
+2. preparare un **archivio WAR** (*Web ARchive*), cioè uno zip con la struttura vista sopra, e copiarlo in `webapps/`: Tomcat lo estrae e avvia l'applicazione da solo. Si crea con `jar -cvf scuola.war -C webapps/scuola .` oppure con il pulsante *Build* dell'ambiente di sviluppo.
 
 Il WAR si può anche caricare dal pannello **Manager** (`http://localhost:8080/manager/html`), che permette di avviare, fermare e rimuovere le applicazioni; per entrarci serve un utente con ruolo `manager-gui` in `conf/tomcat-users.xml`.
 

@@ -14,7 +14,7 @@ s.eta = -40;          // nessuno lo impedisce
 s.media = 47.5;
 ```
 
-L'**information hiding** (mascheramento dell'informazione) risolve il problema: gli attributi si dichiarano `private`, cioè visibili **solo dentro la classe**, e si offrono dei metodi pubblici che li leggono e li modificano **controllando** i valori.
+L'**information hiding**, in italiano **occultamento delle informazioni**, risolve il problema: gli attributi si dichiarano `private` (`private` e `public` sono **modificatori di accesso**), cioè visibili **solo dentro la classe**, e si offrono dei metodi pubblici che li leggono e li modificano **controllando** i valori.
 
 | Modificatore | Chi lo vede |
 |---|---|
@@ -24,7 +24,7 @@ L'**information hiding** (mascheramento dell'informazione) risolve il problema: 
 | `public` | tutti |
 
 ## Getter e setter
-Per convenzione i metodi di lettura si chiamano `getNome()` (o `isAttivo()` per i boolean) e quelli di modifica `setNome(…)`:
+Per convenzione i metodi di lettura si chiamano `getNome()` (o `isAttivo()` per i boolean) e quelli di modifica `setNome(…)`. In inglese sono getter e setter; in italiano metodo di lettura e **metodo di modifica**:
 
 ```java run
 class Conto {
@@ -84,7 +84,7 @@ Il saldo non ha un `setSaldo`: si può cambiare **solo** con versamenti e prelie
 :::
 
 ## L'interfaccia della classe
-L'insieme dei metodi pubblici è l'**interfaccia** della classe: è tutto ciò che chi la usa deve conoscere. Il resto (attributi privati, metodi di supporto privati) è dettaglio interno che si può cambiare senza disturbare nessuno. Vantaggi:
+L'insieme dei metodi pubblici è l'**interfaccia pubblica** della classe: è tutto ciò che chi la usa deve conoscere. Il resto (attributi privati, metodi di supporto privati) è dettaglio interno che si può cambiare senza disturbare nessuno. Vantaggi:
 
 - **dati sempre validi**, perché ogni modifica passa da un controllo;
 - **manutenzione** più semplice: puoi cambiare l'implementazione mantenendo l'interfaccia;
@@ -98,7 +98,6 @@ expect: false 70.0
 :::lessico
 - **Occultamento delle informazioni** (information hiding): il principio che nasconde i dati interni di un oggetto e li rende accessibili solo con metodi controllati.
 - **Modificatore di accesso** (access modifier): la parola chiave, come private o public, che stabilisce chi può usare un membro.
-- **Metodo di lettura** (getter): il metodo che restituisce il valore di un attributo privato.
 - **Metodo di modifica** (setter): il metodo che cambia il valore di un attributo privato controllando che sia valido.
 - **Interfaccia pubblica** (public interface): l'insieme dei metodi pubblici con cui gli altri usano la classe.
 :::
