@@ -67,25 +67,6 @@ I tag più usati:
 
 > La prima frase del commento è il riassunto che compare negli elenchi: falla breve e chiara.
 
-:::quiz
-? Quale commento viene usato da javadoc?
-- `// commento`
-- `/* commento */`
-+ `/** commento */`
-> Solo i commenti che iniziano con /** sono documentazione.
-:::
-
-## Generare la documentazione
-Sul tuo computer, dalla cartella dei sorgenti:
-
-```text
-javadoc -d doc Conto.java
-```
-
-crea la cartella `doc` con `index.html`: aprila nel browser e troverai la pagina della classe con i metodi pubblici descritti. Gli IDE (IntelliJ IDEA, NetBeans, Eclipse) mostrano questi commenti anche come suggerimenti mentre scrivi.
-
-> Documenta ciò che serve a **usare** la classe (cosa fa, cosa riceve, cosa restituisce, quando fallisce), non come è fatta dentro: quello lo dicono il codice e i commenti normali.
-
 :::run
 Premi **▶ Prova nell'editor** e aggiungi un metodo documentato `preleva` con `@param` e `@return` che preleva solo se c'è abbastanza saldo; in `main` preleva 20 e stampa il saldo.
 expect: 30.0
@@ -147,6 +128,25 @@ public class Main {
     }
 }
 ```
+:::
+
+## Generare la documentazione
+Sul tuo computer, dalla cartella dei sorgenti:
+
+```text
+javadoc -d doc Conto.java
+```
+
+crea la cartella `doc` con `index.html`: aprila nel browser e troverai la pagina della classe con i metodi pubblici descritti. Gli IDE (IntelliJ IDEA, NetBeans, Eclipse) mostrano questi commenti anche come suggerimenti mentre scrivi.
+
+> Documenta ciò che serve a **usare** la classe (cosa fa, cosa riceve, cosa restituisce, quando fallisce), non come è fatta dentro: quello lo dicono il codice e i commenti normali.
+
+:::quiz
+? Quale commento viene usato da javadoc?
+- `// commento`
+- `/* commento */`
++ `/** commento */`
+> Solo i commenti che iniziano con /** sono documentazione.
 :::
 
 :::lessico

@@ -15,10 +15,7 @@ In Java ogni classe che non dichiara `extends` estende automaticamente **`Object
 | `hashCode()` | un numero legato all'oggetto, usato da HashMap e HashSet |
 | `getClass()` | la classe dell'oggetto |
 
-Queste versioni di base servono a poco: di solito si **sovrascrivono** (*override*) con una versione adatta alla classe.
-
-## toString
-`println` e la concatenazione con `+` chiamano automaticamente `toString()`. Sovrascriverlo rende gli oggetti stampabili:
+Queste versioni di base servono a poco: di solito si **sovrascrivono** (*override*), cioè si riscrivono in una versione adatta alla classe. Il primo da sovrascrivere è `toString()`, perché `println` e la concatenazione con `+` lo chiamano da soli:
 
 ```java run
 class Punto {
@@ -48,8 +45,28 @@ Il punto è (3, -1)
 > `@Override` è un'**annotazione**: dice al compilatore «sto sovrascrivendo un metodo della superclasse». Se sbagli nome o parametri (per esempio `tostring`), javac segnala l'errore invece di creare per sbaglio un metodo nuovo. Usala sempre.
 
 :::run
-Premi **▶ Prova nell'editor**, cancella il metodo `toString` (con la sua annotazione) ed esegui: compare il testo di base, `Punto@…`. Poi rimettilo e riesegui.
-expect: (3, -1)
+Premi **▶ Prova nell'editor**, cancella il metodo `toString` (con la sua annotazione) ed esegui: compare il testo di base, `Punto@…`. Poi riscrivilo tu, in modo che lo stesso punto si stampi come `Punto(3, -1)`.
+expect: Il punto è Punto(3, -1)
+
+```java solution
+class Punto {
+    private final int x, y;
+    Punto(int x, int y) { this.x = x; this.y = y; }
+
+    @Override
+    public String toString() {
+        return "Punto(" + x + ", " + y + ")";
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Punto p = new Punto(3, -1);
+        System.out.println(p);
+        System.out.println("Il punto è " + p);
+    }
+}
+```
 :::
 
 ## equals e hashCode
@@ -152,8 +169,8 @@ final class Fattura extends Documento {    // nessuno può estendere Fattura
 
 public class Main {
     public static void main(String[] args) {
-        Documento d = new Fattura("2026-15");
-        System.out.println(d.intestazione() + ": " + d.contenuto());
+        Fattura f = new Fattura("2026-15");
+        System.out.println(f.intestazione() + ": " + f.contenuto());
     }
 }
 ```

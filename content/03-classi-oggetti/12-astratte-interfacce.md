@@ -112,42 +112,52 @@ Fattura Bianchi: 61.00
 > Le interfacce sono ovunque nella libreria di Java: `Comparable` (oggetti ordinabili), `Runnable` (codice da eseguire), `ActionListener` (risposta a un clic, nel Corso 5).
 
 :::run
-Premi **▶ Prova nell'editor** sul primo esempio e aggiungi una classe `Cerchio extends Forma` con raggio 1; mettila nell'array.
-expect: Cerchio di area 3.14
+Premi **▶ Prova nell'editor** e aggiungi una terza spesa: la classe `Abbonamento`, che implementa `Pagabile` e ha un prezzo mensile e un numero di mesi. Metti nell'array un abbonamento da 10 euro per 3 mesi.
+expect: Da pagare: 1652.00
 
 ```java solution
-abstract class Forma {
-    abstract double area();
+interface Pagabile {
+    double importo();
+}
 
-    String descrizione() {
-        return String.format("%s di area %.2f", getClass().getSimpleName(), area());
+interface Stampabile {
+    String riga();
+    default void stampa() {
+        System.out.println(riga());
     }
 }
 
-class Quadrato extends Forma {
-    private final double lato;
-    Quadrato(double lato) { this.lato = lato; }
-    @Override double area() { return lato * lato; }
+class Fattura implements Pagabile, Stampabile {
+    private final String cliente;
+    private final double totale;
+    Fattura(String cliente, double totale) { this.cliente = cliente; this.totale = totale; }
+
+    public double importo() { return totale * 1.22; }
+    public String riga() { return String.format("Fattura %s: %.2f", cliente, importo()); }
 }
 
-class Triangolo extends Forma {
-    private final double base, altezza;
-    Triangolo(double b, double h) { base = b; altezza = h; }
-    @Override double area() { return base * altezza / 2; }
+class Stipendio implements Pagabile {
+    private final double netto;
+    Stipendio(double netto) { this.netto = netto; }
+    public double importo() { return netto; }
 }
 
-class Cerchio extends Forma {
-    private final double raggio;
-    Cerchio(double r) { raggio = r; }
-    @Override double area() { return Math.PI * raggio * raggio; }
+class Abbonamento implements Pagabile {
+    private final double alMese;
+    private final int mesi;
+    Abbonamento(double alMese, int mesi) { this.alMese = alMese; this.mesi = mesi; }
+    public double importo() { return alMese * mesi; }
 }
 
 public class Main {
     public static void main(String[] args) {
-        Forma[] f = { new Quadrato(3), new Triangolo(4, 5), new Cerchio(1) };
-        for (Forma x : f) {
-            System.out.println(x.descrizione());
+        Pagabile[] uscite = { new Fattura("Rossi", 100), new Stipendio(1500), new Abbonamento(10, 3) };
+        double tot = 0;
+        for (Pagabile p : uscite) {
+            tot += p.importo();
         }
+        System.out.printf("Da pagare: %.2f%n", tot);
+        new Fattura("Bianchi", 50).stampa();
     }
 }
 ```

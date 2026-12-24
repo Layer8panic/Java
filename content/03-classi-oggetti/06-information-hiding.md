@@ -14,7 +14,7 @@ s.eta = -40;          // nessuno lo impedisce
 s.media = 47.5;
 ```
 
-L'**information hiding**, in italiano **occultamento delle informazioni**, risolve il problema: gli attributi si dichiarano `private` (`private` e `public` sono **modificatori di accesso**), cioè visibili **solo dentro la classe**, e si offrono dei metodi pubblici che li leggono e li modificano **controllando** i valori.
+L'**information hiding**, in italiano **occultamento delle informazioni**, risolve il problema. Gli attributi si dichiarano `private`, cioè visibili **solo dentro la classe**, e si offrono dei metodi pubblici che li leggono e li modificano **controllando** i valori. Le parole che decidono chi vede che cosa si chiamano **modificatori di accesso**:
 
 | Modificatore | Chi lo vede |
 |---|---|
@@ -22,6 +22,14 @@ L'**information hiding**, in italiano **occultamento delle informazioni**, risol
 | (nessuno) | le classi dello stesso package |
 | `protected` | package e sottoclassi |
 | `public` | tutti |
+
+:::quiz
+? L'attributo `eta` di `Studente` è `private`. Che cosa succede se in `main` scrivi `s.eta = -40;`?
+- Il programma parte e si ferma su quella riga
++ Il programma non si compila: `eta` è visibile solo dentro `Studente`
+- L'età diventa 0
+> Il controllo lo fa javac, prima ancora di eseguire. Per cambiare l'età si passa da un metodo pubblico, che può rifiutare i valori assurdi.
+:::
 
 ## Getter e setter
 Per convenzione i metodi di lettura si chiamano `getNome()` (o `isAttivo()` per i boolean) e quelli di modifica `setNome(…)`. In inglese sono getter e setter; in italiano metodo di lettura e **metodo di modifica**:
@@ -76,8 +84,50 @@ false 70.0
 Il saldo non ha un `setSaldo`: si può cambiare **solo** con versamenti e prelievi controllati. Questa è la forza dell'information hiding: la classe decide quali operazioni sono permesse.
 
 :::run
-Premi **▶ Prova nell'editor**, togli `//` davanti a `c.saldo = 1000000;` ed esegui: il compilatore rifiuta il programma, perché `saldo` è `private`. Poi rimetti il commento e riesegui.
-expect: false 70.0
+Premi **▶ Prova nell'editor**, togli `//` davanti a `c.saldo = 1000000;` ed esegui: il compilatore rifiuta il programma. Rimetti il commento e, sotto, versa 50 euro nel modo giusto, stampando come nelle righe sopra l'esito e il saldo.
+expect: true 120.0
+
+```java solution
+class Conto {
+    private String intestatario;
+    private double saldo;
+
+    public Conto(String intestatario) {
+        this.intestatario = intestatario;
+    }
+
+    public String getIntestatario() { return intestatario; }
+    public double getSaldo() { return saldo; }
+
+    public boolean versa(double importo) {
+        if (importo <= 0) {
+            return false;
+        }
+        saldo += importo;
+        return true;
+    }
+
+    public boolean preleva(double importo) {
+        if (importo <= 0 || importo > saldo) {
+            return false;
+        }
+        saldo -= importo;
+        return true;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Conto c = new Conto("Ada");
+        c.versa(100);
+        System.out.println(c.preleva(30) + " " + c.getSaldo());
+        System.out.println(c.preleva(500) + " " + c.getSaldo());
+        System.out.println(c.versa(-20) + " " + c.getSaldo());
+        // c.saldo = 1000000;
+        System.out.println(c.versa(50) + " " + c.getSaldo());
+    }
+}
+```
 :::
 
 ## L'interfaccia della classe

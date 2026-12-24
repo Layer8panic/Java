@@ -52,6 +52,14 @@ Il più caro: Zaino
 
 Quando il numero di oggetti cambia, si usa `ArrayList<Prodotto>`, esattamente come hai fatto con le String.
 
+:::quiz
+? `Prodotto[] v = new Prodotto[5];` Quanti oggetti Prodotto esistono dopo questa riga?
++ Nessuno: ci sono 5 riferimenti null
+- 5
+- 1
+> L'array contiene riferimenti; gli oggetti vanno creati uno per uno con new.
+:::
+
 ## Dividere i compiti tra classi
 Un programma a oggetti ben progettato ha classi diverse con responsabilità diverse, che lavorano insieme chiamandosi i metodi: la **collaborazione tra classi**. Per esempio una **classe contenitore** `Carrello` che **contiene** dei prodotti e sa calcolare il totale: è una relazione di **composizione** («ha un»).
 
@@ -98,17 +106,9 @@ public class Main {
 
 > `final` su un attributo vuol dire che, una volta impostato nel costruttore, non cambia più. Un oggetto con tutti gli attributi final si dice **immutabile**, come le String.
 
-:::quiz
-? `Prodotto[] v = new Prodotto[5];` Quanti oggetti Prodotto esistono dopo questa riga?
-+ Nessuno: ci sono 5 riferimenti null
-- 5
-- 1
-> L'array contiene riferimenti; gli oggetti vanno creati uno per uno con new.
-:::
-
 :::run
-Premi **▶ Prova nell'editor** sul secondo esempio e aggiungi al carrello un `new Prodotto("Gomma", 0.8)`.
-expect: 3 articoli, totale 22.3
+Premi **▶ Prova nell'editor** e dai al carrello un compito in più: il metodo `Prodotto piuCaro()`, che scorre le righe e restituisce il prodotto con il prezzo più alto. In `main` stampa `"Il più caro: "` e il suo nome.
+expect: Il più caro: Libro
 
 ```java solution
 import java.util.ArrayList;
@@ -134,6 +134,16 @@ class Carrello {
         return t;
     }
 
+    Prodotto piuCaro() {
+        Prodotto caro = righe.get(0);
+        for (Prodotto p : righe) {
+            if (p.getPrezzo() > caro.getPrezzo()) {
+                caro = p;
+            }
+        }
+        return caro;
+    }
+
     int quanti() { return righe.size(); }
 }
 
@@ -142,8 +152,8 @@ public class Main {
         Carrello c = new Carrello();
         c.aggiungi(new Prodotto("Libro", 18));
         c.aggiungi(new Prodotto("Penne", 3.5));
-        c.aggiungi(new Prodotto("Gomma", 0.8));
         System.out.println(c.quanti() + " articoli, totale " + c.totale());
+        System.out.println("Il più caro: " + c.piuCaro().getNome());
     }
 }
 ```

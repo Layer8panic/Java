@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## Overriding: stesso metodo, comportamento diverso
-Una sottoclasse può **sovrascrivere** (*override*) un metodo ereditato (in italiano si dice anche **ridefinizione**), riscrivendolo con la stessa firma. Con `super.metodo()` può comunque usare la versione della superclasse:
+Una sottoclasse può riscrivere un metodo ereditato, con la stessa firma: lo hai già fatto con `toString`. È la **ridefinizione** del metodo, in inglese *overriding*. Con `super.metodo()` si può comunque usare la versione della superclasse:
 
 ```java run
 class Dipendente {
@@ -86,6 +86,15 @@ Per questo si parla di due tipi di **collegamento** (*binding*) tra una chiamata
 - **collegamento statico** (*early binding*): deciso dal compilatore guardando i tipi degli argomenti; vale per l'overloading e per i metodi `static`, `private` e `final`;
 - **collegamento dinamico** (*late binding*): deciso durante l'esecuzione guardando l'oggetto reale; vale per i metodi sovrascritti. È il cuore del polimorfismo.
 
+:::quiz
+? `Strumento` ha il metodo `void suona()`. La sottoclasse `Chitarra` aggiunge `void suona(int volume)`. Che cos'è?
+- Overriding, perché è in una sottoclasse
+  ! Per ridefinire un metodo la firma deve essere identica, parametri compresi.
++ Overloading, perché i parametri sono diversi
+- Un errore: il nome è già usato
+> `Chitarra` si ritrova con due metodi `suona`: quello ereditato, senza parametri, e quello nuovo con il volume.
+:::
+
 ## Casting tra classi e instanceof
 Una variabile della superclasse può contenere un oggetto della sottoclasse (*upcasting*, automatico). Per usare i metodi specifici della sottoclasse serve una **conversione verso il basso** (*downcasting*) esplicita, preceduta da un **controllo del tipo** con `instanceof`:
 
@@ -127,7 +136,7 @@ Miao Rrrr
 >! Un cast sbagliato come `(Gatto) new Cane()` si compila ma durante l'esecuzione lancia `ClassCastException`. Per questo si controlla prima con `instanceof`.
 
 :::run
-Premi **▶ Prova nell'editor** sul secondo esempio e aggiungi una classe `Mucca` con il verso `Muu`; mettine una nello zoo.
+Premi **▶ Prova nell'editor** e aggiungi una classe `Mucca` con il verso `Muu`; mettine una nello zoo.
 expect: Muu
 
 ```java solution

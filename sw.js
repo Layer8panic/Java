@@ -14,7 +14,7 @@ const FILES = {
   'js/dizionario.js': 'e4d94b35c2a9648e',
   'js/content/c1.js': 'c2711e885bc8b293',
   'js/content/c2.js': 'e3880bf79c492c27',
-  'js/content/c3.js': 'c349a2a8bdf06e68',
+  'js/content/c3.js': '7238624722f5d6a9',
   'js/content/c4.js': 'da3b1314d7551d77',
   'js/content/c5.js': 'edb84d312189a4dd',
   'js/content/c6.js': '64c4c76f35827041',

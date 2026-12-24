@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## Package e import
-Le migliaia di classi della libreria standard sono organizzate in **package** (pacchetti), come cartelle. Per usare una classe di un altro package si scrive una **importazione**, `import java.util.Scanner;`, oppure il suo **nome completo**, `java.util.Scanner`, ogni volta:
+Le migliaia di classi della libreria standard sono organizzate in **package** (pacchetti), come cartelle. Per usare una classe di un altro package si scrive in cima al file un'**importazione**, `import java.util.Scanner;`. L'alternativa è usare ogni volta il **nome completo**, `java.util.Scanner`:
 
 | Package | Contiene |
 |---|---|
@@ -18,9 +18,19 @@ Le migliaia di classi della libreria standard sono organizzate in **package** (p
 | `java.sql` | accesso ai database (JDBC) |
 | `javax.swing`, `java.awt` | interfacce grafiche |
 
-Per usare una classe fuori da `java.lang` la si **importa**: `import java.util.Random;` oppure tutto il package con `import java.util.*;`. L'insieme dei metodi pubblici delle classi di una libreria si chiama **API** (*Application Programming Interface*): è la loro «interfaccia», nel senso che hai visto con l'information hiding.
+Con `import java.util.*;` si importano in un colpo solo tutte le classi di un package. L'insieme dei metodi pubblici delle classi di una **libreria** si chiama **API** (*Application Programming Interface*): è la loro «interfaccia», nel senso che hai visto con l'information hiding.
+
+:::quiz
+? Quale import serve per usare la classe `LocalDate`?
+- `import java.util.LocalDate;`
++ `import java.time.LocalDate;`
+- Nessuno, è in java.lang
+> Le date e gli orari stanno nel package java.time.
+:::
 
 ## Qualche classe utile
+Tre classi che userai spesso: `LocalDate` per le date, `ChronoUnit` per misurare il tempo tra due date, `Random` per i numeri casuali.
+
 ```java run
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -56,17 +66,6 @@ Dado: 3
 
 > In un programma vero si usa `LocalDate.now()` per la data di oggi e `new Random()` senza seme per numeri sempre diversi. Qui li fissiamo, così l'output non cambia.
 
-## Leggere la documentazione
-La documentazione ufficiale delle API (cerca «Java SE 25 API») è generata con javadoc, proprio come hai imparato. Per ogni classe trovi la descrizione, i costruttori e i metodi con parametri, valore restituito ed eccezioni. Saperla consultare è un'abilità fondamentale per un programmatore: nessuno conosce a memoria tutte le classi.
-
-:::quiz
-? Quale import serve per usare la classe `LocalDate`?
-- `import java.util.LocalDate;`
-+ `import java.time.LocalDate;`
-- Nessuno, è in java.lang
-> Le date e gli orari stanno nel package java.time.
-:::
-
 :::run
 Premi **▶ Prova nell'editor** e stampa anche il giorno della settimana della data di nascita con `nascita.getDayOfWeek()`.
 expect: SATURDAY
@@ -95,6 +94,18 @@ public class Main {
     }
 }
 ```
+:::
+
+## Leggere la documentazione
+La documentazione ufficiale delle API (cerca «Java SE 25 API») è generata con javadoc, proprio come hai imparato. Per ogni classe trovi la descrizione, i costruttori e i metodi con parametri, valore restituito ed eccezioni. Tienila sempre a portata di mano: nessuno conosce a memoria tutte le classi, nemmeno chi programma da vent'anni.
+
+:::quiz
+? Nella documentazione di `LocalDate` trovi `LocalDate plusWeeks(long weeksToAdd)`. Che cosa ti dice questa riga?
+- Che il metodo modifica la data e non restituisce niente
+  ! Il tipo scritto prima del nome è quello restituito: qui è `LocalDate`, non `void`.
++ Che riceve un numero di settimane e restituisce una data
+- Che bisogna passargli un'altra data
+> Tipo restituito, nome, parametri: la firma dice già quasi tutto quello che serve per usare il metodo.
 :::
 
 :::lessico

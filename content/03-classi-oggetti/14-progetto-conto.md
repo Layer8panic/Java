@@ -12,6 +12,16 @@ Costruirai la gestione dei conti di una piccola banca. Le classi che rappresenta
 - esistono due tipi di conto: il **conto corrente**, che permette uno **scoperto** fino a un fido (il saldo può andare sotto zero fino a `-fido`), e il **conto deposito**, che non permette di andare sotto zero ma matura un **interesse**;
 - ogni operazione rifiutata va segnalata.
 
+:::quiz
+? Un conto deposito ha 100 euro e arriva un prelievo da 150. Che cosa deve fare il programma?
+- Portare il saldo a -50
+  ! Andare sotto zero è permesso solo al conto corrente, ed entro il fido.
+- Prelevare i 100 euro che ci sono
++ Rifiutare il prelievo, segnalarlo e lasciare il saldo a 100
+> L'invariante del conto deposito è «mai sotto zero», e un'operazione rifiutata non deve cambiare niente.
+:::
+
+## Il codice di partenza
 Il progetto in classi (UML semplificato):
 
 ```text
@@ -26,7 +36,6 @@ ContoCorrente          ContoDeposito
                         + applicaInteressi()
 ```
 
-## Il codice di partenza
 La classe astratta raccoglie ciò che è comune; le sottoclassi decidono **quanto** si può prelevare. È il modello *template method*: `preleva` è scritto una volta e chiama un metodo che ogni sottoclasse definisce a modo suo.
 
 ```java run

@@ -48,12 +48,11 @@ Ada, 16 anni
 3B
 ```
 
-- `extends` dichiara la superclasse; `super(…)` è la **chiamata alla superclasse**;
-- la sottoclasse **eredita** attributi e metodi (non i costruttori);
-- `super(…)` chiama il costruttore della superclasse e deve essere la **prima** istruzione;
+- `extends` dichiara la superclasse: la sottoclasse **eredita** i suoi attributi e metodi (non i costruttori);
+- `super(…)` è la **chiamata alla superclasse**: esegue il suo costruttore e deve essere la **prima** istruzione;
 - `protected` rende un attributo visibile anche alle sottoclassi.
 
-> La relazione si legge «è un»: uno studente **è una** persona. Se la frase non ha senso (un motore è un'automobile?), l'ereditarietà è sbagliata: serve la composizione («ha un»).
+> Sottoclasse e superclasse sono legate dalla **relazione «è un»**: uno studente **è una** persona. Se la frase non ha senso (un motore è un'automobile?), l'ereditarietà è sbagliata: serve la composizione («ha un»).
 
 :::quiz
 ? Quale coppia descrive bene un'ereditarietà?
@@ -65,7 +64,7 @@ Ada, 16 anni
 :::
 
 ## Gerarchie e vantaggi
-Le classi formano una **gerarchia di classi**, ad albero. Tra sottoclasse e superclasse c'è una **relazione «è un»**: uno studente è una persona. Java ammette **ereditarietà singola**: ogni classe estende **una sola** superclasse (l'ereditarietà multipla, presente in altri linguaggi, in Java si ottiene in parte con le interfacce).
+Le classi formano una **gerarchia di classi**, ad albero. Java ammette **ereditarietà singola**: ogni classe estende **una sola** superclasse (l'ereditarietà multipla, presente in altri linguaggi, in Java si ottiene in parte con le interfacce).
 
 ```text
           Veicolo
@@ -114,53 +113,42 @@ Drin drin!
 ```
 
 :::run
-Premi **▶ Prova nell'editor** sul primo esempio e aggiungi una sottoclasse `Docente extends Persona` con l'attributo `materia`; crea un docente e stampa la sua descrizione.
-expect: Grace, 45 anni
+Premi **▶ Prova nell'editor** e aggiungi alla gerarchia un `Autobus`, che estende `Veicolo` e ha in più l'attributo `posti`. In `main` crea un autobus da 52 posti, fallo accelerare di 50 e stampa `Autobus: 52 posti a 50 km/h` usando i suoi attributi.
+expect: Autobus: 52 posti a 50 km/h
 
 ```java solution
-class Persona {
-    protected String nome;
-    protected int eta;
-
-    Persona(String nome, int eta) {
-        this.nome = nome;
-        this.eta = eta;
-    }
-
-    String descrizione() {
-        return nome + ", " + eta + " anni";
-    }
+class Veicolo {
+    protected int velocita;
+    void accelera(int quanto) { velocita += quanto; }
 }
 
-class Studente extends Persona {
-    private String classe;
-
-    Studente(String nome, int eta, String classe) {
-        super(nome, eta);
-        this.classe = classe;
-    }
-
-    String getClasse() { return classe; }
+class Bicicletta extends Veicolo {
+    void suona() { System.out.println("Drin drin!"); }
 }
 
-class Docente extends Persona {
-    private String materia;
+class Autobus extends Veicolo {
+    protected int posti;
+}
 
-    Docente(String nome, int eta, String materia) {
-        super(nome, eta);
-        this.materia = materia;
-    }
+class Automobile extends Veicolo {
+    protected int passeggeri;
+}
 
-    String getMateria() { return materia; }
+class Taxi extends Automobile {
+    double tariffa(int km) { return 3.0 + km * 1.2; }
 }
 
 public class Main {
     public static void main(String[] args) {
-        Studente s = new Studente("Ada", 16, "3B");
-        System.out.println(s.descrizione());
-        System.out.println(s.getClasse());
-        Docente d = new Docente("Grace", 45, "Informatica");
-        System.out.println(d.descrizione());
+        Taxi t = new Taxi();
+        t.accelera(40);
+        t.passeggeri = 2;
+        System.out.println(t.velocita + " km/h, " + t.passeggeri + " passeggeri, " + t.tariffa(10) + " euro");
+
+        Autobus a = new Autobus();
+        a.posti = 52;
+        a.accelera(50);
+        System.out.println("Autobus: " + a.posti + " posti a " + a.velocita + " km/h");
     }
 }
 ```

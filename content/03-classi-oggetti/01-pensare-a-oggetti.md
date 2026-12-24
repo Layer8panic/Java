@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## Il mondo è fatto di oggetti
-Fino a ora i tuoi programmi erano una sequenza di istruzioni e metodi che lavorano su variabili sparse. Quando un programma cresce, conviene organizzarlo come è organizzata la realtà. È l'idea della **programmazione orientata agli oggetti**: **oggetti** che hanno delle **caratteristiche** e sanno fare delle **azioni**.
+Fino a ora i tuoi programmi erano una sequenza di istruzioni e metodi che lavorano su variabili sparse. Quando un programma cresce, conviene organizzarlo come è organizzata la realtà: in **oggetti**, che hanno delle **caratteristiche** e sanno fare delle **azioni**. È l'idea della **programmazione orientata agli oggetti**.
 
 Pensa a un'automobile:
 
@@ -108,6 +108,15 @@ Mettere insieme in un'unica classe i dati e le operazioni che li riguardano si c
 - il codice è organizzato come il problema reale, quindi è più facile da capire;
 - una classe ben fatta si **riusa** in altri programmi;
 - chi usa l'oggetto non deve sapere come è fatto dentro: gli basta conoscere i suoi metodi (lo approfondirai nella lezione sull'information hiding).
+
+:::quiz
+? In un programma c'è la classe `Auto`, con l'attributo `litri`. Dove scrivi il metodo `rifornisci`, che aumenta i litri?
+- In `Main`, così lo trovi subito
+  ! Funzionerebbe, ma i dati e chi li modifica finirebbero in posti diversi.
++ Dentro `Auto`, insieme all'attributo che modifica
+- In una classe `Metodi`, con tutti gli altri metodi del programma
+> È l'incapsulamento: chi legge la classe `Auto` trova in un posto solo i dati e tutto quello che ci si può fare.
+:::
 
 :::lessico
 - **Programmazione orientata agli oggetti** (object-oriented programming, OOP): il modo di programmare che organizza il codice in oggetti con dati e comportamenti.

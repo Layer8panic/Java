@@ -102,8 +102,43 @@ Visite: 12
 >! Senza `this`, la riga `nome = nome;` assegnerebbe il parametro a sé stesso e l'attributo resterebbe `null`. È un errore classico, e javac non lo segnala.
 
 :::run
-Premi **▶ Prova nell'editor** sul secondo esempio e togli `this.` dalla riga `this.nome = nome;`. Esegui: compare `null: 12`. Poi rimetti `this.`.
-expect: Visite: 12
+Premi **▶ Prova nell'editor**, togli `this.` dalla riga `this.nome = nome;` ed esegui: compare `null: 12`. Rimetti `this.`, poi crea un secondo contatore, `download`, con il nome «Download» e il valore 5, incrementalo una volta e mostralo.
+expect: Download: 6
+
+```java solution
+class Contatore {
+    int valore;
+    String nome;
+
+    void imposta(String nome, int valore) {
+        this.nome = nome;
+        this.valore = valore;
+    }
+
+    void incrementa() {
+        valore++;
+    }
+
+    void mostra() {
+        System.out.println(nome + ": " + valore);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Contatore visite = new Contatore();
+        visite.imposta("Visite", 10);
+        visite.incrementa();
+        visite.incrementa();
+        visite.mostra();
+
+        Contatore download = new Contatore();
+        download.imposta("Download", 5);
+        download.incrementa();
+        download.mostra();
+    }
+}
+```
 :::
 
 :::lessico

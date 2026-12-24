@@ -75,6 +75,15 @@ nome mancante
 
 >! Prima di usare un riferimento che potrebbe essere `null`, controllalo con `if (x != null)`. Gli attributi di tipo oggetto partono da `null`: un errore frequente è dimenticare di crearli nel costruttore.
 
+:::quiz
+? `Persona p = null;` e poi `System.out.println(p.nome);`. Che cosa succede?
+- Stampa `null`
+  ! Stamperebbe null con `System.out.println(p)`: qui invece si chiede un attributo a un oggetto che non c'è.
++ Il programma si ferma con `NullPointerException`
+- Il compilatore lo segnala come errore
+> Il codice è scritto bene, quindi si compila: il problema nasce durante l'esecuzione, quando dietro `p` non c'è nessun oggetto.
+:::
+
 ## Uguaglianza tra oggetti
 `==` tra due oggetti risponde alla domanda «sono **lo stesso** oggetto?». Per chiedere «hanno lo **stesso contenuto**?» si usa il metodo `equals`, come per le String. Per le tue classi `equals` va scritto da te: per ora definisci un metodo che confronta gli attributi; nella lezione sulla classe Object vedrai come sovrascrivere il vero `equals`.
 
@@ -105,25 +114,32 @@ false
 ```
 
 :::run
-Premi **▶ Prova nell'editor** sul primo esempio e cambia `Scatola b = a;` in `Scatola b = new Scatola();`. Esegui: ora `a.valore` resta 5.
-expect: 5
+Premi **▶ Prova nell'editor** e dai a ogni punto anche un `String colore`, passato al costruttore: due punti sono uguali solo se lo è anche il colore (confrontalo con `equals`). In fondo a `main` stampa `"Rosso e blu: "` seguito dal confronto tra `new Punto(1, 1, "rosso")` e `new Punto(1, 1, "blu")`.
+expect: Rosso e blu: false
 
 ```java solution
-class Scatola {
-    int valore;
+class Punto {
+    int x, y;
+    String colore;
+
+    Punto(int x, int y, String colore) {
+        this.x = x;
+        this.y = y;
+        this.colore = colore;
+    }
+
+    boolean uguale(Punto altro) {
+        return altro != null && x == altro.x && y == altro.y && colore.equals(altro.colore);
+    }
 }
 
 public class Main {
     public static void main(String[] args) {
-        Scatola a = new Scatola();
-        a.valore = 5;
-        Scatola b = new Scatola();
-        b.valore = 99;
-        System.out.println(a.valore);
-        Scatola c = new Scatola();
-        c.valore = 99;
-        System.out.println(a == b);
-        System.out.println(a == c);
+        Punto p = new Punto(2, 3, "verde"), q = new Punto(2, 3, "verde");
+        System.out.println(p == q);
+        System.out.println(p.uguale(q));
+        System.out.println(p.uguale(null));
+        System.out.println("Rosso e blu: " + new Punto(1, 1, "rosso").uguale(new Punto(1, 1, "blu")));
     }
 }
 ```

@@ -81,32 +81,23 @@ public class Main {
 > Esiste anche il caso opposto: una classe di cui deve esistere **un solo oggetto** (per esempio la configurazione del programma). Si chiama **singleton**: costruttore privato, un attributo `static` con l'unica istanza e un metodo `static` che la restituisce.
 
 :::run
-Premi **▶ Prova nell'editor** sul primo esempio e crea un quarto biglietto prima delle stampe.
-expect: Incasso: 30.0
+Premi **▶ Prova nell'editor** e aggiungi a `Conversioni` il metodo static `kmhInMs`, che trasforma i chilometri orari in metri al secondo (si divide per 3.6). In `main` stampa `Conversioni.kmhInMs(90) + " m/s"`.
+expect: 25.0 m/s
 
 ```java solution
-class Biglietto {
-    static int venduti = 0;
-    static final double PREZZO = 7.5;
-    int numero;
+class Conversioni {
+    private Conversioni() { }
 
-    Biglietto() {
-        venduti++;
-        numero = venduti;
-    }
-
-    static double incasso() {
-        return venduti * PREZZO;
-    }
+    static double kmInMiglia(double km) { return km * 0.621371; }
+    static double celsiusInF(double c) { return c * 9 / 5 + 32; }
+    static double kmhInMs(double v) { return v / 3.6; }
 }
 
 public class Main {
     public static void main(String[] args) {
-        Biglietto a = new Biglietto(), b = new Biglietto(), c = new Biglietto();
-        Biglietto d = new Biglietto();
-        System.out.println("Biglietto di b: n. " + b.numero);
-        System.out.println("Venduti: " + Biglietto.venduti);
-        System.out.println("Incasso: " + Biglietto.incasso());
+        System.out.printf("%.2f miglia%n", Conversioni.kmInMiglia(42.195));
+        System.out.println(Conversioni.celsiusInF(37) + " °F");
+        System.out.println(Conversioni.kmhInMs(90) + " m/s");
     }
 }
 ```

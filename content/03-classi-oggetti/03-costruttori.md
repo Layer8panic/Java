@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## Il metodo costruttore
-Riempire gli attributi uno per uno dopo `new` è scomodo e rischioso: è facile dimenticarne uno. Il **costruttore** è un metodo speciale che viene eseguito automaticamente da `new` per preparare l'oggetto. Creare un oggetto con new si chiama **istanziazione**:
+Riempire gli attributi uno per uno dopo `new` è scomodo e rischioso: è facile dimenticarne uno. Il **costruttore** è un metodo speciale che `new` esegue da solo per preparare l'oggetto. Creare un oggetto con `new` si chiama **istanziazione**:
 
 ```java run
 class Studente {
@@ -56,7 +56,7 @@ Il costruttore:
 :::
 
 ## Il costruttore di default e l'overloading
-Se non scrivi nessun costruttore, Java ne aggiunge uno **vuoto** (il *costruttore di default*): per questo `new Cane()` funzionava. Appena ne scrivi uno tu, quello vuoto sparisce. Puoi però scriverne **più di uno**, con parametri diversi (overloading), e un costruttore può chiamarne un altro con `this(…)`: è il **concatenamento dei costruttori**.
+Se non scrivi nessun costruttore, Java ne aggiunge uno **vuoto** (il **costruttore di default**): per questo `new Cane()` funzionava. Appena ne scrivi uno tu, quello vuoto sparisce. Puoi però scriverne **più di uno**, con parametri diversi (overloading), e un costruttore può chiamarne un altro con `this(…)`: è il **concatenamento dei costruttori**.
 
 ```java run
 class Orario {
@@ -98,7 +98,7 @@ public class Main {
 > `this(…)` deve essere la **prima** istruzione del costruttore.
 
 :::run
-Premi **▶ Prova nell'editor** sul secondo esempio e aggiungi in `main` la stampa di `new Orario(23, 59).testo()`.
+Premi **▶ Prova nell'editor** e aggiungi un quarto costruttore, `Orario(Orario altro)`, che copia un altro orario usando `this(…)`. In `main` crea `Orario a = new Orario(23, 59);` e stampa `new Orario(a).testo()`.
 expect: 23:59
 
 ```java solution
@@ -118,6 +118,10 @@ class Orario {
         this(0, 0);
     }
 
+    Orario(Orario altro) {
+        this(altro.ore, altro.minuti);
+    }
+
     String testo() {
         return String.format("%02d:%02d", ore, minuti);
     }
@@ -125,10 +129,8 @@ class Orario {
 
 public class Main {
     public static void main(String[] args) {
-        System.out.println(new Orario(9, 5).testo());
-        System.out.println(new Orario(14).testo());
-        System.out.println(new Orario().testo());
-        System.out.println(new Orario(23, 59).testo());
+        Orario a = new Orario(23, 59);
+        System.out.println(new Orario(a).testo());
     }
 }
 ```
