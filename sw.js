@@ -12,7 +12,7 @@ const FILES = {
   'js/interpreter.js': '6b0fde50542e771d',
   'js/remote.js': '46619c3b45114b26',
   'js/dizionario.js': 'd355c7bb907993aa',
-  'js/content/c1.js': '8d42767873bf3bdd',
+  'js/content/c1.js': 'c2711e885bc8b293',
   'js/content/c2.js': '131d050c3c4fe4b9',
   'js/content/c3.js': 'c349a2a8bdf06e68',
   'js/content/c4.js': 'da3b1314d7551d77',
