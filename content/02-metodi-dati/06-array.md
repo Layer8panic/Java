@@ -120,7 +120,7 @@ public class Main {
 2 4 6
 ```
 
-> Immagina l'array come una casa e la variabile come il suo indirizzo: il metodo riceve una copia dell'indirizzo, ma entra nella stessa casa. È il **riferimento**, che approfondirai nel Corso 3.
+> Immagina l'array come una casa e la variabile come il suo indirizzo: il metodo riceve una copia dell'indirizzo, ma entra nella stessa casa. È il **riferimento**, che vedrai meglio nel Corso 3.
 
 :::quiz
 ?* Dopo `azzera(x)`, perché `x[0]` vale 0 se Java passa tutto per valore?

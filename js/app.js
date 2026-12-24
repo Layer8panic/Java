@@ -833,7 +833,7 @@ function renderTutor(scrollTo) {
     }
     if (it.pi !== curPi && i < CUR.i) return;
     const done = i < CUR.i, cur = i === CUR.i;
-    const kind = it.type === 'lex' ? 'Le parole della lezione' : it.type === 'quiz' ? (it.review ? (it.lexrev ? 'Ripasso del linguaggio tecnico' : 'Ripasso lampo') : 'Domanda') : it.trace ? 'Guarda dentro il programma' : it.type === 'run' ? 'Esegui e osserva' : it.type === 'sfida' ? 'Sfida finale · senza guida' : 'Esercizio guidato';
+    const kind = it.type === 'lex' ? 'Le parole della lezione' : it.type === 'quiz' ? (it.review ? (it.lexrev ? 'Ripasso del linguaggio tecnico' : 'Ripasso lampo') : 'Domanda') : it.trace ? 'Guarda dentro il programma' : it.type === 'run' ? (it.from !== undefined ? 'Prova tu' : 'Esegui e osserva') : it.type === 'sfida' ? 'Sfida finale · senza guida' : 'Esercizio guidato';
     h += `<article class="item step ${done ? 'done' : ''} ${cur ? 'cur' : ''} ${it.type === 'quiz' ? 'quiz' : ''}" id="it${i}" tabindex="-1" aria-current="${cur ? 'step' : 'false'}">
       <div class="num" aria-hidden="true">${done ? '✓' : stepNo}</div>
       <div><div class="kind">${kind}${done ? ' · fatto' : ''}</div><div class="do">${stepHTML(it, done)}</div>

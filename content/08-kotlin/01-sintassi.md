@@ -97,7 +97,7 @@ fun main() {
 :::
 
 ## Compilare ed eseguire
-Per scrivere programmi Kotlin sul computer si usa **IntelliJ IDEA** (la *Community Edition* è gratuita): *New Project*, linguaggio **Kotlin**, build system *IntelliJ*, il JDK da usare. Il codice sta in `src/main/kotlin/Main.kt`: ogni **file sorgente Kotlin** ha estensione `.kt`. Con *Run* (Maiusc+F10) l'IDE compila ed esegue.
+Per scrivere programmi Kotlin sul computer si usa **IntelliJ IDEA** (la versione di base è gratuita): *New Project*, linguaggio **Kotlin**, build system *IntelliJ*, il JDK da usare. Il codice sta in `src/main/kotlin/Main.kt`: ogni **file sorgente Kotlin** ha estensione `.kt`. Con *Run* (Maiusc+F10) l'IDE compila ed esegue.
 
 Il compilatore `kotlinc` trasforma `Main.kt` nel file **`MainKt.class`**: una classe Java a tutti gli effetti, con dentro il metodo statico `main`. Per questo un programma Kotlin si avvia con `java`, purché sia disponibile la libreria standard di Kotlin:
 

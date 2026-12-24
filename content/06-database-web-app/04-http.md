@@ -64,7 +64,7 @@ La prima parola della richiesta è il **metodo HTTP**: `GET` per leggere (i para
 :::
 
 ## Il server web e la sua estensione
-Un **server web** (Apache HTTP Server, Nginx, Microsoft IIS) è un programma sempre in ascolto sulla rete, di solito sulla **porta** 80 (HTTP) o 443 (HTTPS). Da solo sa fare una cosa: ricevere una richiesta e restituire un **file** che ha sul disco, uguale per tutti: è una **pagina statica**.
+Un **server web** (Apache HTTP Server, Nginx, Microsoft IIS) è un programma sempre in ascolto sulla rete, di solito sulla **porta** 80 (HTTP) o 443 (HTTPS). Da solo sa fare una cosa sola: ricevere una richiesta e restituire un **file** che ha sul disco, uguale per tutti. È una **pagina statica**.
 
 Per avere una **pagina dinamica** (il registro con i *tuoi* voti, il carrello con i *tuoi* acquisti) il server va **esteso** con programmi che costruiscono la risposta al momento:
 

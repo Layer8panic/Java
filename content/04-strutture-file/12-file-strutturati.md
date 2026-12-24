@@ -65,7 +65,7 @@ fine del file raggiunta
 :::
 
 ## Record a lunghezza fissa e accesso diretto
-Con i **record a lunghezza fissa**, tutti dello stesso numero di byte, il record numero *i* comincia al byte *i · lunghezza*. `RandomAccessFile` sposta il **puntatore del file** lì con `seek` e leggerlo direttamente, senza scorrere quelli prima: è l'**accesso diretto** (o casuale), contrapposto all'accesso **sequenziale**.
+Con i **record a lunghezza fissa**, tutti dello stesso numero di byte, il record numero *i* comincia al byte *i · lunghezza*. Con `RandomAccessFile` e `seek` si porta lì il **puntatore del file** e si legge subito, senza scorrere i record prima: è l'**accesso diretto** (o casuale), contrapposto all'accesso **sequenziale**.
 
 ```java run
 import java.io.*;

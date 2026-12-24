@@ -19,7 +19,7 @@ Esempi: la coda di stampa, i messaggi da elaborare, i clienti in attesa di un op
 :::
 
 ## La coda circolare
-Con un array normale, togliere dalla testa costringerebbe a spostare tutti gli elementi. Nella **coda circolare** due indici, `testa` e `fine`, avanzano e **ricominciano da 0** quando arrivano in fondo, grazie al resto della divisione `%`:
+Con un array normale, togliere dalla testa costringerebbe a spostare tutti gli elementi. Nella **coda circolare** invece gli elementi restano fermi e si muovono gli indici, che **ricominciano da 0** quando arrivano in fondo, grazie al resto della divisione `%`. Basta ricordare dove comincia la coda (`testa`) e quanti elementi contiene (`size`):
 
 ```text
 capacità 5     [ 30 | 40 | __ | __ | 20 ]
