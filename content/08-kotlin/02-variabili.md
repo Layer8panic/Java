@@ -29,6 +29,16 @@ var nome: String            // senza valore iniziale il tipo è obbligatorio
 nome = "Ada"
 ```
 
+:::quiz
+? Vuoi contare le parole di una frase, una alla volta, dentro un ciclo. Come dichiari il contatore?
+- `val quante = 0`
+  ! Al primo `quante++` il compilatore risponde «Val cannot be reassigned».
++ `var quante = 0`
+- `quante = 0`
+  ! Manca la dichiarazione: serve sempre `val` o `var`.
+> Un contatore cambia a ogni giro, quindi è uno dei casi in cui `var` serve davvero.
+:::
+
 :::lessico
 - **Valore immutabile** (val, read-only variable): una variabile a cui si assegna un valore una sola volta.
 - **Variabile mutabile** (var, mutable variable): una variabile il cui valore può cambiare durante l'esecuzione.

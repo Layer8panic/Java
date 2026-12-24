@@ -16,6 +16,16 @@ val max = if (a > b) {
 } else b
 ```
 
+:::quiz
+? Come scrivi in Kotlin `String s = n % 2 == 0 ? "pari" : "dispari";`?
+- `val s = n % 2 == 0 ? "pari" : "dispari"`
+  ! In Kotlin l'operatore ternario non esiste.
++ `val s = if (n % 2 == 0) "pari" else "dispari"`
+- `val s = if (n % 2 == 0) "pari"`
+  ! Se deve produrre un valore, l'`if` ha sempre bisogno di un `else`.
+> L'`if` restituisce il valore del ramo scelto, quindi si può assegnare direttamente.
+:::
+
 ## when al posto di switch
 L'**espressione when** sostituisce lo `switch` ed è molto più flessibile: confronta con valori, con più valori insieme, con intervalli (`in`), con tipi (`is`), oppure fa da catena di `if` se non ha argomento. Non serve `break`, e anche `when` restituisce un valore.
 
@@ -50,6 +60,26 @@ caldo
 ```
 
 Quando `when` restituisce un valore, il ramo `else` è obbligatorio (a meno che i casi coprano già tutte le possibilità, come i valori di un `enum`).
+
+:::run
+Premi **▶ Prova nell'editor** e dai un giudizio tutto suo al 7, `discreto`: controlla l'intervallo che oggi lo comprende. Aggiungi anche un 7 ai voti da stampare.
+expect: 7: discreto
+
+```kotlin solution
+fun giudizio(voto: Int) = when (voto) {
+    10 -> "eccellente"
+    8, 9 -> "ottimo"
+    7 -> "discreto"
+    6 -> "sufficiente"
+    in 1..5 -> "insufficiente"
+    else -> "voto non valido"
+}
+
+fun main() {
+    for (v in listOf(10, 9, 7, 6, 3, 12)) println("$v: ${giudizio(v)}")
+}
+```
+:::
 
 :::lessico
 - **Espressione condizionale** (conditional expression): un `if` o un `when` che produce un valore assegnabile a una variabile.

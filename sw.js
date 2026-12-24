@@ -19,7 +19,7 @@ const FILES = {
   'js/content/c5.js': '6cf91d3fea05ef31',
   'js/content/c6.js': '02ff0794e47a082a',
   'js/content/c7.js': 'f0e2a2c8300e1486',
-  'js/content/c8.js': '75afcf91aede9444',
+  'js/content/c8.js': '5f70568376e56db4',
   'manifest.webmanifest': '59c1464c8cd5547f',
   'assets/icon.svg': '20a9cf508ef626cf'
 };

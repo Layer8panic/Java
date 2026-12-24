@@ -57,6 +57,32 @@ Rettangolo 3.0 x 4.0: area 12.0, quadrato false
 Errore: dimensioni non positive: -1.0 x 2.0
 ```
 
+:::run
+Premi **▶ Prova nell'editor** e aggiungi alla classe una seconda proprietà calcolata, `perimetro`. In `main` stampa `"Perimetro: ${r.perimetro}"`, senza parentesi: si legge come un dato, non si chiama come un metodo.
+expect: Perimetro: 14.0
+
+```kotlin solution
+class Rettangolo(val base: Double, val altezza: Double) {
+    init {
+        require(base > 0 && altezza > 0) { "dimensioni non positive: $base x $altezza" }
+    }
+
+    val quadrato: Boolean get() = base == altezza
+    val perimetro: Double get() = 2 * (base + altezza)
+
+    fun area() = base * altezza
+
+    override fun toString() = "Rettangolo $base x $altezza"
+}
+
+fun main() {
+    val r = Rettangolo(3.0, 4.0)
+    println("$r: area ${r.area()}, quadrato ${r.quadrato}")
+    println("Perimetro: ${r.perimetro}")
+}
+```
+:::
+
 :::lessico
 - **Costruttore primario** (primary constructor): il costruttore dichiarato nell'intestazione della classe, tra parentesi dopo il nome.
 - **Proprietà** (property): un dato dell'oggetto con getter (e setter se è `var`) generati automaticamente.
@@ -140,6 +166,35 @@ raggio 1.0
 ```
 
 Una classe `abstract`, la **classe astratta**, non si può istanziare ed è già aperta; con `object : Tipo { … }` si crea al volo un **oggetto anonimo**. La sottoclasse si scrive con i **due punti** e chiama subito il costruttore della superclasse: `class Cerchio(...) : Figura("cerchio")`. Le interfacce si implementano allo stesso modo, senza parentesi: `class A : Comparable<A>`. `is` sostituisce `instanceof` e, dopo il controllo, la variabile è già del tipo giusto (smart cast).
+
+:::run
+Premi **▶ Prova nell'editor** e aggiungi la sottoclasse `Triangolo`, con base e altezza. Metti nella lista un triangolo di base 3 e altezza 4: `descrivi()` funziona senza toccarlo.
+expect: triangolo di area 6.00
+
+```kotlin solution
+open class Figura(val nome: String) {
+    open fun area(): Double = 0.0
+    fun descrivi() = "$nome di area ${"%.2f".format(java.util.Locale.ROOT, area())}"
+}
+
+class Cerchio(val raggio: Double) : Figura("cerchio") {
+    override fun area() = Math.PI * raggio * raggio
+}
+
+class Quadrato(val lato: Double) : Figura("quadrato") {
+    override fun area() = lato * lato
+}
+
+class Triangolo(val base: Double, val altezza: Double) : Figura("triangolo") {
+    override fun area() = base * altezza / 2
+}
+
+fun main() {
+    val figure: List<Figura> = listOf(Cerchio(1.0), Quadrato(2.0), Triangolo(3.0, 4.0))
+    for (f in figure) println(f.descrivi())
+}
+```
+:::
 
 :::lessico
 - **Classe aperta** (open class): una classe che si può estendere; in Kotlin le classi sono chiuse se non sono dichiarate `open`.

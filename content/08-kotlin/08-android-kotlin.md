@@ -62,6 +62,14 @@ Le differenze rispetto alla versione Java:
 
 **`lateinit`**, l'**inizializzazione ritardata**, dice al compilatore: «questa variabile non è nulla, ma la inizializzo più tardi» (in `onCreate`, perché prima di `setContentView` i componenti non esistono). Se la usi prima di assegnarla ottieni `UninitializedPropertyAccessException`, un errore chiaro al posto di un `NullPointerException`.
 
+:::quiz
+? Perché nell'activity si scrive `private lateinit var valore: TextView` invece di `private var valore: TextView? = null`?
++ Per non dover gestire un tipo annullabile ogni volta: la variabile sarà assegnata in onCreate prima di essere usata
+- Perché le TextView non possono essere null
+- Perché lateinit rende l'app più veloce
+> Con il tipo annullabile ogni uso richiederebbe ?. o !!; lateinit promette al compilatore che il valore arriverà prima dell'uso.
+:::
+
 :::lessico
 - **Inizializzazione ritardata** (lateinit): la dichiarazione di una proprietà non nulla a cui il valore viene assegnato dopo la creazione dell'oggetto.
 - **Proprietà sintetica** (synthetic property): una coppia getter/setter di una classe Java usata in Kotlin come se fosse una proprietà, come `text`.
@@ -69,9 +77,9 @@ Le differenze rispetto alla versione Java:
 :::
 
 ## La logica in classi separate
-Come in Java, conviene tenere la logica fuori dall'activity, in un **modello indipendente dalla piattaforma**: classi Kotlin che non usano niente di Android. L'app **Corso in palestra** gestisce le iscrizioni a un corso con due giorni a settimana e un numero massimo di iscritti per giorno. Le classi del modello non sanno niente di Android:
+Come in Java, conviene tenere la logica fuori dall'activity, in un **modello indipendente dalla piattaforma**: classi Kotlin che non usano niente di Android. L'app **Corso in palestra** gestisce le iscrizioni a un corso con due giorni a settimana e un numero massimo di iscritti per giorno. Le classi del modello non sanno niente di Android, quindi si provano subito:
 
-```kotlin
+```kotlin run
 class Partecipanti(val max: Int) {
     private val nomi = mutableListOf<String>()
     val numIscritti get() = nomi.size
@@ -87,6 +95,25 @@ class Corso(val nome: String, max: Int, val giorno1: String, val giorno2: String
     fun aggiungiPartecipante(giorno: Int, nome: String) = iscritti[giorno - 1].aggiungi(nome)
     fun postiLiberi(giorno: Int) = iscritti[giorno - 1].let { it.max - it.numIscritti }
 }
+
+fun main() {
+    val corso = Corso("Fitness", 2, "Martedì", "Giovedì")
+    println(corso.aggiungiPartecipante(1, "Ada"))
+    println(corso.aggiungiPartecipante(1, "ada"))       // c'è già
+    println(corso.aggiungiPartecipante(1, "Bob"))
+    println(corso.aggiungiPartecipante(1, "Cleo"))      // non c'è più posto
+    println("${corso.giorno1}: posti liberi ${corso.postiLiberi(1)}")
+    println("${corso.giorno2}: posti liberi ${corso.postiLiberi(2)}")
+}
+```
+
+```output
+true
+false
+true
+false
+Martedì: posti liberi 0
+Giovedì: posti liberi 2
 ```
 
 L'activity si limita a leggere l'interfaccia (una casella per il nome e due `RadioButton`, i **pulsanti di opzione**, per il giorno), chiamare il modello e mostrare il risultato:
@@ -120,35 +147,35 @@ class MainActivity : AppCompatActivity() {
 
 `isChecked` è la proprietà Kotlin del metodo Java `isChecked()` del `RadioButton`. In `postiLiberi` compare `let`, una **funzione di contesto let**: esegue il blocco sull'oggetto, chiamato `it`.
 
-:::quiz
-? Perché nell'activity si scrive `private lateinit var partecipante: EditText` invece di `private var partecipante: EditText? = null`?
-+ Per non dover gestire un tipo annullabile ogni volta: la variabile sarà assegnata in onCreate prima di essere usata
-- Perché le EditText non possono essere null
-- Perché lateinit rende l'app più veloce
-> Con il tipo annullabile ogni uso richiederebbe ?. o !!; lateinit promette al compilatore che il valore arriverà prima dell'uso.
-:::
-
 :::run
-La logica del modello si prova senza Android. Premi **▶ Prova nell'editor**: il programma iscrive al corso e stampa i posti liberi.
-expect: Posti liberi martedì: 3
+Premi **▶ Prova nell'editor** e aggiungi a `Corso` il metodo `pieno()`, vero quando non ci sono posti liberi in nessuno dei due giorni. In `main` iscrivi due persone anche al giovedì e stampa `"Corso pieno: ${corso.pieno()}"`.
+expect: Corso pieno: true
 
 ```kotlin solution
 class Partecipanti(val max: Int) {
     private val nomi = mutableListOf<String>()
     val numIscritti get() = nomi.size
     fun aggiungi(nome: String): Boolean {
-        if (nomi.size >= max || nome.isBlank()) return false
+        if (nomi.size >= max || nome.isBlank() || nomi.any { it.equals(nome, ignoreCase = true) }) return false
         nomi.add(nome.trim())
         return true
     }
 }
 
+class Corso(val nome: String, max: Int, val giorno1: String, val giorno2: String) {
+    private val iscritti = arrayOf(Partecipanti(max), Partecipanti(max))
+    fun aggiungiPartecipante(giorno: Int, nome: String) = iscritti[giorno - 1].aggiungi(nome)
+    fun postiLiberi(giorno: Int) = iscritti[giorno - 1].let { it.max - it.numIscritti }
+    fun pieno() = postiLiberi(1) == 0 && postiLiberi(2) == 0
+}
+
 fun main() {
-    val martedi = Partecipanti(5)
-    martedi.aggiungi("Ada")
-    martedi.aggiungi("Bob")
-    martedi.aggiungi("  ")
-    println("Posti liberi martedì: ${martedi.max - martedi.numIscritti}")
+    val corso = Corso("Fitness", 2, "Martedì", "Giovedì")
+    corso.aggiungiPartecipante(1, "Ada")
+    corso.aggiungiPartecipante(1, "Bob")
+    corso.aggiungiPartecipante(2, "Cleo")
+    corso.aggiungiPartecipante(2, "Dario")
+    println("Corso pieno: ${corso.pieno()}")
 }
 ```
 :::

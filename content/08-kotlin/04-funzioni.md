@@ -6,32 +6,62 @@ minutes: 20
 ---
 
 ## Dichiarare una funzione
-In Kotlin i metodi si chiamano **funzioni** e si dichiarano con `fun`. I parametri si scrivono `nome: Tipo`, il tipo di ritorno va dopo le parentesi:
+In Kotlin i metodi si chiamano **funzioni** e si dichiarano con `fun`. Ogni **parametro** si scrive `nome: Tipo` e il **tipo di ritorno** va dopo le parentesi. Rispetto a Java cambia l'ordine, prima il nome e poi il tipo, e non serve `static`: le funzioni scritte fuori dalle classi si chiamano direttamente da `main`.
 
-```kotlin
+```kotlin run
 fun area(base: Double, altezza: Double): Double {
     return base * altezza / 2
 }
-```
 
-Rispetto a Java cambia l'ordine (prima il nome, poi il tipo) e non serve `static`: le funzioni scritte fuori dalle classi si chiamano direttamente da `main`.
-
-Se la funzione non restituisce niente, il tipo di ritorno è **`Unit`** (l'equivalente di `void`) e si può omettere:
-
-```kotlin
-fun saluta(nome: String) {          // : Unit sottinteso
+fun saluta(nome: String) {                              // : Unit sottinteso
     println("Ciao $nome")
+}
+
+fun quadrato(x: Int) = x * x                            // espressione singola
+fun massimo(a: Int, b: Int) = if (a > b) a else b
+
+fun main() {
+    println(area(3.0, 4.0))
+    saluta("Ada")
+    println(quadrato(massimo(3, 5)))
 }
 ```
 
-Quando il corpo è una sola espressione si può scrivere una **funzione a espressione singola**, con `=`: niente graffe, niente `return`, e il tipo di ritorno viene dedotto.
-
-```kotlin
-fun quadrato(x: Int) = x * x
-fun massimo(a: Int, b: Int) = if (a > b) a else b
+```output
+6.0
+Ciao Ada
+25
 ```
 
-I parametri sono sempre `val`: dentro la funzione non si possono riassegnare.
+- `saluta` non restituisce niente: il suo tipo di ritorno è **Unit**, l'equivalente di `void`, e si può non scrivere;
+- quando il corpo è una sola espressione, come in `quadrato`, si scrive una **funzione a espressione singola**, con `=`: niente graffe, niente `return`, e il tipo di ritorno viene dedotto;
+- i parametri sono sempre `val`: dentro la funzione non si possono riassegnare.
+
+:::run
+Premi **▶ Prova nell'editor** e aggiungi una funzione a espressione singola, `pari(n: Int)`, che dice se un numero è pari. In `main` stampa `"10 è pari? ${pari(10)}"`.
+expect: 10 è pari? true
+
+```kotlin solution
+fun area(base: Double, altezza: Double): Double {
+    return base * altezza / 2
+}
+
+fun saluta(nome: String) {
+    println("Ciao $nome")
+}
+
+fun quadrato(x: Int) = x * x
+fun massimo(a: Int, b: Int) = if (a > b) a else b
+fun pari(n: Int) = n % 2 == 0
+
+fun main() {
+    println(area(3.0, 4.0))
+    saluta("Ada")
+    println(quadrato(massimo(3, 5)))
+    println("10 è pari? ${pari(10)}")
+}
+```
+:::
 
 :::lessico
 - **Parametro** (parameter): la variabile dichiarata tra le parentesi della funzione, che riceve un valore a ogni chiamata.
@@ -66,19 +96,34 @@ fun main() {
 
 Gli **argomenti con nome** rendono anche più leggibili le chiamate con molti parametri dello stesso tipo: `creaUtente(nome = "Ada", cognome = "Lovelace")` non si può confondere.
 
-Il numero variabile di argomenti si dichiara con `vararg`:
+Un **numero variabile di argomenti** si dichiara con `vararg`, e dentro la funzione arriva come un array:
 
 ```kotlin
 fun media(vararg numeri: Double) = if (numeri.isEmpty()) 0.0 else numeri.sum() / numeri.size
 // media(6.0, 7.5, 8.0)
 ```
 
-:::quiz
-? Con `fun f(a: Int, b: Int = 1, c: Int = 2)`, quale chiamata imposta c a 5 lasciando b predefinito?
-- f(3, 5)
-+ f(3, c = 5)
-- f(3, , 5)
-> Con l'argomento con nome si salta b, che resta 1.
+:::run
+La **media geometrica** di n numeri positivi è la radice n-esima del loro prodotto: serve per i tassi di crescita, e la ritroverai nella sfida. Premi **▶ Prova nell'editor** e aggiungi `fun mediaGeometrica(vararg x: Double): Double`: moltiplica tutti i numeri e poi usa `Math.pow(prodotto, 1.0 / x.size)`. In `main` stampa `"Media geometrica: ${mediaGeometrica(2.0, 8.0)}"`.
+expect: Media geometrica: 4.0
+
+```kotlin solution
+fun prezzoFinale(prezzo: Double, sconto: Int = 0, iva: Int = 22): Double {
+    val scontato = prezzo * (100 - sconto) / 100
+    return scontato * (100 + iva) / 100
+}
+
+fun mediaGeometrica(vararg x: Double): Double {
+    var prodotto = 1.0
+    for (v in x) prodotto *= v
+    return Math.pow(prodotto, 1.0 / x.size)
+}
+
+fun main() {
+    println(prezzoFinale(100.0, iva = 4))
+    println("Media geometrica: ${mediaGeometrica(2.0, 8.0)}")
+}
+```
 :::
 
 :::lessico
@@ -108,18 +153,18 @@ fun main() {
 ```
 
 :::run
-La **media geometrica** di n numeri positivi è la radice n-esima del loro prodotto. Premi **▶ Prova nell'editor**: scrivi `fun mediaGeometrica(vararg x: Double): Double` con `Math.pow(prodotto, 1.0 / x.size)` e stampa quella di 2, 8 (deve dare 4.0).
-expect: 4.0
+Premi **▶ Prova nell'editor** e usa `applica` con una lambda nuova, che calcola il quadrato e poi aggiunge 1: con 5 deve dare 26.
+expect: 26
 
 ```kotlin solution
-fun mediaGeometrica(vararg x: Double): Double {
-    var prodotto = 1.0
-    for (v in x) prodotto *= v
-    return Math.pow(prodotto, 1.0 / x.size)
-}
+fun applica(n: Int, f: (Int) -> Int) = f(n)
 
 fun main() {
-    println(mediaGeometrica(2.0, 8.0))
+    val doppio = { x: Int -> x * 2 }
+    println(applica(5, doppio))
+    println(applica(5) { it * it })
+    println(applica(5) { it * it + 1 })
+    println(listOf(3, 1, 2).sortedBy { -it })
 }
 ```
 :::

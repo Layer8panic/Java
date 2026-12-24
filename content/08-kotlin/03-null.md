@@ -23,6 +23,15 @@ b = null                    // va bene
 
 Il compilatore non ti lascia usare un `String?` come se fosse un `String`: prima devi gestire il caso `null`. Così le eccezioni spariscono dalle esecuzioni e diventano errori segnalati mentre scrivi.
 
+:::quiz
+? Hai `val citta: String? = leggiCitta()` e scrivi `println(citta.length)`. Che cosa succede?
+- Stampa la lunghezza, o 0 se la città manca
+- Si ferma con una `NullPointerException` quando la città manca
+  ! È quello che farebbe Java. In Kotlin il programma non parte nemmeno.
++ Non si compila: `citta` potrebbe essere `null`, e va controllata prima
+> Il punto interrogativo nel tipo ricorda al compilatore, e a te, che il valore può mancare.
+:::
+
 :::lessico
 - **Tipo annullabile** (nullable type): un tipo con il `?` finale, come `String?`, che ammette anche il valore `null`.
 - **Tipo non annullabile** (non-null type): un tipo senza `?`, che il compilatore garantisce non sia mai `null`.

@@ -52,6 +52,20 @@ Cleo → 9
 
 `"Ada" to 8` crea una **coppia** (`Pair`); `for ((nome, voto) in voti)` la divide nelle due variabili: è una **scomposizione**.
 
+:::run
+Premi **▶ Prova nell'editor** e aggiungi `giorni.add("gio")`: non si compila, perché la lista è di sola lettura. Rendila modificabile, riprova, e in fondo stampa `"Giorni: ${giorni.size}"`.
+expect: Giorni: 4
+
+```kotlin solution
+fun main() {
+    val giorni = mutableListOf("lun", "mar", "mer")
+    giorni.add("gio")
+    println(giorni)
+    println("Giorni: ${giorni.size}")
+}
+```
+:::
+
 :::lessico
 - **Collezione di sola lettura** (read-only collection): una collezione che offre solo operazioni di lettura, senza aggiungere né togliere.
 - **Collezione modificabile** (mutable collection): una collezione che permette di aggiungere, togliere e sostituire elementi.
@@ -137,13 +151,18 @@ fun main() {
 ```
 
 :::run
-Premi **▶ Prova nell'editor**: data `val voti = mapOf("Ada" to 8, "Bob" to 5, "Cleo" to 9, "Dario" to 4)`, stampa i nomi degli insufficienti (voto < 6) in ordine alfabetico separati da virgola.
-expect: Bob, Dario
+Premi **▶ Prova nell'editor** e trova la parola più frequente: `conteggio.maxByOrNull { it.value }` restituisce la coppia con il numero più alto, o `null` se la mappa è vuota. Stampa `Più frequente: il (3)`.
+expect: Più frequente: il (3)
 
 ```kotlin solution
 fun main() {
-    val voti = mapOf("Ada" to 8, "Bob" to 5, "Cleo" to 9, "Dario" to 4)
-    println(voti.filter { it.value < 6 }.keys.sorted().joinToString(", "))
+    val testo = "il gatto e il cane e il topo"
+    val conteggio = mutableMapOf<String, Int>()
+    for (p in testo.split(" ")) conteggio[p] = conteggio.getOrDefault(p, 0) + 1
+    println(conteggio)
+
+    val prima = conteggio.maxByOrNull { it.value }
+    if (prima != null) println("Più frequente: ${prima.key} (${prima.value})")
 }
 ```
 :::
