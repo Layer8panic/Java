@@ -66,7 +66,7 @@ function main() {
   for (const C of courses) {
     for (const L of C.lessons) { if (ids.has(L.id)) throw new Error(`id duplicato: ${L.id} (${L.file})`); ids.add(L.id); }
     const lessons = C.lessons.map(L => {
-      const o = { id: L.id, m: L.m, t: L.t, goal: L.goal, min: L.min, parts: L.parts, sfida: L.sfida, recap: L.recap, snips: L.snips };
+      const o = { id: L.id, m: L.m, t: L.t, goal: L.goal, min: L.min, parts: L.parts, sfida: L.sfida, recap: L.recap };
       if (!process.env.DRAFT && !(L.lex && L.lex.length)) throw new Error(`${L.file}: manca la scheda :::lessico (il linguaggio tecnico)`);
       return o;
     });
@@ -78,18 +78,19 @@ function main() {
     catalog.push({ id: C.id, title: C.title, icon: C.icon, level: C.level, engine: C.engine, lang: C.lang || 'java', desc: C.desc, skills: C.skills || [], file: `js/content/${C.id}.js`,
       modules: C.modules.map((m, mi) => ({ t: m.t, icon: m.icon, badge: m.badge, lessons: C.lessons.filter(l => l.m === mi).map(l => ({ id: l.id, t: l.t, min: l.min })) })) });
   }
-  const catJs = `/* File generato da tools/build.mjs — non modificare a mano. */\nwindow.CATALOG = ${JSON.stringify(catalog)};\nwindow.LEXICON = ${JSON.stringify(lexicon)};\n`;
-  if (!CHECK) fs.writeFileSync(path.join(ROOT, 'js/catalog.js'), catJs);
-
-  // versione del service worker = hash di tutti i file statici
+  const GEN = '/* File generato da tools/build.mjs — non modificare a mano. */\n';
+  // il dizionario si scarica solo quando si apre: voci di base (content/glossario.json) e termini di tutte le lezioni
+  const gloss = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/glossario.json'), 'utf8'));
   if (!CHECK) {
-    const files = ['index.html', 'css/app.css', 'js/interpreter.js', 'js/remote.js', 'js/app.js', 'js/catalog.js', ...catalog.map(c => c.file)];
-    const h = crypto.createHash('sha1');
-    files.forEach(f => { const p = path.join(ROOT, f); if (fs.existsSync(p)) h.update(fs.readFileSync(p)); });
+    fs.writeFileSync(path.join(ROOT, 'js/catalog.js'), `${GEN}window.CATALOG = ${JSON.stringify(catalog)};\n`);
+    fs.writeFileSync(path.join(ROOT, 'js/dizionario.js'), `${GEN}window.GLOSS = ${JSON.stringify(gloss)};\nwindow.LEXICON = ${JSON.stringify(lexicon)};\n`);
+    // service worker: elenco dei file con l'impronta del loro contenuto. Dopo un aggiornamento il telefono
+    // scarica solo i file cambiati, e non può mescolare versioni diverse.
+    const files = {}, hash = b => crypto.createHash('sha256').update(b).digest('hex').slice(0, 16);
+    ['index.html', 'css/app.css', 'js/app.js', 'js/catalog.js', 'js/interpreter.js', 'js/remote.js', 'js/dizionario.js', ...catalog.map(c => c.file), 'manifest.webmanifest', 'assets/icon.svg']
+      .forEach(f => { files[f] = hash(fs.readFileSync(path.join(ROOT, f))); });
     const swp = path.join(ROOT, 'sw.js');
-    if (fs.existsSync(swp)) h.update(fs.readFileSync(swp, 'utf8').replace(/const VERSION = '[^']*';/, ''));   // anche la logica del service worker
-    const extra = JSON.stringify(catalog.slice(1).map(c => c.file)).replace(/","/g, '", "').replace(/"/g, "'");
-    if (fs.existsSync(swp)) fs.writeFileSync(swp, fs.readFileSync(swp, 'utf8').replace(/const VERSION = '[^']*';/, `const VERSION = '${h.digest('hex').slice(0, 10)}';`).replace(/const EXTRA = \[[^\]]*\];/, `const EXTRA = ${extra};`));
+    fs.writeFileSync(swp, fs.readFileSync(swp, 'utf8').replace(/const FILES = \{[^}]*\};/, `const FILES = ${JSON.stringify(files, null, 2).replace(/"/g, "'")};`));
   }
   const nL = catalog.reduce((a, c) => a + c.modules.reduce((b, m) => b + m.lessons.length, 0), 0);
   console.log(`✓ ${catalog.length} corsi, ${nL} lezioni (${Math.round(nL * 20 / 60)} ore circa)${CHECK ? ' — solo controllo' : ''}`);

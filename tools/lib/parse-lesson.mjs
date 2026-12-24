@@ -181,10 +181,13 @@ function mixed(lines) {
   fl(); return h;
 }
 
+const problems = [];
+const bad = m => { if (process.env.DRAFT) problems.push(m); else throw new Error(m); };
+export const lessonProblems = () => problems;
 export function parseLesson(src, file) {
   const { meta, body } = frontMatter(src.replace(/\r\n/g, '\n'));
   const toks = tokenize(body.split('\n'));
-  const L = { id: meta.id, t: meta.title, goal: meta.goal || '', min: +(meta.minutes || 20), parts: [], snips: [], examples: [] };
+  const L = { id: meta.id, t: meta.title, goal: meta.goal || '', min: +(meta.minutes || 20), parts: [], examples: [] };
   if (!L.t) throw new Error(`${file}: manca il titolo`);
   let part = null, buf = [];
   const flushText = () => { if (part && buf.length) { part.ex += blocks(buf); buf = []; } };
@@ -200,20 +203,26 @@ export function parseLesson(src, file) {
     if (t.k === 'fence') {
       flushText();
       if (t.lang === 'output') {
+        const verified = lastRun && part.ex.endsWith('</button></div>');   // l'output segue subito l'esempio
         part.ex += `<pre class="out">${esc(t.text)}</pre>`;
-        if (lastRun) { lastRun.out = t.text; lastRun = null; }
+        if (lastRun) {
+          lastRun.out = t.text;
+          // output verificato dai test: l'app lo mostra subito se l'esempio viene lanciato senza modifiche
+          if (verified && !lastRun.noverify && !lastRun.fails) { const at = part.ex.lastIndexOf('<div class="snip">'); part.ex = part.ex.slice(0, at) + '<div class="snip" data-v>' + part.ex.slice(at + 18); }
+          lastRun = null;
+        }
         continue;
       }
       if (t.info === 'editor') { part.code = t.text + '\n'; continue; }
       const lang = t.lang || 'java';
       if (t.info.startsWith('run')) {
-        const idx = L.snips.length; L.snips.push(t.text + '\n');
         const sm = t.info.match(/stdin=(?:"([^"]*)"|(\S+))/);
         const ex = { code: t.text + '\n', stdin: sm ? (sm[1] ?? sm[2]) : undefined };
         if (ex.stdin) ex.stdin = ex.stdin.replace(/\\n/g, '\n');
         if (/\bnoverify\b/.test(t.info)) ex.noverify = true;
+        if (/\berrore\b/.test(t.info)) ex.fails = true;   // l'esempio termina apposta con un'eccezione
         L.examples.push(ex); lastRun = ex; partEx.push(ex);
-        part.ex += `<div class="snip"><pre class="code">${esc(t.text)}</pre><button class="btn sm snip-try" data-act="try" data-s="${idx}"${ex.stdin ? ` data-in="${esc(ex.stdin)}"` : ''}>▶ Prova nell'editor</button></div>`;
+        part.ex += `<div class="snip"><pre class="code">${esc(t.text)}</pre><button class="btn sm snip-try" data-act="try"${ex.stdin ? ` data-in="${esc(ex.stdin)}"` : ''}>▶ Prova nell'editor</button></div>`;
       } else {
         part.ex += `<pre class="code${lang === 'java' || lang === 'kotlin' ? '' : ' plain'}">${esc(t.text)}</pre>`;
         lastRun = null;
@@ -243,6 +252,7 @@ export function parseLesson(src, file) {
       // «Fallo per me» di un passo «esegui»: carica l'esempio della sezione che produce l'output atteso
       const src = [...partEx].reverse().find(e => st.expect === undefined || (e.out !== undefined && e.out.includes(st.expect))) || partEx[partEx.length - 1];
       if (src && !own) { st.sol = src.code; if (src.stdin) st.stdin = src.stdin; }
+      if (!own && !st.gui && (!src || (st.expect !== undefined && !(src.out !== undefined && src.out.includes(st.expect))))) bad(`${where}: con «Fallo per me» questo passo «esegui» non si può completare (nessun esempio della sezione stampa «${st.expect}»)`);
       part.steps.push(st);
     } else if (t.type === 'sfida') { L.sfida = parseSfida(t.lines, `${file} › sfida`); }
     else if (t.type === 'recap') { L.recap = t.lines.filter(l => /^\s*-\s+/.test(l)).map(l => inline(l.replace(/^\s*-\s+/, ''))); }

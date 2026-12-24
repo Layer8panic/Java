@@ -1,28 +1,33 @@
 /* ===== Java Academy – app e tutor =====
    Corso 1: interprete Java didattico locale (js/interpreter.js, js/content/c1.js).
    Corsi 2+: lezioni generate da content/*.md (tools/build.mjs), compilate ed eseguite da un vero JDK (js/remote.js). */
-const __C1 = { lessons: LESSONS, modules: MODULES };
 (() => {
 'use strict';
 const COURSES = {};
-let LESSONS = __C1.lessons, MODULES = __C1.modules, COURSE = null;
+let LESSONS = [], MODULES = [], COURSE = null;
 window.JAVAA = { addCourse(c) { COURSES[c.id] = c; } };
 const catOf = id => CATALOG.find(c => c.id === id);
 const isRemote = () => !!(COURSE && COURSE.engine === 'remote');
-const loading = {};
-function loadCourse(id) {
-  if (COURSES[id]) return Promise.resolve(COURSES[id]);
-  if (loading[id]) return loading[id];
-  const cat = catOf(id); if (!cat) return Promise.reject(new Error('corso inesistente'));
-  return loading[id] = new Promise((res, rej) => {
-    const sc = document.createElement('script'); sc.src = cat.file; sc.async = true;
-    sc.onload = () => COURSES[id] ? res(COURSES[id]) : rej(new Error('corso non valido'));
-    sc.onerror = () => { delete loading[id]; rej(new Error('rete')); };
+/* Si scarica solo quello che serve: le lezioni di un corso e il suo motore (interprete per il Corso 1, compilatore
+   online per gli altri) arrivano quando il corso si apre, il dizionario quando si consulta. */
+const scripts = {};
+function loadScript(src) {
+  return scripts[src] = scripts[src] || new Promise((res, rej) => {
+    const sc = document.createElement('script'); sc.src = src; sc.async = true; sc.onload = res;
+    sc.onerror = () => { delete scripts[src]; sc.remove(); rej(new Error('rete')); };
     document.head.appendChild(sc);
   });
 }
+async function loadCourse(id) {
+  const cat = catOf(id); if (!cat) throw new Error('corso inesistente');
+  const remote = cat.engine === 'remote';
+  await Promise.all([loadScript(remote ? 'js/remote.js' : 'js/interpreter.js'), loadScript(cat.file)]);
+  if (!COURSES[id]) throw new Error('corso non valido');
+  if (remote) JavaRemote.warm(cat.lang);
+  return COURSES[id];
+}
 function useCourse(id) {
-  const c = COURSES[id]; COURSE = c; LESSONS = c.lessons; MODULES = c.modules;
+  const c = COURSES[id]; COURSE = c; LESSONS = c.lessons; MODULES = c.modules; pool = null;
   $('.brand small').textContent = `Corso ${CATALOG.indexOf(catOf(id)) + 1} · ${c.title}`;
   document.body.dataset.engine = c.engine;
   // corso in Kotlin: file Main.kt, colori e compilatore di Kotlin
@@ -33,7 +38,6 @@ function useCourse(id) {
 }
 const isKotlin = () => !!(COURSE && COURSE.lang === 'kotlin');
 const compilerName = () => isKotlin() ? 'kotlinc' : 'javac';
-COURSES.c1 = { id: 'c1', title: 'Fondamenti', icon: '🚀', engine: 'local', lessons: __C1.lessons, modules: __C1.modules };
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -123,7 +127,7 @@ const BADGES = () => [
   { id: 'bug', i: '🐞', t: 'Cacciatore di bug', d: 'Hai corretto 5 errori segnalati dal compilatore' },
   { id: 'solo', i: '🧠', t: 'Mente autonoma', d: 'Hai completato una lezione senza nessun aiuto' },
   { id: 'sfide', i: '🎯', t: 'Sfidante', d: 'Hai superato 5 sfide finali' },
-  ...MODULES.map((m, i) => ({ id: 'm' + i, i: m.icon, t: m.badge, d: `Hai completato il modulo «${m.t}»` })),
+  ...catOf('c1').modules.map((m, i) => ({ id: 'm' + i, i: m.icon, t: m.badge, d: `Hai completato il modulo «${m.t}»` })),
   { id: 'all', i: '🎓', t: 'Programmatore Java', d: 'Hai completato tutto il Corso 1' },
   ...CATALOG.slice(1).map((c, i) => ({ id: 'c-' + c.id, i: c.icon, t: c.title, d: `Hai completato il Corso ${i + 2}` })),
   { id: 'master', i: '👑', t: 'Maestro di Java', d: 'Hai completato tutti i corsi, da zero a esperto' },
@@ -227,27 +231,31 @@ function hlTokens(code) {
   flush();
   return out;
 }
+// una riga di codice = un blocco alto esattamente una riga: niente scarti accumulati tra testo colorato e area di scrittura
 function hlLines(code, marks) {
-  const lines = [[]];
-  for (const [c, txt] of hlTokens(code)) {
-    const parts = txt.split('\n');
-    parts.forEach((p, i) => { if (i) lines.push([]); if (p) lines[lines.length - 1].push(c ? `<span class="${c}">${esc(p)}</span>` : esc(p)); });
-  }
-  // una riga = un blocco alto esattamente una riga: niente scarti accumulati tra testo colorato e area di scrittura
-  return '<div class="hlw">' + lines.map((l, i) => { const mk = marks && marks[i + 1]; return `<div class="L${mk ? ' ' + mk : ''}">${l.join('') || ' '}</div>`; }).join('') + '</div>';
+  const lines = [''];
+  for (const [c, txt] of hlTokens(code)) txt.split('\n').forEach((p, i) => { if (i) lines.push(''); if (p) lines[lines.length - 1] += c ? `<span class="${c}">${esc(p)}</span>` : esc(p); });
+  return lines.map((l, i) => `<div class="L${marks[i + 1] ? ' ' + marks[i + 1] : ''}">${l || ' '}</div>`);
 }
 function hlBlock(code) { return hlTokens(code).map(([c, t]) => c ? `<span class="${c}">${esc(t)}</span>` : esc(t)).join(''); }
 
 /* ---------- editor ---------- */
 const ta = $('#code'), pre = $('#hl'), gut = $('#gutter');
 let marks = {}, escMode = false;
-let edRaf = 0, gutKey = '';
+let edRaf = 0, gutKey = '', edLines = [];
 function renderEditor() { if (!edRaf) edRaf = requestAnimationFrame(renderEditorNow); }
 function renderEditorNow() {
   edRaf = 0;
-  const code = ta.value;
-  pre.innerHTML = hlLines(code, marks);
-  const n = code.split('\n').length;
+  const now = hlLines(ta.value, marks), old = edLines, n = now.length;
+  if (!pre.firstChild) pre.innerHTML = '<div class="hlw"></div>';
+  // righe uguali in testa e in coda: restano come sono, si tocca solo quello che c'è in mezzo
+  let a = 0, z = 0; const lim = Math.min(old.length, n);
+  while (a < lim && old[a] === now[a]) a++;
+  while (z < lim - a && old[old.length - 1 - z] === now[n - 1 - z]) z++;
+  const box = pre.firstChild;
+  for (let k = old.length - z - a; k > 0; k--) box.children[a].remove();
+  if (n - z > a) { const mid = now.slice(a, n - z).join(''); if (box.children[a]) box.children[a].insertAdjacentHTML('beforebegin', mid); else box.insertAdjacentHTML('beforeend', mid); }
+  edLines = now;
   const key = n + '|' + JSON.stringify(marks);
   if (key !== gutKey) {
     gutKey = key;
@@ -479,7 +487,7 @@ $('#conIn').addEventListener('submit', e => { e.preventDefault(); if (!R) return
 function finishRun(run, code) {
   R = null; $('#btnStop').disabled = true; $('#conIn').classList.add('hidden');
   if (run.out && !run.out.endsWith('\n')) conAdd('o', '\n');
-  conAdd('s', `— Programma terminato (codice ${code}) —\n`);
+  conAdd('s', `■ Programma terminato (codice ${code})\n`);
   conState('', 'terminato');
   lastRun = { ok: true, code: run.code, out: run.out, inputs: run.inputs, exit: code, warns: run.warns, at: Date.now(), traced: !!(run.trace && run.trace.n > 0) };
   traceEnd(run);
@@ -567,6 +575,23 @@ function splitArgs(s) {
   while ((m = re.exec(s))) out.push(m[1] !== undefined ? m[1] : m[2] !== undefined ? m[2] : m[3]);
   return out.slice(0, 50);
 }
+/* Gli esempi delle lezioni sono compilati ed eseguiti con un JDK vero a ogni pubblicazione, e il loro output è quello
+   mostrato nella spiegazione: se lo studente ne lancia uno senza cambiarlo, il risultato si mostra subito (anche offline). */
+function knownOutput(code, stdin) {
+  const L = CUR.L; if (!L) return null;
+  if (!L._known) {
+    const t = document.createElement('template'); t.innerHTML = L.parts.map(p => p.ex).join('');
+    L._known = $$('.snip[data-v]', t.content).map(n => ({ code: $('pre', n).textContent, stdin: ($('button', n).dataset.in || '').trimEnd(), out: n.nextElementSibling.textContent }));
+  }
+  const k = L._known.find(x => x.code.trimEnd() === code.trimEnd() && x.stdin === stdin.trimEnd());
+  return k ? { ok: true, built: true, known: true, errors: [], warnings: [], out: k.out, err: '', exit: 0 } : null;
+}
+// attesa di una risposta dalla rete: dopo due secondi mostra quanto tempo è passato (invisibile agli screen reader)
+function ticker(show) {
+  const t0 = Date.now(), t = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); if (s >= 2) show(s); }, 1000);
+  return () => clearInterval(t);
+}
+const slowMsg = s => s < 8 ? '' : ' · ci mette più del solito: forse un ciclo non finisce mai, o il compilatore online è lento';
 async function runRemote(opts = {}) {
   stopRun(); if (RC) RC.abort();
   const code = ta.value;
@@ -575,16 +600,20 @@ async function runRemote(opts = {}) {
   const stdin = $('#stdin').value;
   conClear(); if (isMobile()) setPane('out');
   marks = {}; renderEditor();
-  conState('run', `compilo con ${compilerName()}…`);
-  conAdd('s', isKotlin() ? '⏳ Compilo con kotlinc (Kotlin) ed eseguo…\n' : '⏳ Compilo con javac (JDK) ed eseguo…\n');
-  $('#btnStop').disabled = false;
-  const ac = RC = new AbortController();
-  let r;
   const args = splitArgs($('#argsIn').value);
-  try { r = await JavaRemote.run(code, { stdin: stdin ? stdin.replace(/\n?$/, '\n') : '', signal: ac.signal, args, lang: isKotlin() ? 'kotlin' : 'java' }); }
-  catch (e) { if (ac.signal.aborted) return; r = { offline: true }; }
-  if (RC !== ac) return;
-  RC = null; $('#btnStop').disabled = true;
+  let r = args.length ? null : knownOutput(code, stdin);
+  if (!r) {
+    conState('run', `compilo con ${compilerName()}…`);
+    conAdd('s', isKotlin() ? '⏳ Compilo con kotlinc (Kotlin) ed eseguo…\n' : '⏳ Compilo con javac (JDK) ed eseguo…\n');
+    $('#btnStop').disabled = false;
+    const ac = RC = new AbortController();
+    const stop = ticker(s => { if (RC === ac) conState('run', `compilo con ${compilerName()}… ${s} s${slowMsg(s)}`); });
+    try { r = await JavaRemote.run(code, { stdin: stdin ? stdin.replace(/\n?$/, '\n') : '', signal: ac.signal, args, lang: isKotlin() ? 'kotlin' : 'java' }); }
+    catch (e) { if (ac.signal.aborted) return; r = { offline: true }; }
+    finally { stop(); }
+    if (RC !== ac) return;
+    RC = null; $('#btnStop').disabled = true;
+  }
   conClear();
   const st = $('#edLive');
   if (r.offline) {
@@ -609,15 +638,16 @@ async function runRemote(opts = {}) {
   r.warnings.slice(0, 3).forEach(w => conBlock('w', `▲ Attenzione, riga ${w.line}: ${w.msg}`, (w.tip ? '💡 ' + w.tip : '') + (w.en !== w.msg ? `\n⚙️ ${compilerName()}: ` + w.en : '')));
   if (lastRunFailed) { P.stats.fixes++; lastRunFailed = false; if (P.stats.fixes >= 5) giveBadge('bug'); save(); }
   st.textContent = r.warnings.length ? `▲ ${r.warnings.length} avvisi` : '✓ Compilato senza errori'; st.className = r.warnings.length ? 'live w' : 'live';
-  conAdd('ok', `✓ Compilato da ${r.provider}.${stdin.trim() ? ' Input: ' + stdin.trim().split('\n').join(' ⏎ ') : ''}\n`);
+  conAdd('ok', `✓ ${r.known ? 'Esempio della lezione, già verificato con ' + (isKotlin() ? 'Kotlin' : 'il JDK') + '. Se lo modifichi viene compilato online.' : `Compilato da ${r.provider}.`}${stdin.trim() ? ' Input: ' + stdin.trim().split('\n').join(' ⏎ ') : ''}\n`);
   if (!stdin.trim() && (isKotlin() ? /\breadl(?:n|ine)\s*\(/.test(code) : readsInput(code))) conBlock('w', '▲ Il programma legge dalla tastiera (System.in), ma il riquadro «Input del programma» è vuoto', '💡 Scrivi i valori nel riquadro (uno per riga) e premi di nuovo ▶ Esegui: senza input lo Scanner si ferma con NoSuchElementException e readLine restituisce null.');
   if (r.out) conAdd('o', r.out.length > 100000 ? r.out.slice(0, 100000) + '\n… (output troppo lungo, tagliato)\n' : (r.out.endsWith('\n') ? r.out : r.out + '\n'));
   if (r.err) conAdd('e', r.err.endsWith('\n') ? r.err : r.err + '\n');
   let ok = true;
   if (r.timedOut) { ok = false; conBlock('e', '✖ Il programma ci ha messo troppo ed è stato fermato', '💡 Forse un ciclo infinito, oppure aspetta un input: scrivilo nel riquadro «Input del programma».'); }
+  else if (r.tooMuch) { ok = false; conBlock('e', '✖ Il programma ha stampato troppo testo ed è stato fermato', '💡 Forse un ciclo non finisce mai: controlla che la sua condizione prima o poi diventi falsa.'); }
   else if (r.exception) { ok = false; const x = r.exception; if (x.line) { marks[x.line] = 'err'; renderEditor(); } conBlock('e', `✖ Eccezione${x.line ? ' alla riga ' + x.line : ''}: ${x.msg}`, (x.tip ? '💡 ' + x.tip : '') + (x.en ? '\n⚙️ java: ' + x.en : '')); }
   else if (r.exit !== 0) { ok = false; conBlock('e', `✖ Il programma è terminato con codice ${r.exit}`, '💡 ' + (EXIT[r.exit] || 'Un programma Java che finisce bene termina con codice 0; System.exit con un altro numero indica un errore.')); }
-  conAdd('s', `— Programma terminato (codice ${r.exit}) —\n`);
+  conAdd('s', `■ Programma terminato (codice ${r.exit})\n`);
   conState(ok ? '' : 'err', ok ? 'terminato' : 'interrotto');
   lastRun = { ok, code, out: r.out, exit: r.exit, at: Date.now(), runError: ok ? null : { msg: 'codice ' + r.exit } };
   if (ok) giveBadge('first');
@@ -677,20 +707,21 @@ function lessonLex(L) {
   return L._lex;
 }
 function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
-/* Domanda di vocabolario: data la spiegazione, riconoscere il termine (alternative dalla stessa lezione
-   o dal dizionario). Deterministica: stessa lezione, stessa domanda. */
+/* Domanda di vocabolario: data la spiegazione, riconoscere il termine. Le alternative sono un termine della stessa
+   lezione e uno dello stesso corso, così sono plausibili. Deterministica: stessa lezione, stessa domanda. */
+let pool = null;
+const coursePool = () => pool = pool || [...new Set(LESSONS.flatMap(l => lessonLex(l).map(x => x.t)))];
 function lexQuestion(L, key) {
   const terms = lessonLex(L);
   if (!terms.length) return null;
-  const pool = [...terms.map(x => x.t), ...((window.LEXICON || []).map(x => x.t))].filter((t, i, a) => a.indexOf(t) === i);
-  const h = hashStr(key);
-  const target = terms[h % terms.length];
-  const others = pool.filter(t => t.toLowerCase() !== target.t.toLowerCase());
-  const pick = [];
-  for (let k = 0; pick.length < 2 && k < others.length; k++) { const c = others[(h + k * 7) % others.length]; if (!pick.includes(c)) pick.push(c); }
+  const h = hashStr(key), target = terms[h % terms.length], low = t => t.toLowerCase();
+  const pick = [], from = list => {
+    const c = list.filter(t => low(t) !== low(target.t) && !pick.some(p => low(p) === low(t)));
+    if (c.length) pick.push(c[h % c.length]);
+  };
+  from(terms.map(x => x.t)); from(coursePool()); if (pick.length < 2) from(coursePool());
   if (pick.length < 2) return null;
-  const opts = [target.t, ...pick];
-  const order = opts.map((o, i) => ({ o, i, r: hashStr(key + o) })).sort((a, b) => a.r - b.r);
+  const order = [target.t, ...pick].map((o, i) => ({ o, i, r: hashStr(key + o) })).sort((a, b) => a.r - b.r);
   const def = String(target.d).replace(/<[^>]+>/g, '');
   return { q: `🎓 Come si chiama? <i>«${esc(def)}»</i>`, opts: order.map(x => esc(x.o)), a: order.findIndex(x => x.i === 0),
     why: `Si chiama <b>${esc(target.t)}</b>${target.en ? ` (in inglese <i>${esc(target.en)}</i>)` : ''}.`, no: {} };
@@ -738,7 +769,7 @@ function mkQ(code) {
   return Q;
 }
 function openLesson(li, opts = {}) {
-  stopRun();
+  stopRun(); clearTimeout(CUR.nextT); CUR.next = null; CUR.lock = false;
   const L = LESSONS[li];
   CUR.L = L; CUR.li = li; CUR.items = itemsWithReview(li);
   P.cur = { c: COURSE.id, li };
@@ -912,6 +943,7 @@ $('#tBody').addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) { const p = $('#termPop'); if (p && !e.target.closest('#termPop')) p.remove(); return; }
   const a = b.dataset.act, it = curItem();
   if (a === 'go') return exDone();
+  if (a === 'next') { if (CUR.next) CUR.next(); return; }
   if (a === 'lexok') { if (it && it.type === 'lex' && !CUR.lock) stepDone('Le ritrovi tutte nel 📘 Dizionario.'); return; }
   if (a === 'hint') return showHint();
   if (a === 'solve') return solveStep();
@@ -923,7 +955,7 @@ $('#tBody').addEventListener('click', e => {
   if (a === 'restart') return openLesson(CUR.li, { restart: true });
   if (a === 'nextL') return gotoLesson(CUR.li + 1);
   if (a === 'cert') return showCert();
-  if (a === 'try') { const code = CUR.L.snips[+b.dataset.s]; setCode(code); marks = {}; renderEditor(); runProgram({ stdin: b.dataset.in || '' }); return; }
+  if (a === 'try') { setCode(b.closest('.snip').querySelector('pre').textContent + '\n'); marks = {}; renderEditor(); runProgram({ stdin: b.dataset.in || '' }); return; }
   if (a === 'nextC') return openNextCourse();
 });
 function exDone() {
@@ -959,6 +991,13 @@ function advance(silent, focus) {
   // controlla subito se il passo è già soddisfatto (es. codice già corretto)
   if (it.type === 'code') setTimeout(() => tutorCheck(false), 400);
 }
+/* Passa al punto successivo dopo «ms» millisecondi, o subito se lo studente tocca «Avanti». */
+function later(it, go, ms) {
+  clearTimeout(CUR.nextT); CUR.lock = true;
+  CUR.next = () => { clearTimeout(CUR.nextT); CUR.next = null; CUR.lock = false; if (curItem() === it) go(); };
+  CUR.nextT = setTimeout(CUR.next, ms);
+}
+$('#mini').addEventListener('click', e => { if (e.target.closest('[data-act=next]') && CUR.next) CUR.next(); });
 function stripTags(h) { const d = document.createElement('div'); d.innerHTML = h; return d.textContent; }
 function stepDone(msg) {
   const it = curItem(); const i = CUR.i;
@@ -971,8 +1010,7 @@ function stepDone(msg) {
   announce('Passo completato. ' + stripTags(msg || it.ok || 'Perfetto!'));
   if (el) el.classList.add('done');
   const delay = it.type === 'sfida' ? 1300 : 1100;
-  CUR.lock = true;
-  setTimeout(() => { CUR.lock = false; if (curItem() === it) advance(); }, delay);
+  later(it, () => advance(), delay);
   if (isMobile() && $('#ws').dataset.pane !== 'lesson') toast('✅ ' + stripTags(msg || it.ok || 'Passo completato'));
 }
 function tutorCheck(idle) {
@@ -1008,14 +1046,15 @@ function onRunDone() {
     return stepDone();
   }
   if (it.type === 'run') {
+    // prima il controllo del passo: alcuni chiedono proprio un programma che si ferma con un'eccezione
+    let ok = false; try { ok = it.check ? !!it.check(Q) : !!(Q.last && Q.last.ok); } catch (e) { ok = false; }
+    if (ok) return stepDone();
     if (lastRun && !lastRun.ok) {
       if (lastRun.compileError) fb('bad', `Il compilatore ha trovato un errore alla <b>riga ${lastRun.compileError.line}</b>. Leggi il messaggio nella console, correggi e premi di nuovo ▶ Esegui.`);
       else fb('bad', 'Il programma si è interrotto con un errore: leggi il messaggio nella console.');
       return;
     }
-    let ok = false; try { ok = it.check ? !!it.check(Q) : !!(Q.last && Q.last.ok); } catch (e) { ok = false; }
-    if (ok) stepDone();
-    else if (it.trace && lastRun && lastRun.ok && !lastRun.traced) fb('bad', '🤔 Per questo passo usa il pulsante <b>👣 Passo passo</b> e segui il programma riga per riga fino alla fine.');
+    if (it.trace && lastRun && lastRun.ok && !lastRun.traced) fb('bad', '🤔 Per questo passo usa il pulsante <b>👣 Passo passo</b> e segui il programma riga per riga fino alla fine.');
     else { let m = null; try { m = it.bad ? it.bad(Q) : null; } catch (e) { } fb('bad', '🤔 ' + (m || 'Il programma è partito, ma il risultato non è ancora quello richiesto. Rileggi la consegna.')); }
     return;
   }
@@ -1052,11 +1091,10 @@ function answer(k, btn) {
     const first = !it._wrong;
     const el = $('#it' + CUR.i);
     addXP(it.review ? (first ? 5 : 2) : (first ? 10 : 5), it.key || CUR.L.id + ':' + CUR.i, el);
-    fb('ok', `✅ ${first ? 'Esatto!' : 'Ora sì!'} ${q.why || ''}`);
+    fb('ok', `✅ ${first ? 'Esatto!' : 'Ora sì!'} ${q.why || ''} <button type="button" class="btn sm pri next" data-act="next">Avanti <span aria-hidden="true">→</span></button>`);
     announce('Risposta corretta. ' + stripTags(q.why || ''));
-    CUR.lock = true;
-    const cur = it;
-    setTimeout(() => { CUR.lock = false; if (curItem() === cur) advance(false, true); }, Math.max(1500, Math.min(4000, stripTags(q.why || '').length * 35)));
+    const go = $('[data-act=next]'); if (go) go.focus({ preventScroll: true });
+    later(it, () => advance(false, true), Math.max(2000, Math.min(7000, stripTags(q.why || '').length * 50)));
   } else {
     it._wrong = true;
     btn.classList.add('wrong'); btn.disabled = true;
@@ -1067,30 +1105,33 @@ function answer(k, btn) {
 }
 async function verifySfidaRemote(it) {
   if (CUR.verifying) return; CUR.verifying = true;
-  const list = $('#tests'), code = ta.value;
+  const list = $('#tests'), code = ta.value, n = it.tests.length;
   const btn = $('[data-act=verify]'); if (btn) btn.disabled = true;
-  fb('info', `⏳ Compilo con javac ed eseguo ${it.tests.length} test…`);
-  let allOk = true, h = '';
+  if (list) list.innerHTML = '';
+  fb('info', `⏳ Compilo con ${compilerName()} ed eseguo ${n === 1 ? 'il test' : n + ' test'}… <span id="fbS" aria-hidden="true"></span>`);
+  const stop = ticker(s => { const x = $('#fbS'); if (x) x.textContent = `${s} s${slowMsg(s)}`; });
   try {
-    for (const [k, t] of it.tests.entries()) {
-      const r = await JavaRemote.run(code, { stdin: t.in.length ? t.in.join('\n') + '\n' : '' });
-      if (curItem() !== it) return;
-      if (r.offline) { fb('bad', esc(offlineMsg(r.reason)) + '. Il codice resta nell\'editor: riprova tra qualche secondo.'); return; }
-      if (!r.built) {
-        const e = r.compileError; marks = {}; r.errors.forEach(x => { if (x.line) marks[x.line] = 'err'; }); renderEditor();
-        fb('bad', `Il programma non si compila: <b>riga ${e.line}</b> – ${esc(e.msg)}${e.tip ? '<br>💡 ' + esc(e.tip) : ''}${e.en !== e.msg ? '<br><small>javac: ' + esc(e.en) + '</small>' : ''}`);
-        if (list) list.innerHTML = ''; return;
-      }
-      const pass = !r.timedOut && norm(r.out) === norm(t.out);
+    const r = await JavaRemote.runTests(code, it.tests.map(t => t.in.length ? t.in.join('\n') + '\n' : ''), { lang: isKotlin() ? 'kotlin' : 'java' });
+    if (curItem() !== it) return;
+    if (r.offline) { fb('bad', esc(offlineMsg(r.reason)) + '. Il codice resta nell\'editor: riprova tra qualche secondo.'); return; }
+    if (!r.built) {
+      const e = r.compileError; marks = {}; r.errors.forEach(x => { if (x.line) marks[x.line] = 'err'; }); renderEditor();
+      fb('bad', `Il programma non si compila: ${e.line ? `<b>riga ${e.line}</b> – ` : ''}${esc(e.msg)}${e.tip ? '<br>💡 ' + esc(e.tip) : ''}${e.en !== e.msg ? `<br><small>${compilerName()}: ${esc(e.en)}</small>` : ''}`);
+      return;
+    }
+    let allOk = true;
+    const h = it.tests.map((t, k) => {
+      const x = r.results[k], pass = !!x && !x.timedOut && norm(x.out) === norm(t.out);
       if (!pass) allOk = false;
       const inTxt = t.in.length ? `con input <code>${esc(t.in.join(' ⏎ '))}</code>` : '';
       const exp = t.desc || `deve stampare <code>${esc(t.out.trim().slice(0, 300))}</code>`;
-      h += `<li class="${pass ? 'p' : 'f'}"><span class="r">${pass ? '✓' : '✗'}</span><span>Test ${k + 1} ${inTxt}: ${exp}${!pass ? `<pre>${r.timedOut ? 'Tempo scaduto: forse un ciclo infinito o manca un input.' : 'Il tuo programma stampa:\n' + (esc(r.out.slice(0, 500)) || '(niente)')}${r.exception ? '\n✖ ' + esc(r.exception.msg) + (r.exception.line ? ' (riga ' + r.exception.line + ')' : '') : r.exit && !r.timedOut ? '\n(terminato con codice ' + r.exit + ')' : ''}</pre>` : ''}</span></li>`;
-      if (list) list.innerHTML = h;
-    }
+      const got = !x ? 'Prova non eseguita: il programma si è fermato in quella prima.' : (x.timedOut ? 'Tempo scaduto: forse un ciclo infinito o manca un input.' : x.tooMuch ? 'Il programma stampa senza fermarsi: controlla la condizione del ciclo.' : 'Il tuo programma stampa:\n' + (x.out.slice(0, 500) || '(niente)')) + (x.exception ? '\n✖ ' + x.exception.msg + (x.exception.line ? ' (riga ' + x.exception.line + ')' : '') : x.exit && !x.timedOut && !x.tooMuch ? '\n(terminato con codice ' + x.exit + ')' : '');
+      return `<li class="${pass ? 'p' : 'f'}"><span class="r">${pass ? '✓' : '✗'}</span><span>Test ${k + 1} ${inTxt}: ${exp}${pass ? '' : `<pre>${esc(got)}</pre>`}</span></li>`;
+    }).join('');
+    if (list) list.innerHTML = h;
     if (allOk) stepDone(it.ok || 'Tutti i test superati con un vero compilatore: sfida vinta!');
     else { fb('bad', '🤔 Alcuni test non passano. Guarda i dettagli qui sopra, correggi e verifica di nuovo.'); announce('Alcuni test non sono superati.'); }
-  } finally { CUR.verifying = false; const b2 = $('[data-act=verify]'); if (b2) b2.disabled = false; }
+  } finally { stop(); CUR.verifying = false; const b2 = $('[data-act=verify]'); if (b2) b2.disabled = false; }
 }
 function verifySfida() {
   const it = curItem(); if (!it || it.type !== 'sfida') return;
@@ -1176,17 +1217,19 @@ function nextCourse() { const i = CATALOG.findIndex(c => c.id === COURSE.id); re
 function openNextCourse() { const n = nextCourse(); if (n) openCourse(n.id); }
 async function openCourse(id, li, opts = {}) {
   const cat = catOf(id); if (!cat) return;
-  if (!COURSES[id]) toast('⏳ Carico il corso…');
+  const slow = COURSES[id] ? 0 : setTimeout(() => toast('⏳ Carico il corso…'), 400);
   try { await loadCourse(id); }
   catch (e) { toast('⚠️ Non riesco a caricare il corso: controlla la connessione.'); return; }
+  finally { clearTimeout(slow); }
   useCourse(id);
   if (li === undefined) {
     if (P.cur && P.cur.c === id) li = P.cur.li;
     else { li = LESSONS.findIndex(l => !P.done[l.id]); if (li < 0) li = 0; }
   }
   li = Math.max(0, Math.min(LESSONS.length - 1, li));
-  if (!unlocked(li)) { li = LESSONS.findIndex(l => !P.done[l.id]); if (li < 0) li = 0; }
+  if (!opts.link && !unlocked(li)) { li = LESSONS.findIndex(l => !P.done[l.id]); if (li < 0) li = 0; }
   openLesson(li, opts);
+  return true;
 }
 function setPane(p, focus) {
   $('#ws').dataset.pane = p;
@@ -1211,7 +1254,7 @@ function renderHome() {
     return `<article class="card course ${cont && cont.id === c.id ? 'now' : ''}">
       <span class="chip ${state[0]}">${esc(state[1])}</span>
       <div class="n"><span aria-hidden="true">${c.icon}</span> Corso ${i + 1}</div><h3>${esc(c.title)}</h3><p>${esc(c.desc)}</p>
-      <div class="meta">${s.n} lezioni · ~${Math.round(s.min / 60 * 10) / 10} h · ${c.engine === 'local' ? 'tutor passo-passo' : 'JDK reale (javac)'}</div>
+      <div class="meta">${s.n} lezioni · ~${Math.round(s.min / 60 * 10) / 10} h · ${c.engine === 'local' ? 'tutor passo-passo' : c.lang === 'kotlin' ? 'compilatore Kotlin reale' : 'JDK reale (javac)'}</div>
       <div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
       <details><summary>Programma (${c.modules.length} moduli)</summary><ol>${c.modules.map(m => `<li><b>${esc(m.t)}</b>: ${m.lessons.map(l => esc(l.t)).join(' · ')}</li>`).join('')}</ol></details>
       <button class="btn ${cont && cont.id === c.id ? 'pri' : ''}" data-course="${c.id}">${s.done === s.n ? 'Ripassa' : s.done ? 'Continua' : 'Inizia'} <span aria-hidden="true">→</span></button>
@@ -1337,126 +1380,9 @@ $('#btnFocus').onclick = () => {
 
 
 /* ---------- dizionario: i termini del corso spiegati in parole semplici ---------- */
-const GLOSS = [
-  ['Programma', 'Elenco di istruzioni che il computer esegue in ordine, dall\'alto verso il basso.'],
-  ['Codice sorgente', 'Il testo del programma scritto in un linguaggio come Java. Lo leggono le persone e il compilatore. In Java sta in file con estensione .java.'],
-  ['Compilatore (javac)', 'Il programma che controlla il codice sorgente e lo traduce in bytecode. Se trova errori, si ferma e li segnala.'],
-  ['Bytecode', 'Il risultato della compilazione di Java (file .class): non è legato a un processore preciso e lo esegue la JVM.'],
-  ['JVM (Java Virtual Machine)', 'La «macchina virtuale» che esegue il bytecode. È il motivo per cui lo stesso programma Java gira su Windows, Mac, Linux e telefoni.'],
-  ['JDK', 'Java Development Kit: il pacchetto con il compilatore javac, la JVM e le librerie. Serve per programmare in Java sul tuo computer.'],
-  ['Compilare', 'Tradurre il codice sorgente in un programma eseguibile: javac Main.java'],
-  ['Eseguire', 'Far partire il programma: java Main. Il computer svolge le istruzioni una alla volta.'],
-  ['Console', 'Il riquadro di testo dove il programma scrive i risultati e dove l\'utente digita i dati.'],
-  ['Output', 'Quello che il programma mostra, per esempio con System.out.println.'],
-  ['Input', 'I dati che il programma riceve, per esempio dalla tastiera con uno Scanner.'],
-  ['Istruzione', 'Un singolo comando del programma. In Java finisce con il punto e virgola ;'],
-  ['Classe', 'Il contenitore di tutto il codice Java. Ogni programma ha almeno una classe: public class Main { … }. Dal Corso 3 le classi servono anche a creare oggetti.'],
-  ['main', 'Il metodo principale: il programma parte sempre dalla prima riga dentro public static void main(String[] args) { … }.'],
-  ['Metodo', 'Un blocco di istruzioni con un nome, che si può richiamare. main è un metodo; println è un metodo di System.out.'],
-  ['import', 'Riga in cima al file che rende disponibile una classe di una libreria, per esempio import java.util.Scanner;'],
-  ['Libreria', 'Raccolta di classi già scritte: Java ne ha moltissime (java.util, java.io, java.time…).'],
-  ['Blocco', 'Gruppo di istruzioni racchiuso tra graffe { }.'],
-  ['Rientro (indentazione)', 'Lo spostamento a destra delle righe dentro un blocco. Al compilatore non serve, alle persone sì: rende chiaro cosa sta dentro cosa.'],
-  ['Commento', 'Nota per chi legge il codice, ignorata dal compilatore. Si scrive con // oppure /* … */.'],
-  ['Errore di compilazione', 'Il codice non rispetta le regole di Java (per esempio manca un ;): il programma non parte finché non lo correggi.'],
-  ['Eccezione', 'Un errore che avviene mentre il programma è in esecuzione, per esempio una divisione per zero (ArithmeticException). Se nessuno la gestisce, il programma si ferma.'],
-  ['Errore logico (bug)', 'Il programma funziona ma dà un risultato sbagliato: ha fatto esattamente quello che hai scritto, non quello che intendevi.'],
-  ['Debug', 'La ricerca e correzione degli errori. Il pulsante 👣 Passo passo è uno strumento di debug.'],
-  ['Variabile', 'Una «scatola» con un nome che contiene un valore. Il valore si può leggere e cambiare.'],
-  ['Dichiarare', 'Creare una variabile indicando tipo e nome, per esempio int eta;'],
-  ['Inizializzare', 'Dare un valore a una variabile nel momento in cui la crei: int eta = 15; Java non permette di leggere una variabile prima di averle dato un valore.'],
-  ['Assegnare', 'Mettere un nuovo valore in una variabile con =, per esempio eta = 16;'],
-  ['Tipo', 'Il genere di valore che una variabile contiene: int, double, char, boolean, String…'],
-  ['Tipo primitivo', 'I tipi semplici di Java, scritti in minuscolo: int, long, double, float, char, boolean, byte, short.'],
-  ['int', 'Tipo per i numeri interi (senza virgola): 0, 15, -3. Arriva fino a circa 2 miliardi.'],
-  ['long', 'Tipo per i numeri interi molto grandi. I valori letterali hanno la L finale: 5000000000L'],
-  ['double', 'Tipo per i numeri con la virgola, che in Java si scrive con il punto: 2.5'],
-  ['char', 'Tipo per un singolo carattere, scritto tra apici: \'A\''],
-  ['boolean', 'Tipo che vale true (vero) o false (falso).'],
-  ['String', 'Tipo per i testi, scritti tra virgolette: "ciao". Si scrive con la S maiuscola perché è una classe. Le String si confrontano con equals, non con ==.'],
-  ['Costante (final)', 'Una variabile il cui valore non può più cambiare dopo il primo assegnamento: final double PI = 3.14;'],
-  ['Operatore', 'Simbolo che fa un\'operazione: + - * / % per i calcoli, == < > per i confronti, && || ! per la logica.'],
-  ['Concatenazione', 'Unire testi con il +: "Ciao " + nome. Se uno dei due è un testo, anche l\'altro diventa testo.'],
-  ['Divisione intera', 'Dividendo due int il risultato è un int: la parte decimale viene tagliata (7 / 2 vale 3).'],
-  ['Modulo (%)', 'Il resto della divisione intera: 7 % 2 vale 1. Serve per esempio a capire se un numero è pari.'],
-  ['Conversione (cast)', 'Trasformare un valore in un altro tipo scrivendo il tipo tra parentesi: (double) x, (int) 3.7'],
-  ['System.out.println', 'Stampa un valore sulla console e poi va a capo. System.out.print non va a capo.'],
-  ['printf', 'Stampa con i segnaposto: System.out.printf("%.2f%n", prezzo); %d interi, %f decimali, %s testi, %n a capo.'],
-  ['Scanner', 'La classe che legge i dati dalla tastiera: Scanner in = new Scanner(System.in); poi in.nextInt(), in.nextLine()…'],
-  ['Prompt', 'Il messaggio che il programma stampa per dire all\'utente cosa scrivere, prima di leggere con lo Scanner.'],
-  ['Condizione', 'Un\'espressione vera o falsa (boolean), come eta >= 18. La usano if e i cicli.'],
-  ['if / else', 'Esegue un blocco solo se la condizione è vera (if); altrimenti un altro (else).'],
-  ['switch', 'Sceglie tra molti casi fissi di una variabile int, char o String. Con case … : serve break; con case … -> no.'],
-  ['Ciclo', 'Un blocco che viene ripetuto più volte: while, do-while, for.'],
-  ['Iterazione (giro)', 'Una singola ripetizione del blocco di un ciclo.'],
-  ['Ciclo infinito', 'Un ciclo la cui condizione non diventa mai falsa: il programma non finisce più.'],
-  ['break', 'Esce subito dal ciclo (o dallo switch).'],
-  ['continue', 'Salta il resto del giro e passa al giro successivo del ciclo.'],
-  ['Contatore', 'Variabile che parte da 0 e aumenta di 1 ogni volta che succede qualcosa.'],
-  ['Accumulatore', 'Variabile che parte da 0 e a ogni giro aggiunge un nuovo valore (per esempio la somma).'],
-  ['Parametro', 'Un valore che un metodo riceve quando lo chiami.'],
-  ['return', 'Termina il metodo e restituisce un valore a chi l\'ha chiamato.'],
-  ['Array / ArrayList', 'Elenchi di valori dello stesso tipo, a cui si accede con un indice che parte da 0 (dal Corso 2).'],
-  ['Oggetto', 'Un esemplare concreto di una classe, creato con new: ha i suoi dati (campi) e i suoi metodi (dal Corso 3).'],
-  ['Riferimento', 'Una variabile di tipo oggetto non contiene l\'oggetto, ma «indica» dove si trova in memoria. null vuol dire che non indica nessun oggetto (dal Corso 4).'],
-  ['Garbage collector', 'La parte della JVM che libera da sola la memoria degli oggetti che nessuno usa più (dal Corso 4).'],
-  ['Argomenti da riga di comando', 'I valori scritti dopo il nome del programma (java Main uno due): arrivano in main nell\'array args.'],
-  ['Operatore ternario', 'Un if in forma di espressione: condizione ? valoreSeVero : valoreSeFalso.'],
-  ['Operatori bit a bit', '& | ^ ~ << >> lavorano sui singoli bit di un intero: servono per flag, maschere e calcoli veloci.'],
-  ['Costruttore', 'Il metodo speciale con il nome della classe che prepara un oggetto appena creato con new.'],
-  ['this', 'Dentro un metodo indica l\'oggetto su cui il metodo è stato chiamato: this.nome è l\'attributo, nome il parametro.'],
-  ['static', 'Un attributo o metodo static appartiene alla classe e non ai singoli oggetti: è condiviso da tutti.'],
-  ['Incapsulamento (information hiding)', 'Nascondere gli attributi (private) e farli cambiare solo da metodi che controllano i valori (getter e setter).'],
-  ['Ereditarietà', 'Una classe che estende un\'altra (extends) ne eredita attributi e metodi e può aggiungerne o ridefinirne.'],
-  ['super', 'Indica la superclasse: super(…) chiama il suo costruttore, super.metodo() la sua versione di un metodo.'],
-  ['Overriding', 'Riscrivere in una sottoclasse un metodo ereditato, con la stessa firma (@Override).'],
-  ['Overloading', 'Più metodi con lo stesso nome ma parametri diversi nella stessa classe.'],
-  ['Polimorfismo', 'Una variabile della superclasse può contenere oggetti delle sottoclassi, e viene eseguito il metodo dell\'oggetto reale.'],
-  ['Classe astratta', 'Una classe abstract non si istanzia: fa da modello e può avere metodi senza corpo che le sottoclassi devono scrivere.'],
-  ['Interfaccia', 'Un contratto: un elenco di metodi che una classe promette di avere (implements). Una classe può implementarne più di una.'],
-  ['javadoc', 'Lo strumento che genera la documentazione HTML dai commenti /** … */ con @param, @return, @throws.'],
-  ['Package', 'Un gruppo di classi con un nome (java.util, java.io): si usano con import.'],
-  ['API', 'L\'insieme dei metodi pubblici di una libreria, cioè quello che puoi usare senza conoscerne l\'interno.'],
-  ['Eccezione checked', 'Un\'eccezione che il compilatore obbliga a gestire con try/catch o a dichiarare con throws (per esempio IOException).'],
-  ['throws', 'Nella firma di un metodo dichiara le eccezioni che può lanciare e che passa a chi lo chiama.'],
-  ['try-with-resources', 'try (risorsa) { … }: la risorsa (file, connessione) viene chiusa da sola alla fine del blocco.'],
-  ['Generics', 'Classi con un tipo come parametro, scritto tra < >: ArrayList<String>, Pila<Integer>.'],
-  ['Pila (stack)', 'Struttura LIFO: l\'ultimo elemento inserito (push) è il primo a uscire (pop).'],
-  ['Coda (queue)', 'Struttura FIFO: il primo elemento inserito è il primo a uscire, come una fila.'],
-  ['Lista concatenata', 'Sequenza di nodi in cui ognuno contiene un dato e il riferimento al nodo successivo.'],
-  ['Albero binario di ricerca', 'Albero in cui ogni nodo ha a sinistra valori minori e a destra valori maggiori: la ricerca è velocissima.'],
-  ['Collection framework', 'Le strutture dati pronte di java.util: List, Set, Map, Queue e le loro implementazioni.'],
-  ['Map (mappa)', 'Collezione di coppie chiave → valore, con chiavi uniche: HashMap, TreeMap.'],
-  ['Iteratore', 'L\'oggetto che scorre una collezione elemento per elemento (hasNext, next, remove).'],
-  ['Flusso (stream)', 'Una sequenza di dati che arriva da una sorgente o va verso una destinazione: tastiera, schermo, file, rete.'],
-  ['Buffer', 'Un\'area di memoria che raccoglie i dati per trasferirli a blocchi: rende la lettura e la scrittura molto più veloci.'],
-  ['CSV', 'File di testo con un record per riga e i campi separati da un delimitatore (virgola o punto e virgola).'],
-  ['Serializzazione', 'Trasformare un oggetto in una sequenza di byte per salvarlo su file o inviarlo in rete (Serializable).'],
-  ['Accesso diretto', 'Leggere un record di un file andando subito alla sua posizione (RandomAccessFile e seek), senza scorrere quelli prima.'],
-  ['GUI', 'Graphical User Interface: l\'interfaccia con finestre, pulsanti e caselle di testo.'],
-  ['Swing', 'La libreria grafica inclusa nel JDK: JFrame, JPanel, JButton, JLabel…'],
-  ['Layout manager', 'L\'oggetto che dispone e ridimensiona i componenti di un contenitore: FlowLayout, BorderLayout, GridLayout.'],
-  ['Evento', 'Un oggetto che descrive qualcosa che è successo nell\'interfaccia: un clic, un tasto, il mouse che si muove.'],
-  ['Listener (ascoltatore)', 'L\'oggetto che si registra su un componente e reagisce ai suoi eventi, per esempio con actionPerformed.'],
-  ['Classe anonima', 'Una classe senza nome definita e creata in un colpo solo, spesso per scrivere un listener.'],
-  ['Lambda', 'Una funzione scritta in forma breve: e -> System.out.println("clic"). Sostituisce le interfacce con un solo metodo.'],
-  ['MVC', 'Model-View-Controller: separare i dati e le regole (modello) dalla grafica (vista) e dalla gestione degli eventi (controllo).'],
-  ['JavaFX', 'La libreria grafica moderna per Java, separata dal JDK: Stage, Scene, nodi, FXML e CSS.'],
-  ['SQL', 'Il linguaggio per interrogare i database relazionali: SELECT, INSERT, UPDATE, DELETE.'],
-  ['JDBC', 'L\'API di Java (java.sql) per collegarsi a qualunque database tramite il suo driver.'],
-  ['PreparedStatement', 'Una query con segnaposto ? i cui valori si passano a parte: è il modo sicuro di usare i dati dell\'utente.'],
-  ['SQL injection', 'Attacco in cui un testo inserito dall\'utente cambia il significato di una query costruita concatenando stringhe.'],
-  ['Transazione', 'Un gruppo di comandi sul database che avviene «tutto o niente»: commit conferma, rollback annulla.'],
-  ['DAO', 'Data Access Object: l\'interfaccia che raccoglie tutte le operazioni sui dati di un\'entità, nascondendo database o file.'],
-  ['HTTP', 'Il protocollo del web: il client manda una richiesta (GET, POST…), il server risponde con un codice (200, 404…) e un contenuto.'],
-  ['URL', 'L\'indirizzo di una risorsa: protocollo, host, porta, percorso e parametri (https://sito.it/pagina?x=1).'],
-  ['Servlet', 'Una classe Java che gira in un server (Tomcat) e risponde alle richieste HTTP con doGet e doPost.'],
-  ['JSP', 'Una pagina HTML con parti dinamiche in Java/EL, trasformata in servlet dal server.'],
-  ['XSS', 'Cross-Site Scripting: codice inserito da un utente che finisce in una pagina e viene eseguito dal browser di altri. Si evita con l\'escape HTML.'],
-  ['Activity', 'In Android, una schermata dell\'app con la sua logica; ha un ciclo di vita (onCreate, onResume, onPause…).'],
-  ['Enum', 'Un tipo con un insieme fisso di valori con nome: enum Stato { ATTIVA, IN_PAUSA }.'],
-];
-function showGloss() {
+async function showGloss() {
+  if (!window.LEXICON) toast('⏳ Apro il dizionario…');
+  try { await loadScript('js/dizionario.js'); } catch (e) { toast('⚠️ Non riesco a caricare il dizionario: controlla la connessione.'); return; }
   const box = document.createElement('div');
   box.innerHTML = `<label class="sr" for="gq">Cerca un termine</label><input id="gq" class="gq" type="search" placeholder="Cerca un termine (es. variabile, ciclo)…" autocomplete="off" autofocus>
     <dl class="gloss" id="gl"></dl><p class="gl-none" id="glNone" hidden>Nessun termine trovato. Prova con un'altra parola.</p>`;
@@ -1501,12 +1427,18 @@ document.addEventListener('keydown', e => {
 let wasMobile = isMobile();
 window.addEventListener('resize', () => { const m = isMobile(); if (m !== wasMobile) { wasMobile = m; if (CUR.L) renderTutor(false); } syncScroll(); });
 const params = new URLSearchParams(location.search);
-useCourse('c1');
 if (params.has('l') || params.has('c')) {
-  const cid = catOf(params.get('c')) ? params.get('c') : 'c1';
-  const li = Math.max(0, (+params.get('l') || 1) - 1);
-  showHome(); openCourse(cid, li, { noFocus: true });
+  // link diretto a una lezione, per esempio assegnata dal docente: si apre anche se le precedenti non sono state fatte.
+  // La pagina iniziale non compare (classe «boot» messa da index.html)
+  openCourse(catOf(params.get('c')) ? params.get('c') : 'c1', Math.max(0, (+params.get('l') || 1) - 1), { noFocus: true, link: true })
+    .then(ok => { document.documentElement.classList.remove('boot'); if (!ok) showHome(); });
 } else showHome();
+// a pagina ferma si prepara il corso da continuare: il tocco su «Continua» lo trova già pronto
+addEventListener('load', () => {
+  const c = navigator.connection; if (c && c.saveData) return;
+  const go = () => loadCourse(COURSE ? COURSE.id : P.cur && catOf(P.cur.c) ? P.cur.c : 'c1').catch(() => { });
+  'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 4000 }) : setTimeout(go, 1200);
+});
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && location.hostname !== 'localhost') addEventListener('load', () => {
   navigator.serviceWorker.register('sw.js').then(reg => {
     // nuova versione pubblicata: la si propone, senza ricaricare a sorpresa mentre lo studente scrive
@@ -1515,8 +1447,9 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http') && loca
     reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed') offer(w); }); });
     setInterval(() => reg.update().catch(() => { }), 30 * 60 * 1000);
   }).catch(() => { });
-  let reloaded = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded) return; reloaded = true; save(); location.reload(); });
+  // si ricarica solo quando si passa a una versione nuova: alla prima visita la pagina è già aggiornata
+  let had = !!navigator.serviceWorker.controller, reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had) { had = true; return; } if (reloaded) return; reloaded = true; save(); location.reload(); });
 });
 function showUpdate(go) {
   if ($('#upd')) return;

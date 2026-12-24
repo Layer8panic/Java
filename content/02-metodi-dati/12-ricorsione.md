@@ -63,6 +63,39 @@ fattoriale(3) = 3 * 2 = 6
 
 Questa pila si chiama **pila delle chiamate** (*call stack*). Se il caso base manca, le chiamate non finiscono mai, la pila si riempie e Java si ferma con un **traboccamento della pila**, lo `StackOverflowError`. È la stessa pila che vedi nello *stack trace* quando un programma Java si ferma per un'eccezione.
 
+```java editor
+public class Main {
+    static long fattoriale(int n) {
+        // qui manca il caso base
+        return n * fattoriale(n - 1);
+    }
+
+    public static void main(String[] args) {
+        System.out.println("5! = " + fattoriale(5));
+    }
+}
+```
+
+:::run
+Nell'editor c'è il fattoriale **senza** caso base: eseguilo e guarda lo `StackOverflowError`. Poi aggiungi il caso base (se `n <= 1` restituisci 1) e riesegui.
+expect: 5! = 120
+
+```java solution
+public class Main {
+    static long fattoriale(int n) {
+        if (n <= 1) {
+            return 1;
+        }
+        return n * fattoriale(n - 1);
+    }
+
+    public static void main(String[] args) {
+        System.out.println("5! = " + fattoriale(5));
+    }
+}
+```
+:::
+
 ## Ricorsione su testi e numeri
 La ricorsione è naturale per tutto ciò che si può definire «in termini di sé stesso»:
 
@@ -107,11 +140,6 @@ true false
 ```
 
 >! La ricorsione è elegante ma non sempre efficiente: la versione ricorsiva «ingenua» di Fibonacci ricalcola gli stessi valori milioni di volte. Quando un ciclo basta, il ciclo è spesso la scelta migliore. Nel Corso 5 vedrai problemi (alberi, grafi) dove la ricorsione è invece la strada naturale.
-
-:::run
-Premi **▶ Prova nell'editor** sul primo esempio e togli il caso base (le tre righe dell'`if`). Esegui: il programma si ferma con `StackOverflowError`. Rimetti il caso base ed esegui di nuovo.
-expect: 5! = 120
-:::
 
 :::lessico
 - **Ricorsione** (recursion): la tecnica in cui un metodo risolve un problema chiamando sé stesso su un caso più piccolo.

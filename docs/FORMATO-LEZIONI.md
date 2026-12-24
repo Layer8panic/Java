@@ -55,6 +55,10 @@ output atteso dell'esempio precedente (mostrato e verificato dai test)
 // esempio non deterministico (thread, tempi, numeri casuali): viene solo compilato
 ```
 
+```java run errore
+// esempio che termina apposta con un'eccezione: l'output viene verificato, ma l'app lo lancia sempre online
+```
+
 ```java
 // codice solo da leggere (non compilato)
 ```
@@ -135,11 +139,15 @@ npm run build     # rigenera js/catalog.js e js/content/*.js
 npm test          # compila ed esegue tutto (serve un JDK >= 21)
 ```
 
+Un esempio `java run` seguito dal suo blocco `output` è «verificato»: se lo studente lo lancia senza modificarlo, l'app mostra subito quell'output senza andare in rete. Per questo i test controllano che l'esempio finisca senza errori.
+
+I test riproducono le condizioni del compilatore online: sistema in ASCII (`LC_ALL=C`), stack di 136 KB, tutte le prove di una sfida in un colpo solo. I programmi Kotlin vengono compilati tutti insieme con un solo avvio di `kotlinc`.
+
 Il confronto degli output ignora gli spazi a fine riga e le righe vuote finali. Ogni esecuzione dei test avviene in una cartella vuota tutta sua dentro `.cache/run` (come online), quindi i programmi che scrivono file devono crearli e rileggerli nella stessa esecuzione.
 
 ## Note sui passi «esegui»
 
-Se il passo chiede di modificare l'esempio, scrivi dentro il blocco `:::run` la versione modificata in un blocco ```` ```java solution ````: è quella che carica «Fallo per me», e i test verificano che il suo output contenga `expect`. Altrimenti il pulsante «Fallo per me» di un passo `:::run` carica nell'editor l'esempio `java run` della **stessa sezione** il cui output contiene il testo di `expect` (o l'ultimo esempio della sezione) e lo esegue. Metti quindi sempre l'esempio giusto prima del blocco `:::run`.
+Se il passo chiede di modificare l'esempio, scrivi dentro il blocco `:::run` la versione modificata in un blocco ```` ```java solution ````: è quella che carica «Fallo per me», e i test verificano che il suo output contenga `expect`. Altrimenti il pulsante «Fallo per me» di un passo `:::run` carica nell'editor l'esempio `java run` della **stessa sezione** il cui output contiene il testo di `expect` (o l'ultimo esempio della sezione) e lo esegue. Metti quindi sempre l'esempio giusto prima del blocco `:::run`: se nessun esempio della sezione stampa il testo di `expect` la build si ferma, perché il passo non si potrebbe completare con «Fallo per me».
 
 Per i programmi grafici (Swing, Graphics) che online non possono aprire finestre usa al posto di `expect` la riga `compila: testo`: il passo è superato quando javac accetta il codice e il codice contiene `testo` (che può mancare). Gli esempi grafici si scrivono come ```` ```java run noverify ````: i test li compilano senza eseguirli. Il codice che richiede librerie esterne al JDK (JavaFX, Jakarta Servlet, Android) va in blocchi ```` ```java ```` solo da leggere.
 

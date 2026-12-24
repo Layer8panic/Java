@@ -47,6 +47,11 @@ Il punto è (3, -1)
 
 > `@Override` è un'**annotazione**: dice al compilatore «sto sovrascrivendo un metodo della superclasse». Se sbagli nome o parametri (per esempio `tostring`), javac segnala l'errore invece di creare per sbaglio un metodo nuovo. Usala sempre.
 
+:::run
+Premi **▶ Prova nell'editor**, cancella il metodo `toString` (con la sua annotazione) ed esegui: compare il testo di base, `Punto@…`. Poi rimettilo e riesegui.
+expect: (3, -1)
+:::
+
 ## equals e hashCode
 Per confrontare il contenuto di due oggetti si sovrascrive `equals`. Il parametro è un `Object`: bisogna controllare che sia del tipo giusto e poi convertirlo. Con `instanceof` e una variabile (Java 16+) si fa in un colpo:
 
@@ -98,11 +103,6 @@ true
 - Perché i punti sono oggetti
 - Per velocità
 > Con un parametro Punto creeresti un overload, non un override: le collezioni continuerebbero a usare la versione di Object.
-:::
-
-:::run
-Premi **▶ Prova nell'editor** sul primo esempio e togli il metodo `toString` (con l'annotazione). Esegui: vedrai il testo di base `Punto@…`. Poi rimettilo.
-expect: (3, -1)
 :::
 
 :::lessico

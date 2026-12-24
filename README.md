@@ -15,7 +15,7 @@ Lezioni da **circa 20 minuti**, la durata di una sessione di attenzione piena: o
 | 3 | Classi e oggetti | 14 | intermedio | JDK reale |
 | 4 | Strutture di dati e file | 14 | avanzato | JDK reale |
 | 5 | Interfacce grafiche ed eventi | 14 | avanzato | JDK reale (le finestre si compilano online e si aprono sul tuo computer) |
-| 6 | Database e applicazioni web | 10 | avanzato | JDK reale (JDBC, XML e la logica web si eseguono online; servlet e JSP si leggono e si provano con Tomcat) |
+| 6 | Database e applicazioni web | 11 | avanzato | JDK reale (JDBC, XML e la logica web si eseguono online; servlet e JSP si leggono e si provano con Tomcat) |
 | 7 | App Android | 10 | avanzato | JDK reale per la logica delle app; il codice Android si prova in Android Studio |
 | 8 | Linguaggio Kotlin | 8 | avanzato | compilatore Kotlin reale (kotlinc) |
 
@@ -50,7 +50,14 @@ Il Corso 1 gira su un **interprete Java scritto in JavaScript** (`js/interpreter
 
 I test confrontano l'interprete con il JDK vero: ogni soluzione del Corso 1 viene eseguita sia dall'interprete sia da `javac` + `java`, e gli output devono coincidere.
 
-Dal Corso 2 il codice viene compilato ed eseguito da un vero **JDK 25** (nel Corso 8 dal compilatore **Kotlin**) tramite [Compiler Explorer](https://godbolt.org) (con [Wandbox](https://wandbox.org) come riserva): gli errori di `javac` e le eccezioni vengono tradotti e spiegati in italiano, mostrando anche il messaggio originale.
+### Il compilatore online
+
+Dal Corso 2 il codice viene compilato ed eseguito da un vero **JDK 25** tramite [Compiler Explorer](https://godbolt.org), con [Wandbox](https://wandbox.org) come riserva; nel Corso 8 dal compilatore **Kotlin** del [Kotlin Playground](https://play.kotlinlang.org) di JetBrains, con Compiler Explorer come riserva. Gli errori del compilatore e le eccezioni vengono tradotti e spiegati in italiano, mostrando anche il messaggio originale.
+
+- `javac` parte con opzioni che dimezzano il suo tempo di avvio: un programma nuovo risponde in circa un secondo e mezzo (prima due e mezzo), uno Kotlin in uno o due secondi (prima dieci o più);
+- «Verifica la soluzione» manda **una sola richiesta** per tutti i test della sfida: il programma viene compilato una volta e avviato da capo per ogni input. Utile anche quando un'intera classe lavora dietro lo stesso indirizzo di rete;
+- se il servizio principale dà errore o tarda, parte da solo quello di riserva;
+- gli esempi delle lezioni lanciati senza modifiche mostrano subito il loro output, che è già stato verificato con il JDK dai test: funzionano anche senza rete.
 
 ## Funzionalità
 
@@ -63,9 +70,10 @@ Dal Corso 2 il codice viene compilato ed eseguito da un vero **JDK 25** (nel Cor
 - timer di attenzione da 20 minuti con pausa consigliata (disattivabile);
 - tema chiaro/scuro, alto contrasto, testo ingrandibile, modalità leggibile per la dislessia, riduzione delle animazioni, piena navigazione da tastiera e screen reader;
 - layout a schede per smartphone, barra dei simboli di Java sopra la tastiera;
-- installabile come app (PWA) e utilizzabile offline per il Corso 1;
+- veloce anche su rete mobile: all'apertura si scaricano circa 50 KB, il resto arriva quando serve;
+- installabile come app (PWA): offline funzionano il Corso 1, le spiegazioni e gli esempi di tutti gli altri; dopo un aggiornamento si scaricano solo i file cambiati;
 - argomenti da riga di comando nel riquadro dell'input (passati davvero a `main`);
-- link diretti alle lezioni (`?c=c2&l=3`).
+- link diretti alle lezioni (`?c=c2&l=3`): aprono quella lezione anche se le precedenti non sono state completate, comodi per assegnare i compiti.
 
 ## Struttura del progetto
 
@@ -73,17 +81,19 @@ Dal Corso 2 il codice viene compilato ed eseguito da un vero **JDK 25** (nel Cor
 index.html                 shell dell'app
 css/app.css                stili (temi, accessibilità, layout responsive)
 js/interpreter.js          interprete Java didattico (Corso 1)
-js/remote.js               JDK reale online + spiegazioni degli errori e delle eccezioni in italiano
+js/remote.js               JDK e Kotlin reali online + spiegazioni degli errori e delle eccezioni in italiano
 js/app.js                  app: tutor, editor, console, passo passo, ripasso, dizionario, progressi, timer
 js/content/c1.js           lezioni del Corso 1 (passi guidati scritti a mano)
 js/content/c2..cN.js       generati da content/ (non modificare a mano)
 js/catalog.js              indice dei corsi (generato)
+js/dizionario.js           termini del dizionario, scaricato solo quando si apre (generato)
 content/NN-corso/*.md      lezioni dei corsi dal 2 in poi, in Markdown
+content/glossario.json     voci di base del dizionario
 tools/build.mjs            Markdown -> JS, nessuna dipendenza
 tools/test-c1.mjs          Corso 1: ogni passo guidato risolto con la sua soluzione + fuzz dell'interprete
 tools/test-content.mjs     compila ed esegue ogni esempio e ogni soluzione con javac e java
 docs/FORMATO-LEZIONI.md    come scrivere una lezione
-sw.js, manifest.webmanifest  PWA e funzionamento offline
+sw.js, manifest.webmanifest  PWA e funzionamento offline (l'elenco dei file con le impronte è scritto dalla build)
 .github/workflows/ci.yml   CI: build + verifica di tutto il codice con JDK 21
 ```
 
@@ -102,4 +112,4 @@ L'app è statica: si pubblica così com'è con GitHub Pages dopo `npm run build`
 
 ## Privacy
 
-I progressi restano nel browser (`localStorage`). Dal Corso 2, quando premi Esegui o Verifica, il codice dell'editor viene inviato a Compiler Explorer per la compilazione.
+I progressi restano nel browser (`localStorage`). Dal Corso 2, quando premi Esegui o Verifica, il codice dell'editor e l'input vengono inviati a Compiler Explorer (o a Wandbox, la riserva) per la compilazione; nel Corso 8 al Kotlin Playground di JetBrains. Non viene inviato nient'altro: né nome, né progressi.

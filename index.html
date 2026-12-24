@@ -9,13 +9,21 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon.svg">
-<link rel="preconnect" href="https://godbolt.org" crossorigin>
 <link rel="stylesheet" href="css/app.css">
-<script>/* applica subito il tema salvato per evitare il lampo bianco */try{const s=JSON.parse(localStorage.getItem('javaacademy.l1.v1')||'{}').set||{};const d=s.theme==='dark'||(s.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';}catch(e){}</script>
-<script src="js/interpreter.js" defer></script>
-<script src="js/remote.js" defer></script>
+<script>
+/* Prima di disegnare la pagina: tema salvato (niente lampo bianco) e, se il link porta a una lezione,
+   scaricamento anticipato dei suoi file insieme all'app. */
+try {
+  const R = document.documentElement, s = JSON.parse(localStorage.getItem('javaacademy.l1.v1') || '{}').set || {}, q = new URLSearchParams(location.search);
+  R.dataset.theme = s.theme === 'dark' || (s.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  if (q.has('c') || q.has('l')) {
+    R.classList.add('boot');
+    const c = /^c[2-8]$/.test(q.get('c')) ? q.get('c') : 'c1';
+    [c === 'c1' ? 'js/interpreter.js' : 'js/remote.js', 'js/content/' + c + '.js'].forEach(f => { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = f; document.head.append(l); });
+  }
+} catch (e) { }
+</script>
 <script src="js/catalog.js" defer></script>
-<script src="js/content/c1.js" defer></script>
 <script src="js/app.js" defer></script>
 </head>
 <body>

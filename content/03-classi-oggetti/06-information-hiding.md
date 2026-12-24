@@ -75,12 +75,9 @@ false 70.0
 
 Il saldo non ha un `setSaldo`: si può cambiare **solo** con versamenti e prelievi controllati. Questa è la forza dell'information hiding: la classe decide quali operazioni sono permesse.
 
-:::quiz
-? Che cosa succede se in main scrivi `c.saldo = 1000000;` con saldo private?
-- Il saldo cambia
-+ Errore di compilazione: saldo has private access in Conto
-- Errore durante l'esecuzione
-> private è controllato dal compilatore: il codice non si compila nemmeno.
+:::run
+Premi **▶ Prova nell'editor**, togli `//` davanti a `c.saldo = 1000000;` ed esegui: il compilatore rifiuta il programma, perché `saldo` è `private`. Poi rimetti il commento e riesegui.
+expect: false 70.0
 :::
 
 ## L'interfaccia della classe
@@ -90,9 +87,12 @@ L'insieme dei metodi pubblici è l'**interfaccia pubblica** della classe: è tut
 - **manutenzione** più semplice: puoi cambiare l'implementazione mantenendo l'interfaccia;
 - **meno errori**: chi usa la classe non può rovinarne lo stato.
 
-:::run
-Premi **▶ Prova nell'editor**, togli `//` davanti a `c.saldo = 1000000;` ed esegui: leggi l'errore del compilatore. Poi rimetti il commento.
-expect: false 70.0
+:::quiz
+? Dieci programmi usano la classe `Conto`. Cambi il nome dell'attributo privato `saldo` e aggiorni i suoi metodi. Quanti di quei programmi vanno modificati?
+- Tutti e dieci
++ Nessuno: usano solo i metodi pubblici, che sono rimasti uguali
+- Solo quelli che leggono il saldo
+> Chi usa la classe vede solo la sua interfaccia pubblica. `getSaldo()` si chiama ancora così, quindi fuori non cambia niente.
 :::
 
 :::lessico

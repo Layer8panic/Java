@@ -62,6 +62,11 @@ public class Main {
 
 >! In C++ esistono i parametri «per riferimento» (`int&`) che modificano la variabile originale. In Java **non esistono**: tutto passa per valore. Quando un metodo deve produrre più risultati si usano altri strumenti, come gli array (lezione 6) o gli oggetti (Corso 3).
 
+:::run
+Premi **▶ Prova nell'editor**, cambia la riga `n = raddoppia(n);` in `raddoppia(n);` ed esegui: stampa 5, perché il risultato è stato buttato via. Poi rimetti l'assegnazione e riesegui.
+expect: 10
+:::
+
 ## Le String non cambiano mai
 Una `String` passata a un metodo è anch'essa una copia (di un riferimento, lo capirai nel Corso 4), ma c'è di più: le `String` in Java sono **immutabili**: ogni String è un **oggetto immutabile**. Nessun metodo può modificarne le lettere. `toUpperCase()` non cambia il testo: ne crea uno **nuovo**.
 
@@ -92,11 +97,6 @@ CIAO!
 + Perché toUpperCase crea una nuova String e il risultato non è stato salvato
 - Perché le String non si possono stampare in maiuscolo
 > Le String sono immutabili: per «cambiare» una variabile String devi assegnarle il nuovo testo.
-:::
-
-:::run
-Premi **▶ Prova nell'editor** sul secondo esempio e cambia la riga `n = raddoppia(n);` in `raddoppia(n);`. Esegui: stampa 5, perché il risultato è stato buttato via. Rimetti l'assegnazione e riesegui.
-expect: 10
 :::
 
 :::lessico

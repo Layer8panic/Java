@@ -71,6 +71,9 @@ code{font-family:var(--mono);font-size:.92em;background:var(--pri-soft);color:va
 .btn .ic{font-size:1.1em;line-height:1}
 .chip{display:inline-flex;align-items:center;gap:.35em;font-size:.78rem;font-weight:700;padding:.2em .6em;border-radius:999px;background:var(--pri-soft);color:var(--pri)}
 .hidden{display:none!important}
+/* apertura diretta di una lezione: finché non è pronta la pagina iniziale resta nascosta */
+.boot #home{display:none}
+.boot #main::before{content:"Carico la lezione…";display:block;padding:18vh 20px;text-align:center;color:var(--muted);font-weight:600}
 
 /* ---------- top bar ---------- */
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);min-height:60px}
@@ -131,7 +134,7 @@ code{font-family:var(--mono);font-size:.92em;background:var(--pri-soft);color:va
 .t-body{flex:1;overflow:auto;padding:14px 16px 24px;scroll-behavior:smooth}
 .t-nav{display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--line);background:var(--panel2)}
 .t-nav .btn{flex:1}
-.item{margin-bottom:12px}
+.item{margin-bottom:12px;scroll-margin-top:72px}   /* il titolo non finisce sotto la barra in alto */
 .ex{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
 .ex h2{font-size:1.05rem;margin:0 0 .4em;display:flex;align-items:center;gap:.4em}
 .ex p{margin:.45em 0}
@@ -169,6 +172,8 @@ pre.out::before{content:"Output";display:block;font-family:var(--font);font-size
 .fb.ok{background:var(--ok-soft);color:var(--text);border-left:4px solid var(--ok)}
 .fb.bad{background:var(--bad-soft);color:var(--text);border-left:4px solid var(--bad)}
 .fb.info{background:var(--pri-soft);border-left:4px solid var(--pri)}
+.fb .next{display:flex;margin:.5em 0 .1em}
+.mini-fb .next{display:inline-flex}
 .quiz .opts{display:grid;gap:8px;margin-top:8px}
 .quiz .opt{text-align:left;justify-content:flex-start;font-weight:500;white-space:normal;line-height:1.35}
 .quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}
@@ -344,6 +349,7 @@ body.in-ws .toast{bottom:84px}
   .ed-bar .btn .lbl{display:none}
   .ed-bar .btn.run .lbl{display:inline}
   .hero-code{font-size:.78rem}
+  pre.code,pre.out{font-size:.8rem}   /* più codice visibile senza scorrere di lato */
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 [data-motion="reduce"] *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
