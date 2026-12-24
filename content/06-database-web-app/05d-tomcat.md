@@ -36,7 +36,7 @@ Avviato Tomcat, `http://localhost:8080/` mostra la pagina di benvenuto. Se la po
 :::
 
 ## La struttura di un'applicazione web
-Ogni applicazione dentro `webapps/` ha sempre la stessa forma. Il nome della cartella diventa il **contesto** nell'URL: la cartella `scuola` risponde a `http://localhost:8080/scuola/`.
+Ogni **applicazione web** dentro `webapps/` ha sempre la stessa forma. Il nome della cartella diventa il **contesto** nell'URL: la cartella `scuola` risponde a `http://localhost:8080/scuola/`.
 
 ```text
 webapps/scuola/

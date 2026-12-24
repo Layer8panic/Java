@@ -732,8 +732,8 @@ function lexQuestion(L, key) {
 function reviewFor(li) {
   if (li < 1) return [];
   const L = LESSONS[li];
-  const alone = q => { const t = q.q.replace(/<[^>]+>/g, ''); return !/editor|nell'esempio|questo programma|qui sopra|sopra|precedente|^\s*(e|ed|anche|invece|e se|e per)\b/i.test(t) && (q.code || !/\bil programma\b|nel ramo|perché stampa/i.test(t)); };
-  const pool = k => (k >= 0 && k < li ? itemsOf(LESSONS[k]).filter(x => x.type === 'quiz' && alone(x.quiz)) : []);
+  const alone = q => { const t = q.q.replace(/<[^>]+>/g, ''); return !/editor|(?:n|d)ell'esempio|questo programma|qui sopra|sopra|precedente|^\s*(e|ed|anche|invece|e se|e per)\b/i.test(t) && (q.code || !/\bil programma\b|nel ramo|perché stampa/i.test(t)); };
+  const pool = k => (k >= 0 && k < li ? itemsOf(LESSONS[k]).filter(x => x.type === 'quiz' && !x.quiz.local && alone(x.quiz)) : []);
   if (li % 2 === 1) {
     const q = lexQuestion(LESSONS[li - 1], L.id + ':revlex');
     if (q) return [{ type: 'quiz', review: true, lexrev: true, quiz: q, pi: -1, from: li - 1, key: L.id + ':rev0' }];
@@ -901,10 +901,15 @@ function showTerm(btn) {
    senza dover tornare su a cercarlo. */
 const TRY_TXT = "<b>▶ Prova nell'editor</b>";
 function stepText(it) { return it.from === undefined ? it.do : it.do.replace(TRY_TXT, () => `<button class="btn sm try-in" data-act="trystep">▶ Prova nell'editor</button>`); }
-function tryStep() {
-  const it = curItem(); if (!it || it.from === undefined) return;
+function stepSnip(it) {
+  if (!it || it.from === undefined) return null;
   const d = document.createElement('div'); d.innerHTML = CUR.L.parts[it.pi].ex;
-  const s = d.querySelectorAll('.snip')[it.from]; if (s) trySnip(s);
+  return d.querySelectorAll('.snip')[it.from] || null;
+}
+function tryStep() {
+  const s = stepSnip(curItem()); if (!s) return;
+  trySnip(s);
+  if (isMobile()) setPane('code');   // l'output dell'esempio è già nella lezione: adesso serve il codice da modificare
 }
 function trySnip(s) {
   setCode(s.querySelector('pre').textContent + '\n'); marks = {}; renderEditor();
@@ -1052,11 +1057,16 @@ function onRunDone() {
     else fb('bad', 'Il programma è terminato da solo: per questo passo deve girare all\'infinito. Rileggi la consegna.');
     return;
   }
+  // l'esempio appena caricato e non ancora modificato: non è uno sbaglio, è il punto di partenza
+  const start = it.type === 'run' && stepSnip(it);
+  const untouched = () => start && norm(start.querySelector('pre').textContent) === norm(Q.code);
+  const startMsg = () => fb('info', '👍 Questo è l\'esempio di partenza. Ora modificalo come chiede la consegna e premi ▶ Esegui.');
   if (it.type === 'run' && it.gui) {
     // programma grafico: online non può aprire finestre, quindi conta che javac lo accetti
     const lr = Q.last;
     if (!lr || lr.offline || lr.stopped) return;
     if (lr.compileError) { fb('bad', `Il compilatore ha trovato un errore alla <b>riga ${lr.compileError.line}</b>. Leggi il messaggio nella console, correggi e premi di nuovo ▶ Esegui.`); return; }
+    if (it.has && untouched()) return startMsg();
     if (it.has && !flat(Q.code).includes(flat(it.has))) { fb('bad', `🤔 Il programma si compila, ma nel codice non trovo ancora <code>${esc(it.has)}</code>. Rileggi la consegna.`); return; }
     return stepDone();
   }
@@ -1064,6 +1074,7 @@ function onRunDone() {
     // prima il controllo del passo: alcuni chiedono proprio un programma che si ferma con un'eccezione
     let ok = false; try { ok = it.check ? !!it.check(Q) : !!(Q.last && Q.last.ok); } catch (e) { ok = false; }
     if (ok) return stepDone();
+    if (untouched()) return startMsg();
     if (lastRun && !lastRun.ok) {
       if (lastRun.compileError) fb('bad', `Il compilatore ha trovato un errore alla <b>riga ${lastRun.compileError.line}</b>. Leggi il messaggio nella console, correggi e premi di nuovo ▶ Esegui.`);
       else fb('bad', 'Il programma si è interrotto con un errore: leggi il messaggio nella console.');

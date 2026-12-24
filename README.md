@@ -62,7 +62,7 @@ Dal Corso 2 il codice viene compilato ed eseguito da un vero **JDK 25** tramite 
 ## Funzionalità
 
 - **👣 Passo passo** (Corso 1): il programma avanza una riga alla volta, la riga in esecuzione è evidenziata e il riquadro **Memoria** mostra le variabili come scatole, con i valori che cambiano;
-- **ripasso lampo**: ogni lezione si apre con due domande delle lezioni precedenti (una recente e una più vecchia);
+- **ripasso lampo**: ogni lezione si apre con una domanda su una lezione precedente, a turno sul linguaggio tecnico o sul codice;
 - **📘 dizionario** dei termini del corso, con ricerca: raccoglie anche tutte le schede del linguaggio tecnico, con il termine inglese e la lezione in cui compare;
 - errori gestiti: virgolette «curve» della tastiera del telefono corrette da sole, input sbagliati spiegati, cicli infiniti fermati, compilatore online irraggiungibile o sovraccarico segnalato con un messaggio chiaro, dati salvati rovinati ripristinati;
 - progressi, XP, livelli, badge per modulo e per corso, attestato stampabile per ogni corso;

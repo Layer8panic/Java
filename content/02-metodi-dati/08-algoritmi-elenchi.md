@@ -59,7 +59,7 @@ public class Main {
 > Restituire `-1` per dire «non trovato» è una convenzione diffusissima: anche `indexOf` delle String fa così.
 
 :::quiz
-? In `inverti`, perché il ciclo si ferma quando `i < j` diventa falso?
+?* In `inverti`, perché il ciclo si ferma quando `i < j` diventa falso?
 + Perché a metà tutti gli scambi sono già stati fatti: continuare rimetterebbe tutto come prima
 - Perché altrimenti l'indice esce dall'array
 - Non c'è un motivo, si potrebbe andare fino in fondo

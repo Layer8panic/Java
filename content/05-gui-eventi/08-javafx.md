@@ -92,7 +92,7 @@ public class SalutoController {
 :::
 
 ## Le proprietà osservabili
-Una caratteristica di JavaFX sono le **proprietà**: valori che avvisano dei loro cambiamenti, e che si possono **collegare**: il **collegamento** (*binding*) tiene due valori sempre uguali. Per esempio `risposta.textProperty().bind(nome.textProperty())` fa sì che l'etichetta copi da sola il testo del campo, a ogni tasto premuto. Dietro c'è lo stesso modello a eventi che conosci:
+JavaFX ha le **proprietà osservabili**: valori che avvisano chi li ascolta quando cambiano. Due proprietà si possono legare con un **collegamento** (*binding*), che le tiene sempre uguali. Per esempio `risposta.textProperty().bind(nome.textProperty())` fa sì che l'etichetta copi da sola il testo del campo, a ogni tasto premuto. Dietro c'è lo stesso modello a eventi che conosci:
 
 ```java run
 import java.util.ArrayList;

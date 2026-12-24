@@ -124,7 +124,8 @@ function parseQuiz(lines, where) {
   for (const t of toks) {
     if (t.k === 'fence') { q.code = t.text; continue; }
     const l = t.text; let m;
-    if ((m = l.match(/^\?\s*(.*)$/))) { qText.push(m[1]); continue; }
+    // «?*» = domanda che si capisce solo dentro la sua lezione: il ripasso lampo non la ripropone altrove
+    if ((m = l.match(/^\?(\*?)\s*(.*)$/))) { if (m[1]) q.local = true; qText.push(m[2]); continue; }
     if ((m = l.match(/^([+-])\s+(.*)$/))) { if (m[1] === '+') { if (q.a >= 0) throw new Error(`${where}: quiz con più risposte giuste`); q.a = q.opts.length; } q.opts.push(inline(m[2])); continue; }
     if ((m = l.match(/^\s+!\s*(.*)$/))) { q.no[q.opts.length - 1] = inline(m[1]); continue; }
     if ((m = l.match(/^>\s*(.*)$/))) { q.why += (q.why ? ' ' : '') + m[1]; continue; }

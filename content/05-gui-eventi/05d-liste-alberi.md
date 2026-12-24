@@ -110,7 +110,7 @@ public class Main {
 ```
 
 :::quiz
-? Perché il listener comincia con `if (e.getValueIsAdjusting()) return;`?
+?* Perché il listener comincia con `if (e.getValueIsAdjusting()) return;`?
 - Perché la lista potrebbe essere vuota
 + Perché mentre l'utente trascina arrivano tanti eventi, e interessa solo l'ultimo
 - Perché senza quella riga il programma non si compila

@@ -65,7 +65,7 @@ fine del file raggiunta
 :::
 
 ## Record a lunghezza fissa e accesso diretto
-Se ogni record ha **la stessa lunghezza**, il record numero *i* comincia al byte *i · lunghezza*. `RandomAccessFile` sposta il **puntatore del file** lì con `seek` e leggerlo direttamente, senza scorrere quelli prima: è l'**accesso diretto** (o casuale), contrapposto all'accesso **sequenziale**.
+Con i **record a lunghezza fissa**, tutti dello stesso numero di byte, il record numero *i* comincia al byte *i · lunghezza*. `RandomAccessFile` sposta il **puntatore del file** lì con `seek` e leggerlo direttamente, senza scorrere quelli prima: è l'**accesso diretto** (o casuale), contrapposto all'accesso **sequenziale**.
 
 ```java run
 import java.io.*;
@@ -111,7 +111,7 @@ secondo: 102 6.5
 :::
 
 ## La serializzazione
-Salvare un oggetto campo per campo è noioso. Se la classe implementa l'interfaccia **`Serializable`** (che non ha metodi: è solo un «permesso»), `ObjectOutputStream` può scrivere **l'oggetto intero**, comprese le liste e gli oggetti a cui fa riferimento, e `ObjectInputStream` lo ricostruisce.
+Salvare un oggetto campo per campo è noioso. Con la **serializzazione** `ObjectOutputStream` scrive **l'oggetto intero**, comprese le liste e gli oggetti a cui fa riferimento, e `ObjectInputStream` lo ricostruisce. Basta che la classe implementi l'interfaccia `Serializable`, che non ha metodi: è solo un «permesso».
 
 ```java run
 import java.io.*;

@@ -22,7 +22,7 @@ Vantaggi: inserire o togliere in testa costa sempre poco, non serve spostare nie
 Per togliere un nodo non si cancella niente: lo si «salta», collegando il nodo prima direttamente a quello dopo.
 
 :::quiz
-? Nel disegno vuoi togliere il 7. Quale riferimento devi cambiare?
+?* Nel disegno vuoi togliere il 7. Quale riferimento devi cambiare?
 - Quello del 7, che deve puntare a `null`
   ! Il 12 continuerebbe a puntare al 7, e il 30 si perderebbe.
 - La testa, che deve puntare al 30

@@ -107,7 +107,7 @@ Mettere insieme in un'unica classe i dati e le operazioni che li riguardano si c
 
 - il codice è organizzato come il problema reale, quindi è più facile da capire;
 - una classe ben fatta si **riusa** in altri programmi;
-- chi usa l'oggetto non deve sapere come è fatto dentro: gli basta conoscere i suoi metodi (lo approfondirai nella lezione sull'information hiding).
+- chi usa l'oggetto non deve sapere come è fatto dentro: gli basta conoscere i suoi metodi (lo vedrai nella lezione sull'information hiding).
 
 :::quiz
 ? In un programma c'è la classe `Auto`, con l'attributo `litri`. Dove scrivi il metodo `rifornisci`, che aumenta i litri?

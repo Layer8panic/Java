@@ -13,7 +13,7 @@ Costruirai la gestione dei conti di una piccola banca. Le classi che rappresenta
 - ogni operazione rifiutata va segnalata.
 
 :::quiz
-? Un conto deposito ha 100 euro e arriva un prelievo da 150. Che cosa deve fare il programma?
+?* Un conto deposito ha 100 euro e arriva un prelievo da 150. Che cosa deve fare il programma?
 - Portare il saldo a -50
   ! Andare sotto zero è permesso solo al conto corrente, ed entro il fido.
 - Prelevare i 100 euro che ci sono
@@ -92,7 +92,7 @@ false #1 Ada: -150.00
 ```
 
 :::quiz
-? Perché `saldo` è protected e non private?
+?* Perché `saldo` è protected e non private?
 + Perché le sottoclassi devono leggerlo in puoPrelevare
 - Perché così main può modificarlo
 - Perché gli attributi abstract devono essere protected

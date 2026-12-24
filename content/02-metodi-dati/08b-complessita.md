@@ -304,7 +304,7 @@ public class Main {
 :::
 
 :::recap
-- La complessità si misura contando le operazioni fondamentali in funzione di *n*, non con il cronometro.
+- La complessità si misura contando le operazioni dominanti in funzione di *n*, non con il cronometro.
 - Caso migliore, peggiore e medio; il caso peggiore è una garanzia.
 - Classi: O(1), O(log n), O(n), O(n log n), O(n²), O(2ⁿ).
 - La ricerca binaria (array ordinato) è O(log n), quella sequenziale O(n); due cicli annidati sono O(n²).

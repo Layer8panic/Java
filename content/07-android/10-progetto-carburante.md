@@ -92,7 +92,7 @@ public class ConsumoActivity extends AppCompatActivity {
 con `<string name="consumo">%1$.1f km/l\n%2$.1f l/100 km</string>` in `strings.xml` (e la traduzione in `values-en`). Non dimenticare di dichiarare `ConsumoActivity` nel Manifest.
 
 :::quiz
-? `ConsumoActivity` controlla di nuovo che km e litri siano maggiori di zero, anche se `MainActivity` l'ha già fatto. Perché?
+?* `ConsumoActivity` controlla di nuovo che km e litri siano maggiori di zero, anche se `MainActivity` l'ha già fatto. Perché?
 - Perché gli extra possono cambiare durante il passaggio
 + Perché qualcuno potrebbe aprirla senza quei dati, e dividerebbe per zero
 - Non serve: è una ripetizione inutile

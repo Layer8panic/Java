@@ -92,7 +92,7 @@ CIAO!
 ```
 
 :::quiz
-? Perché la prima stampa dell'esempio è ancora «ciao»?
+?* Perché la prima stampa dell'esempio è ancora «ciao»?
 - Perché toUpperCase funziona solo dentro un metodo
 + Perché toUpperCase crea una nuova String e il risultato non è stato salvato
 - Perché le String non si possono stampare in maiuscolo

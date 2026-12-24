@@ -128,9 +128,9 @@ public class Main {
 :::
 
 ## Canvas, Graphics2D, immagini e suoni
-Prima di Swing, in AWT, l'area di disegno era la classe **`Canvas`**: si estende e si sovrascrive `paint(Graphics g)` (non `paintComponent`). La trovi nei programmi più vecchi; in Swing si usa un `JPanel`, che ha il doppio buffer e non sfarfalla.
+Prima di Swing, in AWT, l'area di disegno era la classe **Canvas**: si estende e si sovrascrive `paint(Graphics g)` (non `paintComponent`). La trovi nei programmi più vecchi; in Swing si usa un `JPanel`, che ha il doppio buffer e non sfarfalla.
 
-L'oggetto `Graphics` che ricevi è in realtà un **`Graphics2D`**, con molte possibilità in più: spessore delle linee, forme geometriche come oggetti, sfumature, rotazioni, bordi smussati (*antialiasing*).
+L'oggetto `Graphics` che ricevi è in realtà un **Graphics2D**, con molte possibilità in più: spessore delle linee, forme geometriche come oggetti, sfumature, rotazioni, bordi smussati (*antialiasing*).
 
 ```java run noverify
 import javax.swing.*;

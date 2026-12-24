@@ -6,7 +6,7 @@ minutes: 25
 ---
 
 ## I file CSV
-Un modo comune di salvare tabelle in un file di testo è il **CSV** (*Comma Separated Values*): una riga per record, campi separati da un delimitatore (virgola o punto e virgola). Excel e i fogli di calcolo li aprono direttamente.
+Un modo comune di salvare una tabella è il **file CSV** (*Comma Separated Values*), un file di testo semplice: una riga per record, campi separati da un delimitatore (virgola o punto e virgola). Excel e i fogli di calcolo li aprono direttamente.
 
 ```text
 nome;classe;media

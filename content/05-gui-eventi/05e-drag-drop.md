@@ -49,7 +49,7 @@ ricevuto: Inside Out
 :::
 
 ## Drag and drop in Swing
-Per molti componenti basta una riga: `campo.setDragEnabled(true)` attiva il trascinamento del testo tra caselle e aree di testo, che sanno già ricevere testo. Per regole personalizzate si scrive un **`TransferHandler`**, la classe che decide che cosa esportare e come importare:
+Per molti componenti basta una riga: `campo.setDragEnabled(true)` attiva il trascinamento del testo tra caselle e aree di testo, che sanno già ricevere testo. Per regole personalizzate si scrive un **TransferHandler**, la classe che decide che cosa esportare e come importare:
 
 - all'inizio `getSourceActions` dice l'**azione di trasferimento** permessa, copia (`COPY`) o spostamento (`MOVE`), e `createTransferable` prepara i dati che partono;
 - mentre il mouse passa sopra la destinazione, `canImport` accetta o rifiuta;

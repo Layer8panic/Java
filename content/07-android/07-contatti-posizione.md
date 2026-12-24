@@ -97,7 +97,7 @@ Ogni numero ha un **tipo**: `TYPE_MOBILE` (cellulare), `TYPE_HOME` (casa), `TYPE
 :::
 
 ## La geolocalizzazione
-Il telefono conosce la sua posizione grazie al **GPS** (satelliti, preciso, consuma batteria) e alla rete (celle e Wi-Fi, meno preciso ma veloce): sono i due **fornitori di posizione**. Una **posizione** è fatta di **latitudine e longitudine** in gradi, più altitudine, precisione in metri e ora del rilevamento.
+Con la **geolocalizzazione** il telefono trova la sua posizione. Le fonti sono due, i **fornitori di posizione**: il **GPS** (satelliti, preciso, consuma batteria) e la rete (celle e Wi-Fi, meno precisa ma veloce). Una **posizione** è fatta di **latitudine e longitudine** in gradi, più altitudine, precisione in metri e ora del rilevamento.
 
 Servono il permesso `ACCESS_FINE_LOCATION` (precisa) o `ACCESS_COARSE_LOCATION` (approssimativa), chiesti all'utente come sopra. Poi si chiede al `LocationManager` di ricevere gli aggiornamenti:
 

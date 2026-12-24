@@ -22,7 +22,7 @@ Questa è la **specifica**, cioè la descrizione precisa di che cosa deve fare i
 Si parte dal problema intero e lo si divide in pezzi sempre più piccoli (la **progettazione dall'alto**): lo divideremo in **metodi**. Ogni metodo si prova da solo, con dati scelti apposta: è il **collaudo**, fatto soprattutto sui **casi limite** come uno studente con un solo voto o una media esattamente 6. È così che si lavora nei progetti veri.
 
 :::quiz
-? Hai scritto il programma e vuoi collaudarlo. Quale prova è un caso limite?
+?* Hai scritto il programma e vuoi collaudarlo. Quale prova è un caso limite?
 - Tre studenti con voti 7, 8 e 9
 + La riga `FINE` subito, senza nessuno studente
 - Uno studente con dieci voti diversi
@@ -72,7 +72,7 @@ public class Main {
 Poi si mettono insieme: `main` legge le righe, separa nome e voti con `split(";")` e conserva nomi e medie in due `ArrayList` parallele (stesso indice, stesso studente). Nel Corso 3 imparerai un modo più elegante: una classe `Studente` con nome e voti insieme.
 
 :::quiz
-? Perché `leggiVoti` usa `trim()` su ogni pezzo?
+?* Perché `leggiVoti` usa `trim()` su ogni pezzo?
 + Perché nell'input potrebbero esserci spazi dopo le virgole, e Integer.parseInt(" 8") fallisce
 - Perché split lascia sempre uno spazio
 - Non serve, è solo per ordine

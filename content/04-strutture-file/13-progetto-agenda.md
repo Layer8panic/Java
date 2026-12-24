@@ -14,7 +14,7 @@ Costruirai un'**agenda di impegni** che si salva su file e si ricarica: i dati s
 - ogni dato sbagliato (data impossibile, ora fuori scala, file rovinato) dà un messaggio chiaro e il programma continua.
 
 :::quiz
-? Nel file dell'agenda c'è una riga rovinata, senza l'ora. Che cosa deve fare il programma?
+?* Nel file dell'agenda c'è una riga rovinata, senza l'ora. Che cosa deve fare il programma?
 - Fermarsi, perché il file non è più affidabile
 + Segnalare la riga e caricare tutte le altre
 - Mettere un'ora qualsiasi, per esempio 00:00
@@ -97,7 +97,7 @@ Scartato: data o ora non valida: 2026-12-18 25:00
 ```
 
 :::quiz
-? Perché `compareTo` confronta anche la descrizione?
+?* Perché `compareTo` confronta anche la descrizione?
 + Perché un TreeSet scarta gli elementi che compareTo considera uguali
 - Per ordinare in ordine alfabetico prima della data
 - Non serve, è solo per sicurezza

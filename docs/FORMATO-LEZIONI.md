@@ -147,9 +147,13 @@ Il confronto degli output ignora gli spazi a fine riga e le righe vuote finali. 
 
 ## Note sui passi «esegui»
 
+Quando la consegna contiene **▶ Prova nell'editor**, l'app la trasforma in un pulsante che carica l'**ultimo esempio eseguibile scritto prima del passo**, nella stessa sezione. Se nella sezione non ce n'è nessuno la build si ferma. Finché lo studente non lo modifica, l'app gli ricorda che quello è solo il punto di partenza.
+
+L'app mostra tutta la spiegazione di una sezione e poi i suoi esercizi, quindi dopo una domanda o un passo «esegui» non si può scrivere altro testo: la build si ferma e chiede di spostarlo prima, o di aprire una nuova sezione `##`.
+
 Se il passo chiede di modificare l'esempio, scrivi dentro il blocco `:::run` la versione modificata in un blocco ```` ```java solution ````: è quella che carica «Fallo per me», e i test verificano che il suo output contenga `expect`. Altrimenti il pulsante «Fallo per me» di un passo `:::run` carica nell'editor l'esempio `java run` della **stessa sezione** il cui output contiene il testo di `expect` (o l'ultimo esempio della sezione) e lo esegue. Metti quindi sempre l'esempio giusto prima del blocco `:::run`: se nessun esempio della sezione stampa il testo di `expect` la build si ferma, perché il passo non si potrebbe completare con «Fallo per me».
 
-Per i programmi grafici (Swing, Graphics) che online non possono aprire finestre usa al posto di `expect` la riga `compila: testo`: il passo è superato quando javac accetta il codice e il codice contiene `testo` (che può mancare). Gli esempi grafici si scrivono come ```` ```java run noverify ````: i test li compilano senza eseguirli. Il codice che richiede librerie esterne al JDK (JavaFX, Jakarta Servlet, Android) va in blocchi ```` ```java ```` solo da leggere.
+Per i programmi grafici (Swing, Graphics) che online non possono aprire finestre usa al posto di `expect` la riga `compila: testo`: il passo è superato quando javac accetta il codice e il codice contiene `testo` (che può mancare; spazi e maiuscole non contano). Gli esempi grafici si scrivono come ```` ```java run noverify ````: i test li compilano senza eseguirli. Il codice che richiede librerie esterne al JDK (JavaFX, Jakarta Servlet, Android) va in blocchi ```` ```java ```` solo da leggere.
 
-Il ripasso lampo all'inizio di ogni lezione riusa le domande `:::quiz` delle lezioni precedenti: scrivi domande che si capiscono anche da sole (evita «E se…», «il programma qui sopra», ecc., che vengono escluse dal ripasso).
+Il ripasso lampo all'inizio di ogni lezione riusa le domande `:::quiz` delle lezioni precedenti: scrivi domande che si capiscono anche da sole (evita «E se…», «il programma qui sopra», ecc., che vengono escluse dal ripasso). Se una domanda parla per forza di un esempio della sua lezione, comincia la riga con `?*` invece di `?`: resta lì e il ripasso non la ripropone.
 

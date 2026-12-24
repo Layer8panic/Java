@@ -38,7 +38,7 @@ Nel BorderLayout NORTH e SOUTH prendono tutta la larghezza con la loro altezza p
 :::
 
 ## Pannelli annidati
-I layout veri si costruiscono **combinando** pannelli, ognuno con il suo layout. Una calcolatrice: il display in alto (NORTH), la tastiera al centro (GridLayout), una barra di stato in basso.
+Le finestre vere si costruiscono con **pannelli annidati**, uno dentro l'altro, ognuno con il suo layout. Una calcolatrice: il display in alto (NORTH), la tastiera al centro (GridLayout), una barra di stato in basso.
 
 ```java run noverify
 import javax.swing.*;

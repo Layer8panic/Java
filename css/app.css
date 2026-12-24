@@ -325,7 +325,7 @@ body.in-ws .toast{bottom:84px}
   .mini-do p{display:inline;margin:0}
   .mini-do b{margin-right:.3em}
   .mini-fb{margin-top:6px;padding:.4em .6em;border-radius:8px;background:var(--panel)}
-  .mini-fb.ok{border-left:4px solid var(--ok)} .mini-fb.bad{border-left:4px solid var(--bad)}
+  .mini-fb.ok{border-left:4px solid var(--ok)} .mini-fb.bad{border-left:4px solid var(--bad)} .mini-fb.info{border-left:4px solid var(--pri)}
   .tutor{border-right:0}
   .t-body{overflow:visible}
   .t-nav{position:static}

@@ -55,7 +55,7 @@ Quadrato? false
 Attributi e metodi insieme sono i **membri della classe**. Gli attributi sono variabili **visibili in tutti i metodi** della classe, e ogni oggetto ha la sua copia. Hanno un valore iniziale automatico (0, false, null), a differenza delle variabili locali.
 
 :::quiz
-? Dentro il metodo `area()`, a che cosa si riferisce `base`?
+?* Dentro il metodo `area()`, a che cosa si riferisce `base`?
 + All'attributo base dell'oggetto su cui è stato chiamato il metodo
 - A una variabile locale di area()
 - Al primo rettangolo creato nel programma
@@ -149,7 +149,7 @@ public class Main {
 :::
 
 ## Il diagramma delle classi UML
-Prima di scrivere il codice, le classi si **progettano** su carta. Lo standard per disegnarle è **UML** (*Unified Modeling Language*). Una classe è un rettangolo diviso in tre parti: nome, attributi, metodi.
+Prima di scrivere il codice, le classi si **progettano** su carta. Lo standard per disegnarle è **UML** (*Unified Modeling Language*), e il disegno si chiama **diagramma delle classi**. Una classe è un rettangolo diviso in tre parti: nome, attributi, metodi.
 
 ```text
 ┌──────────────────────────────┐

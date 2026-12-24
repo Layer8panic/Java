@@ -103,7 +103,7 @@ public class Main {
 :::
 
 ## JDialog, JFileChooser e JColorChooser
-Per dialoghi con più campi si crea un **`JDialog`**, che si costruisce come un `JFrame` (componenti, layout, `pack`, `setVisible`). L'ultimo parametro del costruttore dice se è modale:
+Per dialoghi con più campi si crea un **JDialog**, che si costruisce come un `JFrame` (componenti, layout, `pack`, `setVisible`). L'ultimo parametro del costruttore dice se è modale:
 
 - un **dialogo modale** (`true`) blocca la finestra principale finché non si chiude: il codice si ferma su `setVisible(true)` e continua solo dopo la chiusura. Si usa per chiedere dati indispensabili;
 - un **dialogo non modale** (`false`) lascia lavorare anche nella finestra principale, come una tavolozza degli strumenti.
@@ -145,7 +145,7 @@ public class Main {
 ```
 
 :::quiz
-? `info` è un dialogo modale. Quando viene stampato `Dialogo chiuso`?
+?* `info` è un dialogo modale. Quando viene stampato `Dialogo chiuso`?
 - Subito, mentre il dialogo è ancora aperto
   ! Succederebbe con un dialogo non modale.
 + Quando l'utente chiude il dialogo

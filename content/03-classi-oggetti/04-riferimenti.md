@@ -37,7 +37,7 @@ false
 > I tipi primitivi (`int`, `double`…) contengono direttamente il valore; tutti gli altri (classi, array, String) contengono un riferimento. È la stessa cosa che hai visto con gli array passati ai metodi.
 
 :::quiz
-? Dopo `Scatola b = a;` quanti oggetti Scatola esistono?
+?* Dopo `Scatola b = a;` quanti oggetti Scatola esistono?
 + Uno, con due variabili che lo indicano
 - Due, uno copia dell'altro
 - Nessuno, finché non si usa new
@@ -45,7 +45,7 @@ false
 :::
 
 ## Il riferimento nullo
-Una variabile oggetto che non indica nessun oggetto vale **`null`**. Usare un metodo o un attributo attraverso `null` provoca la famosa `NullPointerException`, l'**eccezione di puntatore nullo**:
+Una variabile che non indica nessun oggetto contiene il **riferimento nullo**, `null`. Usare un metodo o un attributo attraverso `null` provoca la famosa `NullPointerException`, l'**eccezione di puntatore nullo**:
 
 ```java run
 class Persona {
@@ -85,7 +85,7 @@ nome mancante
 :::
 
 ## Uguaglianza tra oggetti
-`==` tra due oggetti risponde alla domanda «sono **lo stesso** oggetto?». Per chiedere «hanno lo **stesso contenuto**?» si usa il metodo `equals`, come per le String. Per le tue classi `equals` va scritto da te: per ora definisci un metodo che confronta gli attributi; nella lezione sulla classe Object vedrai come sovrascrivere il vero `equals`.
+`==` tra due oggetti risponde alla domanda «sono **lo stesso** oggetto?». L'altra domanda, «hanno lo **stesso contenuto**?», è l'**uguaglianza tra oggetti**, e si fa con il metodo `equals`, come per le String. Per le tue classi `equals` va scritto da te: per ora definisci un metodo che confronta gli attributi; nella lezione sulla classe Object vedrai come sovrascrivere il vero `equals`.
 
 ```java run
 class Punto {

@@ -69,7 +69,7 @@ new AlertDialog.Builder(this)
 :::
 
 ## La localizzazione
-**Localizzare** un'app vuol dire adattarla a un altro paese: soprattutto tradurre i testi, a volte anche formati di date, numeri e valute. Con le risorse di Android non si tocca una riga di codice.
+La **localizzazione** adatta un'app a un altro paese: soprattutto i testi da tradurre, a volte anche i formati di date, numeri e valute. Con le risorse di Android non si tocca una riga di codice.
 
 Il file `res/values/strings.xml` è la risorsa **predefinita** (*default*), scritta nella lingua che si pensa più usata. Le traduzioni sono **risorse alternative**: per ogni lingua si crea una cartella con il suo **qualificatore** e, se serve, quello della regione:
 

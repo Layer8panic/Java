@@ -86,7 +86,7 @@ Il **filtro degli intent** (`intent-filter`) con `MAIN` e `LAUNCHER` dice che qu
 :::
 
 ## Il layout e l'activity
-Il file `activity_main.xml` si modifica in due modi: con l'editor grafico (**Design**), trascinando i componenti dalla *Palette* e impostandone le proprietà negli *Attributes*, oppure scrivendo l'XML (**Code**). Le due viste restano allineate.
+Il **layout** della schermata sta nel file `activity_main.xml` e si modifica in due modi: con l'editor grafico (**Design**), trascinando i componenti dalla *Palette* e impostandone le proprietà negli *Attributes*, oppure scrivendo l'XML (**Code**). Le due viste restano allineate.
 
 ```xml
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"

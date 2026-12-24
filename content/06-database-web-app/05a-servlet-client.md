@@ -121,7 +121,7 @@ public class UtentiServlet extends HttpServlet {
 > Aprire una connessione al database è un'operazione lenta. Nei server veri le connessioni si prendono da un **pool di connessioni** (un gruppo di connessioni già aperte e riusate), configurato in Tomcat come `DataSource`.
 
 :::quiz
-? Nello schema MVC di questa pagina, chi esegue la query sul database?
+? In un'applicazione web divisa secondo MVC, chi esegue la query sul database?
 - La JSP
   ! La JSP mostra soltanto la lista che ha ricevuto.
 - La servlet, con la sua `Connection`

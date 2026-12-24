@@ -152,7 +152,7 @@ a) → false
 ```
 
 :::quiz
-? Controlli la stringa `(]`. Quando arriva `]`, che cosa c'è in cima alla pila?
+?* Controlli la stringa `(]`. Quando arriva `]`, che cosa c'è in cima alla pila?
 - Niente, la pila è vuota
 + La parentesi `(`: non corrisponde, quindi il metodo restituisce false
 - La parentesi `]`

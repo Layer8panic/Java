@@ -5,6 +5,6 @@
   "modules": [
     { "t": "Database con JDBC", "icon": "🗄️", "badge": "Interrogatore di database", "files": ["01-database.md", "02-prepared.md", "02b-crud-metadati.md", "03-dao.md"] },
     { "t": "Applicazioni web", "icon": "🌐", "badge": "Sviluppatore web", "files": ["04-http.md", "05-servlet-jsp.md", "05a-servlet-client.md", "05b-jsp.md", "05c-xml-json.md", "05d-tomcat.md"] },
-    { "t": "Progetto finale", "icon": "🏁", "badge": "Sviluppatore completo", "files": ["07-progetto-biblioteca.md"] }
+    { "t": "Progetto", "icon": "🏁", "badge": "Sviluppatore completo", "files": ["07-progetto-biblioteca.md"] }
   ]
 }

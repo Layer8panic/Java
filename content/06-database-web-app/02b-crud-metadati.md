@@ -62,7 +62,7 @@ Dopo un `INSERT` si può chiedere al database la **chiave generata**, cioè l'id
 :::
 
 :::lessico
-- **CRUD** (Create, Read, Update, Delete): le quattro operazioni fondamentali sui dati: inserire, leggere, modificare, cancellare.
+- **CRUD** (Create, Read, Update, Delete): le quattro operazioni di base sui dati: inserire, leggere, modificare, cancellare.
 - **Righe interessate** (affected rows): il numero di righe modificate da un comando, restituito da `executeUpdate`.
 - **Chiave generata** (generated key): il valore che il database assegna da solo a una nuova riga, come un id autoincrementale.
 - **Vincolo** (constraint): una regola che il database fa rispettare, come `NOT NULL`, `PRIMARY KEY` o `REFERENCES`.

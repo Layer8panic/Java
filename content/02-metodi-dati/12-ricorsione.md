@@ -142,7 +142,7 @@ true false
 >! La ricorsione è elegante ma non sempre efficiente: la versione ricorsiva «ingenua» di Fibonacci ricalcola gli stessi valori milioni di volte. Quando un ciclo basta, il ciclo è spesso la scelta migliore. Nel Corso 4 vedrai gli alberi, dove la ricorsione è invece la strada naturale.
 
 :::quiz
-? `sommaCifre(2024)` risolve il problema chiamando sé stesso. Con quale valore?
+?* `sommaCifre(2024)` risolve il problema chiamando sé stesso. Con quale valore?
 + `sommaCifre(202)`
 - `sommaCifre(2023)`
 - `sommaCifre(4)`

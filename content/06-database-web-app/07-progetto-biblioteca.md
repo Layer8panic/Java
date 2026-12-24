@@ -1,6 +1,6 @@
 ---
 id: c6-07
-title: Progetto finale: la biblioteca
+title: Progetto: la biblioteca
 goal: Unire oggetti, collezioni, eccezioni, file, DAO e generazione di HTML in un'applicazione a strati.
 minutes: 30
 ---
@@ -21,7 +21,7 @@ Questo progetto mette insieme quasi tutto quello che hai visto finora: la gestio
 Ogni strato parla solo con quello sotto. Le regole del problema, le **regole di business**, stanno nel **livello di servizio**: se domani la presentazione diventa una pagina web, non si riscrivono. Alla fine il programma produce anche un **report** dei prestiti.
 
 :::quiz
-? Dove va il controllo «massimo 3 prestiti per studente»?
+? In un'applicazione a strati, dove va il controllo «massimo 3 prestiti per studente»?
 - Nella servlet o nella console
 + Nel servizio
 - Nel DAO, dentro la query

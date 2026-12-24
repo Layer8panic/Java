@@ -99,7 +99,7 @@ public class Main {
 :::
 
 ## StringBuilder: costruire testi senza sprechi
-Siccome le String sono immutabili, ogni **concatenazione** `s = s + "x"` dentro un ciclo crea una String **nuova** e butta la vecchia: con migliaia di giri diventa lentissimo. Per costruire un testo pezzo per pezzo si usa **`StringBuilder`**, un testo **modificabile**:
+Siccome le String sono immutabili, ogni **concatenazione** `s = s + "x"` dentro un ciclo crea una String **nuova** e butta la vecchia: con migliaia di giri diventa lentissimo. Per costruire un testo pezzo per pezzo si usa uno **StringBuilder**, un testo **modificabile**:
 
 ```java run
 public class Main {
