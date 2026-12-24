@@ -23,6 +23,16 @@ Snackbar.make(view, "Elemento eliminato", Snackbar.LENGTH_LONG)
         .show();
 ```
 
+:::quiz
+? L'utente ha appena eliminato un elemento e vuoi lasciargli la possibilità di ripensarci. Che cosa mostri?
+- Un Toast
+  ! Un Toast non si può toccare: niente pulsante Annulla.
++ Una Snackbar con il pulsante Annulla
+- Un messaggio con `Log.i`
+  ! Quello lo vedi solo tu, in Logcat.
+> La Snackbar informa e offre un'azione, senza bloccare l'app con una domanda.
+:::
+
 :::lessico
 - **Toast** (toast): un breve messaggio a comparsa che si chiude da solo senza interrompere l'utente.
 - **Contesto** (context): l'oggetto, di solito l'activity, che dà accesso alle risorse e ai servizi del sistema.
@@ -42,7 +52,7 @@ new AlertDialog.Builder(this)
         .show();
 ```
 
-È lo stesso ruolo di `JOptionPane.showConfirmDialog` in Swing, con una differenza importante: su Android il dialogo è **non bloccante**: non ferma il codice. `show()` ritorna subito, e quello che deve succedere dopo la scelta va scritto dentro i listener dei pulsanti.
+È lo stesso ruolo di `JOptionPane.showConfirmDialog` in Swing, con una differenza: su Android il dialogo è **non bloccante**, cioè non ferma il codice. `show()` ritorna subito, e quello che deve succedere dopo la scelta va scritto dentro i listener dei pulsanti.
 
 :::quiz
 ? Dopo `.show()` di un AlertDialog scrivi `svuotaLista();`. Quando viene eseguita?
@@ -61,7 +71,7 @@ new AlertDialog.Builder(this)
 ## La localizzazione
 **Localizzare** un'app vuol dire adattarla a un altro paese: soprattutto tradurre i testi, a volte anche formati di date, numeri e valute. Con le risorse di Android non si tocca una riga di codice.
 
-Il file `res/values/strings.xml` è la risorsa **predefinita** (*default*), da cui partono le **risorse alternative**, scritta nella lingua che si pensa più usata. Per ogni altra lingua si crea una cartella con il **qualificatore** della lingua e, se serve, della regione:
+Il file `res/values/strings.xml` è la risorsa **predefinita** (*default*), scritta nella lingua che si pensa più usata. Le traduzioni sono **risorse alternative**: per ogni lingua si crea una cartella con il suo **qualificatore** e, se serve, quello della regione:
 
 ```text
 res/
@@ -84,9 +94,31 @@ Android Studio ha il **Translations Editor** (clic destro su `strings.xml` → *
 
 Lo stesso meccanismo dei qualificatori vale per altre risorse: `layout-land` per lo schermo orizzontale, `values-night` per il tema scuro, `drawable-hdpi` per gli schermi ad alta densità.
 
+Oltre ai testi cambiano anche i numeri: il punto e la virgola si scambiano di posto. In Java ci pensa `NumberFormat`, a cui si passa un `Locale`, cioè lingua e paese:
+
+```java run
+import java.text.NumberFormat;
+import java.util.Locale;
+
+public class Main {
+    public static void main(String[] args) {
+        double prezzo = 1234.5;
+        System.out.println("Italia: " + NumberFormat.getInstance(Locale.ITALY).format(prezzo));
+        System.out.println("USA: " + NumberFormat.getInstance(Locale.US).format(prezzo));
+        System.out.println("Germania: " + NumberFormat.getInstance(Locale.GERMANY).format(prezzo));
+    }
+}
+```
+
+```output
+Italia: 1.234,5
+USA: 1,234.5
+Germania: 1.234,5
+```
+
 :::run
-Con `Locale` e `NumberFormat` Java formatta i numeri secondo il paese, come fa Android. Premi **▶ Prova nell'editor**.
-expect: Germania: 1.234,5
+Premi **▶ Prova nell'editor** e stampa il prezzo anche in dollari, con il simbolo e due decimali: basta usare `NumberFormat.getCurrencyInstance(Locale.US)`.
+expect: $1,234.50
 
 ```java solution
 import java.text.NumberFormat;
@@ -98,6 +130,7 @@ public class Main {
         System.out.println("Italia: " + NumberFormat.getInstance(Locale.ITALY).format(prezzo));
         System.out.println("USA: " + NumberFormat.getInstance(Locale.US).format(prezzo));
         System.out.println("Germania: " + NumberFormat.getInstance(Locale.GERMANY).format(prezzo));
+        System.out.println("In dollari: " + NumberFormat.getCurrencyInstance(Locale.US).format(prezzo));
     }
 }
 ```

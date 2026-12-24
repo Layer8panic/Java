@@ -91,6 +91,15 @@ public class ConsumoActivity extends AppCompatActivity {
 
 con `<string name="consumo">%1$.1f km/l\n%2$.1f l/100 km</string>` in `strings.xml` (e la traduzione in `values-en`). Non dimenticare di dichiarare `ConsumoActivity` nel Manifest.
 
+:::quiz
+? `ConsumoActivity` controlla di nuovo che km e litri siano maggiori di zero, anche se `MainActivity` l'ha già fatto. Perché?
+- Perché gli extra possono cambiare durante il passaggio
++ Perché qualcuno potrebbe aprirla senza quei dati, e dividerebbe per zero
+- Non serve: è una ripetizione inutile
+  ! Costa una riga, ed evita una schermata con scritto «NaN km/l».
+> È la programmazione difensiva: ogni parte controlla quello che riceve, senza fidarsi di chi l'ha chiamata.
+:::
+
 :::lessico
 - **Navigazione tra schermate** (navigation): il passaggio da un'activity all'altra e il ritorno con Indietro o `finish()`.
 - **Programmazione difensiva** (defensive programming): controllare i dati anche dove «non dovrebbero» essere sbagliati, per evitare crash.
@@ -111,15 +120,31 @@ Come in un progetto vero, il **lavoro in team** si divide tra quattro gruppi:
 
 Ogni rilevazione si salva come una riga di testo `data;modello;CO2`, per esempio `2026-03-14;Panda;118`. Conviene tenere la logica (lettura della riga, filtri, medie), cioè il **modello di dominio**, in una classe Java **senza dipendenze da Android**: si può provare subito con il JDK e la si riusa nell'activity. È esattamente quello che farai nella sfida.
 
-```java
+```java run
+import java.time.LocalDate;
+
 record Rilevazione(LocalDate data, String modello, int co2) {
     static Rilevazione daRiga(String riga) {          // lancia un'eccezione se la riga è sbagliata
         String[] p = riga.split(";");
         if (p.length != 3) throw new IllegalArgumentException("campi mancanti");
         return new Rilevazione(LocalDate.parse(p[0]), p[1].trim(), Integer.parseInt(p[2].trim()));
     }
+
     String comeRiga() { return data + ";" + modello + ";" + co2; }
 }
+
+public class Main {
+    public static void main(String[] args) {
+        Rilevazione r = Rilevazione.daRiga("2026-03-14;Panda;118");       // come al caricamento
+        System.out.println(r.data().getYear() + ": " + r.modello() + " " + r.co2() + " g/km");
+        System.out.println(r.comeRiga());                                 // come al salvataggio
+    }
+}
+```
+
+```output
+2026: Panda 118 g/km
+2026-03-14;Panda;118
 ```
 
 :::quiz
@@ -131,8 +156,8 @@ record Rilevazione(LocalDate data, String modello, int co2) {
 :::
 
 :::run
-Premi **▶ Prova nell'editor**: il record legge una riga del file e la riscrive, come farebbero il caricamento e il salvataggio dell'app.
-expect: Panda 118 g/km
+Premi **▶ Prova nell'editor** e aggiungi al record il metodo `boolean oltreLimite()`, vero quando la CO₂ supera 95 g/km. In fondo a `main` stampa `"Oltre il limite: "` seguito dal risultato per `r`.
+expect: Oltre il limite: true
 
 ```java solution
 import java.time.LocalDate;
@@ -143,12 +168,18 @@ record Rilevazione(LocalDate data, String modello, int co2) {
         if (p.length != 3) throw new IllegalArgumentException("campi mancanti");
         return new Rilevazione(LocalDate.parse(p[0]), p[1].trim(), Integer.parseInt(p[2].trim()));
     }
+
+    String comeRiga() { return data + ";" + modello + ";" + co2; }
+
+    boolean oltreLimite() { return co2 > 95; }
 }
 
 public class Main {
     public static void main(String[] args) {
         Rilevazione r = Rilevazione.daRiga("2026-03-14;Panda;118");
         System.out.println(r.data().getYear() + ": " + r.modello() + " " + r.co2() + " g/km");
+        System.out.println(r.comeRiga());
+        System.out.println("Oltre il limite: " + r.oltreLimite());
     }
 }
 ```

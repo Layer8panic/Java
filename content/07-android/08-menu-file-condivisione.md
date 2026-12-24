@@ -45,6 +45,16 @@ public boolean onOptionsItemSelected(MenuItem item) {
 
 > Si usano degli `if` e non uno `switch` perché nei progetti Android recenti gli identificativi `R.id` non sono più costanti e lo `switch` non compila.
 
+:::quiz
+? «Svuota la lista» si usa di rado, e toccarlo per sbaglio sarebbe un guaio. Quale `showAsAction` gli dai?
+- `always`
+  ! Occuperebbe un posto nella barra e sarebbe facilissimo da toccare per errore.
+- `ifRoom`
+  ! Se c'è spazio finisce comunque nella barra, accanto agli altri.
++ `never`
+> Nel menu dei tre puntini servono due tocchi: abbastanza per non farlo per sbaglio.
+:::
+
 :::lessico
 - **Barra dell'app** (app bar, action bar): la barra in cima alla schermata con il titolo e i comandi principali.
 - **Menu delle opzioni** (options menu): l'insieme dei comandi dell'activity mostrati nella barra o nel menu a tendina.
@@ -114,7 +124,7 @@ String nome = pref.getString("ultimoNome", "");   // "" se non c'è
 :::
 
 ## Condividere con le altre app
-La **condivisione** funziona così: il pulsante *Condividi* che apre l'elenco di WhatsApp, Gmail, Messaggi… è un **Intent implicito** con l'azione `ACTION_SEND`. L'app non sa (e non le interessa) chi riceverà il contenuto: ci pensa il sistema.
+Quando tocchi *Condividi* e compare l'elenco con WhatsApp, Gmail e Messaggi, l'app ha lanciato un **Intent implicito** con l'azione `ACTION_SEND`: è la **condivisione**. L'app non sa (e non le interessa) chi riceverà il contenuto: ci pensa il sistema.
 
 ```java
 private void condividi() {
@@ -132,19 +142,49 @@ private void condividi() {
 
 Vale anche al contrario: un'app può **ricevere** contenuti condivisi dichiarando nel Manifest un `intent-filter` con l'azione `SEND` e il tipo che accetta.
 
+Il testo da condividere si costruisce dalla lista, e si può provare senza telefono:
+
+```java run
+import java.util.List;
+
+public class Main {
+    static String testo(List<String> articoli) {
+        StringBuilder sb = new StringBuilder("Lista della spesa\n");
+        for (String a : articoli) sb.append("• ").append(a).append('\n');
+        return sb.toString();
+    }
+
+    public static void main(String[] args) {
+        System.out.print(testo(List.of("latte", "pane", "uova")));
+    }
+}
+```
+
+```output
+Lista della spesa
+• latte
+• pane
+• uova
+```
+
 :::run
-Il testo condiviso è costruito dalla lista. Premi **▶ Prova nell'editor** e guarda che cosa riceverebbe l'app scelta dall'utente.
-expect: • uova
+Premi **▶ Prova nell'editor** e metti nel titolo quanti articoli ci sono: `Lista della spesa (3)`. Con la lista vuota il metodo deve restituire `Niente da comprare`: controllalo con una seconda stampa.
+expect: Niente da comprare
 
 ```java solution
 import java.util.List;
 
 public class Main {
+    static String testo(List<String> articoli) {
+        if (articoli.isEmpty()) return "Niente da comprare\n";
+        StringBuilder sb = new StringBuilder("Lista della spesa (" + articoli.size() + ")\n");
+        for (String a : articoli) sb.append("• ").append(a).append('\n');
+        return sb.toString();
+    }
+
     public static void main(String[] args) {
-        List<String> articoli = List.of("latte", "pane", "uova");
-        StringBuilder testo = new StringBuilder("Lista della spesa\n");
-        for (String a : articoli) testo.append("• ").append(a).append('\n');
-        System.out.print(testo);
+        System.out.print(testo(List.of("latte", "pane", "uova")));
+        System.out.print(testo(List.of()));
     }
 }
 ```

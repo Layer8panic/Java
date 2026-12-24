@@ -59,7 +59,23 @@ Uno **smartwatch** è un orologio con un sistema operativo che esegue vere app. 
 
 Le regole dell'interfaccia cambiano: una sola informazione importante per schermata, testi grandi, pochi tocchi (meglio un pulsante grande che tre piccoli), interazioni brevi di pochi secondi. I layout come `BoxInsetLayout` tengono il contenuto dentro l'area visibile anche sugli schermi rotondi.
 
-### Orologio e telefono che si parlano
+:::quiz
+? Disegni la schermata dell'orologio da usare mentre si corre. Che cosa ci metti?
+- Tempo, distanza, battito, mappa e classifica, così c'è tutto
+  ! Su uno schermo così piccolo, e correndo, non si leggerebbe niente.
++ Il tempo, scritto grande, e un pulsante Stop
+- Un modulo per scrivere nome, età e obiettivo
+  ! I dati si inseriscono dal telefono, prima di partire.
+> Una sola informazione importante per schermata e pochi tocchi: chi corre guarda l'orologio per un secondo.
+:::
+
+:::lessico
+- **Dispositivo indossabile** (wearable device): un apparecchio elettronico che si porta addosso, come uno smartwatch o un braccialetto.
+- **Sensore biometrico** (biometric sensor): un sensore che misura dati del corpo, come il battito cardiaco.
+- **Wear OS** (Wear OS): la versione di Android per gli orologi intelligenti.
+:::
+
+## Orologio e telefono che si parlano
 Se l'app deve scambiare dati tra orologio e telefono si creano **due app**, una per dispositivo, nello stesso progetto (due moduli) e con lo stesso nome di pacchetto. Comunicano con le API **Wearable** di Google Play Services:
 
 ```java
@@ -85,30 +101,52 @@ public void onMessageReceived(MessageEvent evento) {
 
 Un **nodo** è un dispositivo collegato; il **percorso** (`/gara`) fa da etichetta per distinguere i tipi di messaggio. Il listener si registra in `onResume` con `Wearable.getMessageClient(this).addListener(this)` e si rimuove in `onPause`.
 
-:::run
-Il calcolo dell'app «Gara di corsa»: dalla distanza in metri e dal tempo in minuti, la velocità media in km/h e il passo in minuti al km. Premi **▶ Prova nell'editor**.
-expect: Velocità media: 12.0 km/h
+Quando il telefono riceve distanza e minuti, calcola la velocità media e il passo, cioè i minuti che servono per un chilometro:
 
-```java solution
+```java run
 import java.util.Locale;
 
 public class Main {
     public static void main(String[] args) {
         double metri = 10000, minuti = 50;
-        double kmh = (metri / 1000) / (minuti / 60);
-        double passo = minuti / (metri / 1000);                 // minuti per km
+        double km = metri / 1000;
+        double kmh = km / (minuti / 60);
+        double passo = minuti / km;                             // minuti per km
         int min = (int) passo, sec = (int) Math.round((passo - min) * 60);
         System.out.println(String.format(Locale.ROOT, "Velocità media: %.1f km/h", kmh));
         System.out.println(String.format("Passo: %d:%02d min/km", min, sec));
     }
 }
 ```
+
+```output
+Velocità media: 12.0 km/h
+Passo: 5:00 min/km
+```
+
+:::run
+Premi **▶ Prova nell'editor** e inserisci una corsa di 8000 metri in 46 minuti. Poi stampa quanto ci metterebbe la stessa persona, a quel passo, per una mezza maratona (21.097 km): `Mezza maratona: 121 minuti`.
+expect: Mezza maratona: 121 minuti
+
+```java solution
+import java.util.Locale;
+
+public class Main {
+    public static void main(String[] args) {
+        double metri = 8000, minuti = 46;
+        double km = metri / 1000;
+        double kmh = km / (minuti / 60);
+        double passo = minuti / km;
+        int min = (int) passo, sec = (int) Math.round((passo - min) * 60);
+        System.out.println(String.format(Locale.ROOT, "Velocità media: %.1f km/h", kmh));
+        System.out.println(String.format("Passo: %d:%02d min/km", min, sec));
+        System.out.println("Mezza maratona: " + Math.round(passo * 21.097) + " minuti");
+    }
+}
+```
 :::
 
 :::lessico
-- **Dispositivo indossabile** (wearable device): un apparecchio elettronico che si porta addosso, come uno smartwatch o un braccialetto.
-- **Sensore biometrico** (biometric sensor): un sensore che misura dati del corpo, come il battito cardiaco.
-- **Wear OS** (Wear OS): la versione di Android per gli orologi intelligenti.
 - **Nodo** (node): un dispositivo collegato con cui un'app Wear OS può scambiare messaggi.
 :::
 

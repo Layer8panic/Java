@@ -18,6 +18,68 @@ ArrayList<String>  ──▶  ArrayAdapter  ──▶  ListView
 
 È lo stesso schema del `DefaultListModel` di Swing visto nel Corso 5: i dati da una parte, la vista dall'altra.
 
+La parte dei dati è un normale `ArrayList`, e si prova anche senza telefono:
+
+```java run
+import java.util.ArrayList;
+
+public class Main {
+    static void mostra(ArrayList<String> articoli) {      // come farebbe la ListView
+        for (int i = 0; i < articoli.size(); i++) {
+            System.out.println((i + 1) + ". " + articoli.get(i));
+        }
+    }
+
+    public static void main(String[] args) {
+        ArrayList<String> articoli = new ArrayList<>();
+        articoli.add("latte");
+        articoli.add("pane");
+        articoli.add("mele");
+        articoli.remove(0);                               // tocco lungo sulla prima riga
+        mostra(articoli);
+    }
+}
+```
+
+```output
+1. pane
+2. mele
+```
+
+:::run
+Premi **▶ Prova nell'editor** e scrivi il metodo `aggiungi(articoli, nome)`, che non inserisce un articolo se c'è già. Chiamalo due volte con `"uova"`: in lista deve comparire una volta sola.
+expect: 2. mele\n3. uova
+
+```java solution
+import java.util.ArrayList;
+
+public class Main {
+    static void mostra(ArrayList<String> articoli) {
+        for (int i = 0; i < articoli.size(); i++) {
+            System.out.println((i + 1) + ". " + articoli.get(i));
+        }
+    }
+
+    static void aggiungi(ArrayList<String> articoli, String nome) {
+        if (!articoli.contains(nome)) {
+            articoli.add(nome);
+        }
+    }
+
+    public static void main(String[] args) {
+        ArrayList<String> articoli = new ArrayList<>();
+        articoli.add("latte");
+        articoli.add("pane");
+        articoli.add("mele");
+        articoli.remove(0);
+        aggiungi(articoli, "uova");
+        aggiungi(articoli, "uova");
+        mostra(articoli);
+    }
+}
+```
+:::
+
 :::lessico
 - **Lista dinamica** (dynamic list): un elenco i cui elementi cambiano mentre il programma è in esecuzione.
 - **ListView** (list view): il componente Android che mostra un elenco di righe scorrevole.
@@ -113,30 +175,17 @@ L'**adattatore** più semplice è `ArrayAdapter`. I suoi tre parametri sono il c
 :::
 
 ## Righe personalizzate e RecyclerView
-Con `simple_list_item_1` ogni riga è solo un testo. Per righe più ricche (immagine, nome, prezzo) si crea un layout per la riga e un adapter proprio, che costruisce la **vista della riga** sottoclasse di `ArrayAdapter`, che ridefinisce `getView(posizione, …)` riempiendo i componenti della riga.
+Con `simple_list_item_1` ogni riga è solo un testo. Per righe più ricche (immagine, nome, prezzo) si crea un layout per la riga e una propria sottoclasse di `ArrayAdapter`. Il suo metodo `getView(posizione, …)` costruisce la **vista della riga**, cioè riempie i componenti con i dati di quella posizione.
 
-Nelle app moderne al posto di ListView si usa spesso **RecyclerView**, che fa il **riciclo delle viste**: riusa le righe uscite dallo schermo per mostrare quelle nuove: con migliaia di elementi consuma molta meno memoria. Il principio è lo stesso: dati, adapter, vista.
+Nelle app moderne al posto di ListView si usa spesso **RecyclerView**, che fa il **riciclo delle viste**: riusa le righe uscite dallo schermo per mostrare quelle nuove. Con migliaia di elementi consuma molta meno memoria. Il principio è lo stesso: dati, adapter, vista.
 
-:::run
-La logica della lista è un normale `ArrayList`. Premi **▶ Prova nell'editor**: il programma aggiunge, elimina per posizione e stampa le righe come le mostrerebbe la ListView.
-expect: 1. pane
-
-```java solution
-import java.util.ArrayList;
-
-public class Main {
-    public static void main(String[] args) {
-        ArrayList<String> articoli = new ArrayList<>();
-        articoli.add("latte");
-        articoli.add("pane");
-        articoli.add("mele");
-        articoli.remove(0);               // tocco lungo sulla prima riga
-        for (int i = 0; i < articoli.size(); i++) {
-            System.out.println((i + 1) + ". " + articoli.get(i));
-        }
-    }
-}
-```
+:::quiz
+? Una chat ha 10.000 messaggi e sullo schermo ne stanno 12. Quante righe crea circa una RecyclerView?
+- 10.000, una per messaggio
+  ! Sarebbe lentissimo, e quasi tutte non si vedrebbero mai.
++ Una quindicina, che riusa mentre scorri
+- 12, e gli altri messaggi non si possono leggere
+> Quando una riga esce da sopra, viene riempita con i dati nuovi e rientra da sotto.
 :::
 
 :::lessico

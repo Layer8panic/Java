@@ -39,6 +39,14 @@ app/
 Gradle Scripts/build.gradle (Module :app)
 ```
 
+:::quiz
+? Sul telefono ci sono due app che si chiamano «Orario». Come fa Android a distinguerle?
+- Dall'icona
+- Dal nome dello sviluppatore
++ Dal nome del pacchetto, che è unico al mondo
+> Nome e icona li può scegliere chiunque uguali. Il nome del pacchetto, come `it.scuola.orario`, no: per questo non si cambia mai dopo la pubblicazione.
+:::
+
 ## Il Manifest
 `AndroidManifest.xml` presenta l'app al sistema: nome, icona, schermate, permessi.
 
@@ -60,6 +68,15 @@ Gradle Scripts/build.gradle (Module :app)
 ```
 
 Il **filtro degli intent** (`intent-filter`) con `MAIN` e `LAUNCHER` dice che quella activity è il punto di partenza e che deve comparire tra le icone. Ogni nuova activity va dichiarata qui, altrimenti l'app si chiude con un errore quando provi ad aprirla.
+
+:::quiz
+? Aggiungi all'app una seconda activity, ma ti dimentichi di scriverla nel Manifest. Quando te ne accorgi?
+- Durante la compilazione
+  ! Il codice Java è corretto: per il compilatore va tutto bene.
++ Quando provi ad aprirla: l'app si chiude con un errore
+- Mai, Android la aggiunge da solo
+> Il sistema apre solo le activity che conosce, cioè quelle del Manifest.
+:::
 
 :::lessico
 - **Manifest** (manifest file): il file `AndroidManifest.xml` che descrive al sistema l'app, le sue schermate e i permessi.
@@ -108,17 +125,63 @@ public class MainActivity extends AppCompatActivity {
 }
 ```
 
-### Il file build.gradle
+La parte che costruisce il testo è Java normale, e si può provare senza telefono:
+
+```java run
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+
+public class Main {
+    static String testo(LocalTime ora) {
+        return ora.format(DateTimeFormatter.ofPattern("HH:mm:ss"));
+    }
+
+    public static void main(String[] args) {
+        System.out.println("Orario = " + testo(LocalTime.of(8, 5, 30)));
+    }
+}
+```
+
+```output
+Orario = 08:05:30
+```
+
+:::run
+Premi **▶ Prova nell'editor** e cambia il formato: l'app deve mostrare solo ore e minuti, separati da un punto.
+expect: Orario = 08.05
+
+```java solution
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+
+public class Main {
+    static String testo(LocalTime ora) {
+        return ora.format(DateTimeFormatter.ofPattern("HH.mm"));
+    }
+
+    public static void main(String[] args) {
+        System.out.println("Orario = " + testo(LocalTime.of(8, 5, 30)));
+    }
+}
+```
+:::
+
+:::lessico
+- **Layout** (layout): il file XML che descrive i componenti di una schermata e la loro disposizione.
+- **Pixel indipendente dalla densità** (dp, density-independent pixel): l'unità di misura che mantiene la stessa grandezza fisica su schermi diversi.
+:::
+
+## Il file build.gradle
 Il file `build.gradle` del modulo `app` contiene le impostazioni di compilazione:
 
 ```groovy
 android {
     namespace 'it.scuola.orario'
-    compileSdk 34
+    compileSdk 36
     defaultConfig {
         applicationId "it.scuola.orario"
         minSdk 28            // versione minima per installare l'app
-        targetSdk 34         // versione su cui l'app è stata provata
+        targetSdk 36         // versione su cui l'app è stata provata
         versionCode 1        // numero intero, cresce a ogni pubblicazione
         versionName "1.0"    // la versione mostrata all'utente
     }
@@ -128,11 +191,19 @@ dependencies {
 }
 ```
 
-Dopo ogni modifica Android Studio chiede di **sincronizzare** (*Sync Now*): Gradle scarica le librerie indicate nelle `dependencies`: ognuna è una **dipendenza** del progetto. Il `versionCode` è il **codice di versione**, un intero che deve crescere a ogni pubblicazione.
+`targetSdk` va tenuto aggiornato: Google Play accetta solo app pensate per una versione recente, e ogni anno alza il minimo (36 da agosto 2026).
+
+Dopo ogni modifica Android Studio chiede di **sincronizzare** (*Sync Now*): Gradle scarica le librerie indicate in `dependencies`. Ognuna è una **dipendenza** del progetto. Il `versionCode` è il **codice di versione**, un intero che deve crescere a ogni pubblicazione.
+
+:::quiz
+? Pubblichi un aggiornamento dell'app. Che cosa devi cambiare per forza in build.gradle?
+- minSdk
++ versionCode, aumentandolo
+- applicationId
+> Google Play accetta un aggiornamento solo se versionCode è maggiore di quello già pubblicato. applicationId invece non deve cambiare mai, altrimenti è un'app diversa.
+:::
 
 :::lessico
-- **Layout** (layout): il file XML che descrive i componenti di una schermata e la loro disposizione.
-- **Pixel indipendente dalla densità** (dp, density-independent pixel): l'unità di misura che mantiene la stessa grandezza fisica su schermi diversi.
 - **Dipendenza** (dependency): una libreria esterna che il progetto usa e che Gradle scarica.
 - **Codice di versione** (version code): il numero intero che identifica ogni versione pubblicata e deve sempre crescere.
 :::
@@ -153,28 +224,11 @@ Gli errori durante l'esecuzione e i messaggi del programma finiscono in **Logcat
 Il primo parametro è l'**etichetta di log** (*tag*), di solito il nome della classe: la scrivi nella casella di ricerca di Logcat per vedere solo i tuoi messaggi. Quando l'app si chiude da sola, con un **arresto anomalo** (*crash*), in Logcat c'è l'eccezione in rosso con lo stack trace, come in Java.
 
 :::quiz
-? Pubblichi un aggiornamento dell'app. Che cosa devi cambiare per forza in build.gradle?
-- minSdk
-+ versionCode, aumentandolo
-- applicationId
-> Google Play accetta un aggiornamento solo se versionCode è maggiore di quello già pubblicato. applicationId invece non deve cambiare mai, altrimenti è un'app diversa.
-:::
-
-:::run
-Il pulsante della prima app mostra l'ora corrente. Premi **▶ Prova nell'editor**: è la stessa logica di `mostraOra`, senza Android.
-expect: Orario =
-
-```java solution
-import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
-
-public class Main {
-    public static void main(String[] args) {
-        String s = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
-        System.out.println("Orario = " + s);
-    }
-}
-```
+? L'app si è chiusa da sola sull'emulatore. Dove leggi il perché?
+- Nel Manifest
++ In Logcat, dove c'è l'eccezione con lo stack trace
+- Nel file build.gradle
+> La riga che comincia con «Caused by» e la prima che nomina una tua classe dicono che cosa è successo e dove.
 :::
 
 :::lessico

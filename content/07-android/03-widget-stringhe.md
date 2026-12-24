@@ -33,6 +33,16 @@ Nel gruppo *Text* ci sono varianti di `EditText` già pronte per numeri, passwor
 
 L'attributo `hint` mostra un suggerimento in grigio che sparisce quando l'utente scrive.
 
+:::quiz
+? L'utente deve scrivere la sua età. Quale `inputType` scegli?
+- `text`
+  ! Funziona, ma mostra la tastiera con le lettere: sbagliare è più facile.
++ `number`
+- `phone`
+  ! Mostra un tastierino, ma accetta anche simboli come + e *.
+> La tastiera giusta fa risparmiare tempo e previene gli errori prima ancora di controllarli.
+:::
+
 :::lessico
 - **Widget** (widget): un componente grafico dell'interfaccia, come un'etichetta, una casella o un pulsante.
 - **Tipo di input** (input type): l'attributo che dice ad Android che dato si aspetta una casella e quale tastiera mostrare.
@@ -61,6 +71,15 @@ Button calcola = findViewById(R.id.calcola);
 calcola.setOnClickListener(v -> calcola());
 ```
 
+:::quiz
+? Nel layout hai scritto `android:onClick="calcola"`, ma nell'activity il metodo si chiama `calcolo`. Quando te ne accorgi?
+- Durante la compilazione
+  ! È il vantaggio di `setOnClickListener`: lì un nome sbagliato non si compila.
++ Quando tocchi il pulsante: l'app si chiude con un errore
+- Mai: il pulsante non fa niente
+> Il nome scritto nell'XML è solo un testo, e il compilatore Java non lo controlla.
+:::
+
 ## Leggere e controllare i dati
 `getText()` di una `EditText` restituisce un oggetto `Editable`: lo si trasforma in stringa con `toString()` e poi lo si converte. Anche con `inputType="number"` l'utente può lasciare la casella vuota, quindi il controllo serve sempre:
 
@@ -82,6 +101,15 @@ public void calcola(View view) {
 
 `setError` mostra un punto esclamativo rosso sulla casella con il **messaggio di errore sul campo**: è il modo standard di Android per indicare un campo sbagliato.
 
+:::quiz
+? La casella ha `inputType="number"`. Perché controlli lo stesso che non sia vuota?
+- Perché l'utente potrebbe scrivere delle lettere
+  ! Con la tastiera numerica è difficile. Il caso tipico è un altro.
++ Perché l'utente può non scriverci niente, e `Long.parseLong("")` lancia un'eccezione
+- Non serve: ci pensa già `inputType`
+> Il tipo di input sceglie la tastiera, non obbliga a usarla.
+:::
+
 :::lessico
 - **Gestore dell'evento** (event handler): il metodo eseguito quando si verifica un evento, come il tocco di un pulsante.
 - **Ascoltatore del clic** (click listener): l'oggetto, spesso una lambda, registrato con `setOnClickListener`.
@@ -89,7 +117,7 @@ public void calcola(View view) {
 :::
 
 ## Il file strings.xml
-Scrivere i testi direttamente nel layout (`android:text="Calcola"`), il cosiddetto **testo cablato**, funziona, ma Android Studio lo segnala come avviso. Lo stile corretto è trasformare ogni testo in una **risorsa stringa**, dentro **`res/values/strings.xml`**, e richiamarli con `@string/nome`:
+Scrivere i testi direttamente nel layout (`android:text="Calcola"`), il cosiddetto **testo cablato**, funziona, ma Android Studio lo segnala come avviso. Ogni testo dovrebbe essere una **risorsa stringa**, scritta in `res/values/strings.xml` e richiamata con `@string/nome`:
 
 ```xml
 <resources>
@@ -106,27 +134,39 @@ I vantaggi: i testi sono tutti in un posto, si traducono senza toccare il codice
 
 I **segnaposto** `%1$s`, `%2$d`, `%1$.1f` funzionano come in `String.format`: il numero indica quale argomento usare, la lettera il tipo (`s` stringa, `d` intero, `f` decimale). Nel codice: `getString(R.string.saluto, "Ada", 3)`. Il numero di posizione permette ai traduttori di cambiare l'ordine delle parole senza toccare il codice.
 
-:::quiz
-? Che cosa scrive `getString(R.string.saluto, "Ada", 3)` con la risorsa `Ciao %1$s, hai %2$d messaggi`?
-+ Ciao Ada, hai 3 messaggi
-- Ciao 3, hai Ada messaggi
-- Ciao %1$s, hai %2$d messaggi
-> %1$ prende il primo argomento dopo l'identificativo, %2$ il secondo.
-:::
+`String.format` usa gli stessi segnaposto, quindi le frasi si possono provare anche qui:
+
+```java run
+import java.util.Locale;
+
+public class Main {
+    public static void main(String[] args) {
+        String megapixel = "La fotocamera ha %1$.1f megapixel";       // come in strings.xml
+        long larghezza = 4000, altezza = 3000;
+        System.out.println(String.format(Locale.ROOT, megapixel, larghezza * altezza / 1_000_000.0));
+    }
+}
+```
+
+```output
+La fotocamera ha 12.0 megapixel
+```
 
 :::run
-Una fotocamera con sensore da 4000 × 3000 pixel: quanti megapixel? Premi **▶ Prova nell'editor**. `String.format` usa gli stessi segnaposto posizionali di strings.xml.
-expect: La fotocamera ha 12.0 megapixel
+Premi **▶ Prova nell'editor** e aggiungi la risorsa `Ciao %1$s, hai %2$d messaggi`: riempila con `"Ada"` e 3 e stampala.
+expect: Ciao Ada, hai 3 messaggi
 
 ```java solution
 import java.util.Locale;
 
 public class Main {
     public static void main(String[] args) {
-        String risorsa = "La fotocamera ha %1$.1f megapixel";
+        String megapixel = "La fotocamera ha %1$.1f megapixel";
         long larghezza = 4000, altezza = 3000;
-        double mp = larghezza * altezza / 1_000_000.0;
-        System.out.println(String.format(Locale.ROOT, risorsa, mp));
+        System.out.println(String.format(Locale.ROOT, megapixel, larghezza * altezza / 1_000_000.0));
+
+        String saluto = "Ciao %1$s, hai %2$d messaggi";
+        System.out.println(String.format(saluto, "Ada", 3));
     }
 }
 ```

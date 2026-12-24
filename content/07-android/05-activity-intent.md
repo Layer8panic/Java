@@ -8,18 +8,7 @@ minutes: 25
 ## La classe Activity
 In Swing ogni finestra era un `JFrame`. In Android il ruolo del contenitore lo fa l'**Activity**: ogni schermata dell'app è una sottoclasse di `Activity` (in pratica di `AppCompatActivity`, che mantiene la compatibilità con le versioni vecchie di Android) e ridefinisce `onCreate`.
 
-Riassumendo, un'app è fatta di:
-
-| Parte | Che cos'è |
-|---|---|
-| **Activity** | una schermata con la sua logica (una classe Java) |
-| **layout** | il disegno della schermata, in XML (`res/layout/activity_main.xml`) |
-| **risorse** | testi, colori, immagini in `res/` |
-| **Manifest** | `AndroidManifest.xml`: nome dell'app, activity, permessi |
-| **Intent** | il messaggio per aprire un'altra activity o un'altra app |
-
-### Layout e activity
-Il layout in XML, simile all'FXML di JavaFX. Nel codice, `findViewById` serve a **trovare una vista**, cioè a collegare un componente del layout a una variabile:
+Il disegno della schermata sta nel layout, in XML, simile all'FXML di JavaFX:
 
 ```xml
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -35,7 +24,7 @@ Il layout in XML, simile all'FXML di JavaFX. Nel codice, `findViewById` serve a 
 </LinearLayout>
 ```
 
-E l'activity, in Java:
+L'activity lo carica con `setContentView`. Poi, con `findViewById`, deve **trovare una vista** per ogni componente che le serve, cioè collegarlo a una variabile:
 
 ```java
 public class MainActivity extends AppCompatActivity {
@@ -63,6 +52,15 @@ public class MainActivity extends AppCompatActivity {
 `R` è la **classe generata R**, creata automaticamente: `R.layout.activity_main` e `R.id.nome` sono i riferimenti alle risorse.
 
 > Questo codice usa le librerie di Android, che non fanno parte del JDK: si prova in Android Studio, con l'emulatore o con il tuo telefono collegato.
+
+:::quiz
+? Che cosa fa `TextView risposta = findViewById(R.id.risposta);`?
+- Crea una nuova etichetta e la aggiunge alla schermata
+  ! L'etichetta c'è già: l'ha creata `setContentView` leggendo il layout.
++ Trova l'etichetta disegnata nel layout e la collega a una variabile
+- Scrive il testo «risposta» nell'etichetta
+> Per questo va chiamata dopo `setContentView`: prima non c'è ancora niente da trovare, e restituirebbe `null`.
+:::
 
 :::lessico
 - **Activity** (activity): la classe che rappresenta una schermata dell'app con la sua logica.
@@ -161,8 +159,10 @@ Su un telefono l'utente cambia app di continuo, riceve chiamate, ruota lo scherm
 - **Primo piano** (foreground): la condizione di un'activity visibile e in uso; il contrario è il secondo piano (background).
 :::
 
-### Il ciclo di vita come macchina a stati
-Il ciclo di vita è una **macchina a stati**: un insieme di stati e di transizioni permesse. Possiamo modellarla in Java puro con un `enum`:
+## Il ciclo di vita come macchina a stati
+Il ciclo di vita è una **macchina a stati**: un insieme di stati, con le regole che dicono da quale stato si può passare a quale altro. Ogni passaggio è una **transizione**.
+
+Per scrivere gli stati in Java c'è il **tipo enumerativo**, `enum`: una classe con un elenco fisso di valori. Una variabile di tipo `Stato` può valere solo uno di questi sei, e un nome sbagliato non si compila:
 
 ```java run
 enum Stato { CREATA, AVVIATA, ATTIVA, IN_PAUSA, FERMATA, DISTRUTTA }
@@ -187,15 +187,24 @@ true
 ```
 
 :::run
-Premi **▶ Prova nell'editor** e stampa quanti stati ha l'enum con `Stato.values().length`.
-expect: 6
+Un `enum` può avere anche dei metodi. Premi **▶ Prova nell'editor** e aggiungi a `Stato`, dopo l'elenco dei valori chiuso con `;`, il metodo `boolean visibile()`: vero per `AVVIATA`, `ATTIVA` e `IN_PAUSA`. In `main` stampa `"In pausa si vede? " + Stato.IN_PAUSA.visibile()`.
+expect: In pausa si vede? true
 
 ```java solution
-enum Stato { CREATA, AVVIATA, ATTIVA, IN_PAUSA, FERMATA, DISTRUTTA }
+enum Stato {
+    CREATA, AVVIATA, ATTIVA, IN_PAUSA, FERMATA, DISTRUTTA;
+
+    boolean visibile() {
+        return this == AVVIATA || this == ATTIVA || this == IN_PAUSA;
+    }
+}
 
 public class Main {
     public static void main(String[] args) {
-        System.out.println(Stato.values().length);
+        for (Stato x : Stato.values()) {
+            System.out.println(x + " " + x.visibile());
+        }
+        System.out.println("In pausa si vede? " + Stato.IN_PAUSA.visibile());
     }
 }
 ```
@@ -204,6 +213,7 @@ public class Main {
 :::lessico
 - **Macchina a stati** (state machine): un modello fatto di stati e di transizioni permesse da uno stato all'altro.
 - **Transizione** (transition): il passaggio da uno stato a un altro, provocato da un evento.
+- **Tipo enumerativo** (enumerated type, enum): un tipo con un elenco fisso di valori possibili, ognuno con un nome.
 :::
 
 ## Sfida

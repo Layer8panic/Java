@@ -45,6 +45,15 @@ public void onRequestPermissionsResult(int codice, String[] permessi, int[] risu
 
 La risposta dell'utente arriva **dopo**, nella callback `onRequestPermissionsResult`, insieme al **codice di richiesta** che avevi scelto (qui `RICHIESTA_CONTATTI`) per riconoscerla: come per i dialoghi, `requestPermissions` non aspetta. Un'app ben fatta funziona anche se il permesso viene negato, magari con meno funzioni.
 
+:::quiz
+? L'utente nega il permesso ai contatti. Che cosa fa un'app scritta bene?
+- Si chiude
+- Richiede il permesso finché l'utente accetta
+  ! Dopo due rifiuti Android non mostra più la richiesta.
++ Continua a funzionare senza quella funzione, e spiega che cosa manca
+> Un permesso negato è una risposta normale, non un errore: va previsto come ogni altro caso.
+:::
+
 :::lessico
 - **Permesso** (permission): l'autorizzazione che un'app deve avere per usare dati o funzioni protette del dispositivo.
 - **Permesso pericoloso** (dangerous permission): un permesso che riguarda dati personali e va concesso dall'utente durante l'esecuzione.
@@ -107,11 +116,9 @@ Le app che usano Google Play Services preferiscono il `FusedLocationProviderClie
 
 Sull'emulatore la posizione si simula dal pannello **Extended controls → Location**, scegliendo un punto sulla mappa o caricando un percorso.
 
-:::run
-La distanza tra due punti sulla Terra si calcola con la **formula dell'emisenoverso** (*haversine*). Premi **▶ Prova nell'editor**: distanza in linea d'aria tra Milano e Roma.
-expect: 477 km
+Con due posizioni si può calcolare la distanza in linea d'aria, tenendo conto che la Terra è una sfera. È la **formula dell'emisenoverso** (*haversine*):
 
-```java solution
+```java run
 public class Main {
     static double distanzaKm(double lat1, double lon1, double lat2, double lon2) {
         final double R = 6371;                       // raggio medio della Terra in km
@@ -122,8 +129,35 @@ public class Main {
     }
 
     public static void main(String[] args) {
+        double d = distanzaKm(45.4642, 9.1900, 41.9028, 12.4964);     // Milano e Roma
+        System.out.println("Milano-Roma: " + Math.round(d) + " km");
+    }
+}
+```
+
+```output
+Milano-Roma: 477 km
+```
+
+:::run
+Premi **▶ Prova nell'editor** e stampa anche la distanza tra Milano e Torino, che si trova a 45.0703 di latitudine e 7.6869 di longitudine.
+expect: Milano-Torino: 126 km
+
+```java solution
+public class Main {
+    static double distanzaKm(double lat1, double lon1, double lat2, double lon2) {
+        final double R = 6371;
+        double dLat = Math.toRadians(lat2 - lat1), dLon = Math.toRadians(lon2 - lon1);
+        double a = Math.pow(Math.sin(dLat / 2), 2)
+                 + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2)) * Math.pow(Math.sin(dLon / 2), 2);
+        return 2 * R * Math.asin(Math.sqrt(a));
+    }
+
+    public static void main(String[] args) {
         double d = distanzaKm(45.4642, 9.1900, 41.9028, 12.4964);
-        System.out.println(Math.round(d) + " km");
+        System.out.println("Milano-Roma: " + Math.round(d) + " km");
+        double t = distanzaKm(45.4642, 9.1900, 45.0703, 7.6869);
+        System.out.println("Milano-Torino: " + Math.round(t) + " km");
     }
 }
 ```
