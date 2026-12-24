@@ -20,6 +20,15 @@ La JVM usa due zone di memoria principali:
   └──────────────────┘        └──────────────────────┘
 ```
 
+:::quiz
+? In un metodo scrivi `int[] v = new int[1000];`. Dove stanno i mille numeri?
+- Nello stack, insieme a `v`
+  ! Nello stack c'è solo `v`, cioè il riferimento.
++ Nello heap, come tutto ciò che si crea con `new`
+- Metà nello stack e metà nello heap
+> Quando il metodo finisce, `v` sparisce dallo stack. I numeri restano nello heap finché qualcuno non libera quella memoria: lo vedi subito.
+:::
+
 ## Il garbage collector
 In Java gli oggetti non si distruggono a mano. Quando un oggetto non è più raggiungibile da nessun riferimento, diventa **spazzatura**: il **garbage collector** (GC, in italiano **raccoglitore di rifiuti**) prima o poi libera quella memoria in automatico.
 
@@ -93,7 +102,29 @@ blu rosso false
 
 `size` è il numero di elementi; `capacity` lo spazio già riservato. Quando si riempie, l'array interno viene sostituito da uno più grande e copiato: è il trucco di tutte le strutture «che crescono».
 
-Nei programmi più vecchi (e in molti libri) trovi anche i **metodi storici** di `Vector`, con nomi diversi ma lo stesso effetto dei metodi moderni:
+:::run
+Premi **▶ Prova nell'editor** e sostituisci `Vector` con `ArrayList` (anche nell'import). Togli `capacity()` e `firstElement()`/`lastElement()`, che ArrayList non ha: usa `get(0)` e `get(size() - 1)`.
+expect: blu rosso false
+
+```java solution
+import java.util.ArrayList;
+
+public class Main {
+    public static void main(String[] args) {
+        ArrayList<String> v = new ArrayList<>();
+        v.add("rosso");
+        v.add("verde");
+        v.add(0, "blu");
+        System.out.println(v + " size=" + v.size());
+        v.remove("verde");
+        System.out.println(v.get(0) + " " + v.get(v.size() - 1) + " " + v.contains("verde"));
+    }
+}
+```
+:::
+
+## I metodi storici di Vector
+`Vector` è una **classe storica**: nei programmi più vecchi, e in molti libri, trovi i suoi metodi originali, con nomi diversi ma lo stesso effetto di quelli moderni:
 
 | Metodo storico | Equivalente moderno | Che cosa fa |
 |---|---|---|
@@ -125,25 +156,14 @@ public class Main {
 [5, 10, 99, 40, 50] elementAt(1)=10 capacità=6
 ```
 
-:::run
-Premi **▶ Prova nell'editor** sull'ultimo esempio e sostituisci `Vector` con `ArrayList` (anche nell'import). Togli `capacity()` e `firstElement()`/`lastElement()`, che ArrayList non ha: usa `get(0)` e `get(size() - 1)`.
-expect: blu rosso false
-
-```java solution
-import java.util.ArrayList;
-
-public class Main {
-    public static void main(String[] args) {
-        ArrayList<String> v = new ArrayList<>();
-        v.add("rosso");
-        v.add("verde");
-        v.add(0, "blu");
-        System.out.println(v + " size=" + v.size());
-        v.remove("verde");
-        System.out.println(v.get(0) + " " + v.get(v.size() - 1) + " " + v.contains("verde"));
-    }
-}
-```
+:::quiz
+? Quale riga moderna fa la stessa cosa di `v.insertElementAt(5, 0)`?
++ `v.add(0, 5);`
+- `v.add(5, 0);`
+  ! Così il valore è 0 e la posizione 5: nei metodi moderni la posizione viene prima.
+- `v.set(0, 5);`
+  ! `set` sostituisce l'elemento che c'è già, non ne inserisce uno nuovo.
+> Attenzione all'ordine: nei metodi storici prima il valore e poi la posizione, in quelli moderni il contrario.
 :::
 
 :::lessico

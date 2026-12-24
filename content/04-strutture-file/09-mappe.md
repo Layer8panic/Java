@@ -87,18 +87,18 @@ public class Main {
 Anche il valore può essere una collezione: `Map<String, List<String>>` raggruppa (per esempio classe → elenco studenti).
 
 :::run
-Premi **▶ Prova nell'editor** sull'ultimo esempio e conta le lettere della parola `mississippi`.
-expect: {i=4, m=1, p=2, s=4}
+Premi **▶ Prova nell'editor** e conta le **parole** al posto delle lettere. Il testo è `"il gatto e il cane e il topo"`: dividilo con `split(" ")` e usa una `Map<String, Integer>`.
+expect: {cane=1, e=2, gatto=1, il=3, topo=1}
 
 ```java solution
 import java.util.*;
 
 public class Main {
     public static void main(String[] args) {
-        String testo = "mississippi";
-        Map<Character, Integer> conta = new TreeMap<>();
-        for (char c : testo.toCharArray()) {
-            conta.merge(c, 1, Integer::sum);
+        String testo = "il gatto e il cane e il topo";
+        Map<String, Integer> conta = new TreeMap<>();
+        for (String parola : testo.split(" ")) {
+            conta.merge(parola, 1, Integer::sum);
         }
         System.out.println(conta);
     }
@@ -106,8 +106,7 @@ public class Main {
 ```
 :::
 
-
-## Come funziona una tabella hash: HashMap e Hashtable
+## Come funziona una tabella hash
 Perché `get` è così veloce anche con milioni di chiavi? `HashMap` è una **tabella hash**: un array di «cassetti» (*bucket*). Per sapere in quale cassetto mettere una chiave, Java calcola il suo **codice hash** con `hashCode()`, una **funzione hash**, e lo riduce alla dimensione dell'array. Per cercare la chiave si rifà lo stesso calcolo e si guarda subito nel cassetto giusto, senza scorrere tutto: in media O(1).
 
 ```text
@@ -120,7 +119,18 @@ Perché `get` è così veloce anche con milioni di chiavi? `HashMap` è una **ta
 
 Quando due chiavi finiscono nello stesso cassetto c'è una **collisione**: il cassetto tiene una piccola lista e si confronta con `equals`. Per questo le chiavi devono avere `equals` e `hashCode` coerenti (lezione sulla classe Object).
 
-La versione storica di `HashMap` si chiama **`Hashtable`**: stessi metodi (`put`, `get`, `containsKey`, `remove`), ma è sincronizzata (più lenta) e non accetta `null` né come chiave né come valore. La trovi nel codice vecchio, come `Vector`.
+:::quiz
+? Le chiavi `"Ada"` e `"Cleo"` finiscono nello stesso cassetto. Che cosa fa la mappa?
+- Sostituisce la prima con la seconda
+  ! Succede solo se le due chiavi sono uguali secondo `equals`.
++ Le tiene tutte e due e le distingue con `equals`
+- Lancia un'eccezione
+> Una collisione rallenta un po' la ricerca, ma non fa perdere niente.
+:::
+
+## Hashtable, la versione storica
+
+Nel codice vecchio, insieme a `Vector`, trovi **`Hashtable`**: stessi metodi di `HashMap` (`put`, `get`, `containsKey`, `remove`), ma è sincronizzata, quindi più lenta, e non accetta `null` né come chiave né come valore.
 
 ```java run
 import java.util.Hashtable;
@@ -150,6 +160,30 @@ public class Main {
 Hashtable non accetta null
 {Ada=333 9999999, Bob=347 2222222}
 ```
+
+:::run
+Premi **▶ Prova nell'editor** e ammoderna il programma: al posto di `Hashtable` usa `HashMap`. Prima di eseguire prova a prevedere quale riga cambia, visto che `HashMap` accetta i valori `null`.
+expect: {Ada=333 9999999, Bob=347 2222222, Cleo=null}
+
+```java solution
+import java.util.HashMap;
+import java.util.Map;
+import java.util.TreeMap;
+
+public class Main {
+    public static void main(String[] args) {
+        Map<String, String> rubrica = new HashMap<>();
+        rubrica.put("Ada", "333 1111111");
+        rubrica.put("Bob", "347 2222222");
+        rubrica.put("Ada", "333 9999999");
+        System.out.println(rubrica.get("Ada") + " " + rubrica.containsKey("Cleo") + " " + rubrica.size());
+        rubrica.put("Cleo", null);             // con HashMap è permesso
+        Map<String, String> ordinata = new TreeMap<>(rubrica);
+        System.out.println(ordinata);
+    }
+}
+```
+:::
 
 :::lessico
 - **Tabella hash** (hash table): una struttura che usa il codice hash della chiave per trovare subito il posto dove è memorizzato il valore.

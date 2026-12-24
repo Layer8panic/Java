@@ -14,10 +14,7 @@ Anna;4A;8.25
 Marco;4B;6.5
 ```
 
-Leggere un testo per ricostruire i dati che contiene si chiama **analisi del testo** (*parsing*); dividere una riga nei suoi pezzi è la **suddivisione in token**. Ci sono due strumenti.
-
-## StringTokenizer e split
-`StringTokenizer` (in `java.util`) è la classe storica: scorre i **token** di una stringa uno alla volta.
+Leggere un testo per ricostruire i dati che contiene si chiama **analisi del testo** (*parsing*); dividere una riga nei suoi pezzi è la **suddivisione in token**. Ci sono due strumenti: `StringTokenizer`, la classe storica di `java.util` che scorre i **token** uno alla volta, e `split`, che conosci già.
 
 ```java run
 import java.util.StringTokenizer;

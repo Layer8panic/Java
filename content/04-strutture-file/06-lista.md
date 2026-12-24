@@ -19,7 +19,21 @@ In un array gli elementi stanno uno accanto all'altro. In una **lista concatenat
 
 Vantaggi: inserire o togliere in testa costa sempre poco, non serve spostare niente e la lista cresce di un nodo alla volta. Svantaggio: per arrivare all'elemento *i* bisogna scorrere i nodi dall'inizio.
 
+Per togliere un nodo non si cancella niente: lo si «salta», collegando il nodo prima direttamente a quello dopo.
+
+:::quiz
+? Nel disegno vuoi togliere il 7. Quale riferimento devi cambiare?
+- Quello del 7, che deve puntare a `null`
+  ! Il 12 continuerebbe a puntare al 7, e il 30 si perderebbe.
+- La testa, che deve puntare al 30
+  ! Così perderesti anche il 12.
++ Quello del 12, che deve puntare al 30
+> Dopo la modifica nessuno punta più al 7: ci penserà il garbage collector.
+:::
+
 ## Una lista di interi
+In Java un nodo è una classe con due attributi: il dato e `next`, il riferimento al nodo successivo.
+
 ```java run
 class Nodo {
     int dato;
@@ -93,40 +107,8 @@ true false
 
 >! L'errore tipico è dimenticare il caso della lista vuota (`testa == null`): accedere a `testa.next` lancia `NullPointerException`.
 
-:::quiz
-? Per rimuovere il nodo dopo p, quale istruzione serve?
-- p = p.next;
-+ p.next = p.next.next;
-- p.next = null;
-> Si collega p direttamente al nodo dopo quello da togliere; p = p.next sposta solo il cursore, p.next = null taglierebbe tutto il resto della lista.
-:::
-
-## LinkedList nella libreria
-`java.util.LinkedList` è una lista doppiamente concatenata (ogni nodo conosce anche il precedente). Implementa sia `List` sia `Deque`, quindi si usa anche come pila o coda:
-
-```java run
-import java.util.LinkedList;
-
-public class Main {
-    public static void main(String[] args) {
-        LinkedList<String> l = new LinkedList<>();
-        l.add("b");
-        l.addFirst("a");
-        l.addLast("c");
-        System.out.println(l + " primo=" + l.getFirst() + " ultimo=" + l.getLast());
-        l.removeFirst();
-        System.out.println(l);
-    }
-}
-```
-
-```output
-[a, b, c] primo=a ultimo=c
-[b, c]
-```
-
 :::run
-Premi **▶ Prova nell'editor** sul primo esempio e aggiungi alla classe `Lista` il metodo `int somma()` che scorre i nodi; stampa la somma della lista finale.
+Premi **▶ Prova nell'editor** e aggiungi alla classe `Lista` il metodo `int somma()` che scorre i nodi; stampa la somma della lista finale.
 expect: 42
 
 ```java solution
@@ -185,6 +167,53 @@ public class Main {
         l.aggiungiInTesta(12);
         l.rimuovi(7);
         System.out.println(l.somma());
+    }
+}
+```
+:::
+
+## LinkedList nella libreria
+`java.util.LinkedList` è una lista doppiamente concatenata (ogni nodo conosce anche il precedente). Implementa sia `List` sia `Deque`, quindi si usa anche come pila o coda:
+
+```java run
+import java.util.LinkedList;
+
+public class Main {
+    public static void main(String[] args) {
+        LinkedList<String> l = new LinkedList<>();
+        l.add("b");
+        l.addFirst("a");
+        l.addLast("c");
+        System.out.println(l + " primo=" + l.getFirst() + " ultimo=" + l.getLast());
+        l.removeFirst();
+        System.out.println(l);
+    }
+}
+```
+
+```output
+[a, b, c] primo=a ultimo=c
+[b, c]
+```
+
+:::run
+Premi **▶ Prova nell'editor** e togli anche l'ultimo elemento, con il metodo gemello di `removeFirst`. Poi stampa la lista e, dopo uno spazio, quanti elementi ha.
+expect: [b] 1
+
+```java solution
+import java.util.LinkedList;
+
+public class Main {
+    public static void main(String[] args) {
+        LinkedList<String> l = new LinkedList<>();
+        l.add("b");
+        l.addFirst("a");
+        l.addLast("c");
+        System.out.println(l + " primo=" + l.getFirst() + " ultimo=" + l.getLast());
+        l.removeFirst();
+        System.out.println(l);
+        l.removeLast();
+        System.out.println(l + " " + l.size());
     }
 }
 ```

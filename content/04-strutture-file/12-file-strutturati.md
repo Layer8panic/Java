@@ -55,6 +55,15 @@ fine del file raggiunta
 
 > 4 byte per l'int più 4 × 8 per i double: 36. Leggere oltre la fine lancia `EOFException`.
 
+:::quiz
+? In un file binario scrivi un `int` e due `double`. Quanti byte occupa?
+- 12
++ 20
+- Dipende da quante cifre hanno i numeri
+  ! È così nei file di testo. In binario ogni tipo occupa sempre lo stesso spazio.
+> 4 per l'int più 8 per ognuno dei due double.
+:::
+
 ## Record a lunghezza fissa e accesso diretto
 Se ogni record ha **la stessa lunghezza**, il record numero *i* comincia al byte *i · lunghezza*. `RandomAccessFile` sposta il **puntatore del file** lì con `seek` e leggerlo direttamente, senza scorrere quelli prima: è l'**accesso diretto** (o casuale), contrapposto all'accesso **sequenziale**.
 
@@ -148,7 +157,7 @@ public class Main {
 >! Se una classe contenuta nell'oggetto non è `Serializable`, la scrittura lancia `NotSerializableException`. E se modifichi la classe dopo aver salvato, il file vecchio potrebbe non essere più leggibile: è il motivo di `serialVersionUID`.
 
 :::run
-Premi **▶ Prova nell'editor** sull'esempio della serializzazione e togli `implements Serializable` dalla classe: quale eccezione ottieni? Poi rimettilo e aggiungi un terzo contatto prima del salvataggio.
+Premi **▶ Prova nell'editor** e togli `implements Serializable` dalla classe: quale eccezione ottieni? Poi rimettilo e, prima del salvataggio, aggiungi alla rubrica anche `Cleo`.
 expect: Cleo
 
 ```java solution

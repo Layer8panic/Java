@@ -10,6 +10,14 @@ Una **coda** (*queue*) funziona come la fila alla cassa: si entra in fondo (**en
 
 Esempi: la coda di stampa, i messaggi da elaborare, i clienti in attesa di un operatore.
 
+:::quiz
+? In una coda entrano A, B, C; poi ne esce uno e entra D. Chi esce adesso?
+- A
++ B
+- D
+> FIFO: era già uscito A, ora tocca a B, il più vecchio rimasto.
+:::
+
 ## La coda circolare
 Con un array normale, togliere dalla testa costringerebbe a spostare tutti gli elementi. Il trucco è usare due indici, `testa` e `fine`, che avanzano e **ricominciano da 0** quando arrivano in fondo, grazie al resto della divisione `%`:
 
@@ -62,12 +70,48 @@ true true true false
 30 50 60 
 ```
 
-:::quiz
-? In una coda entrano A, B, C; poi ne esce uno e entra D. Chi esce adesso?
-- A
-+ B
-- D
-> FIFO: era già uscito A, ora tocca a B, il più vecchio rimasto.
+:::run
+Premi **▶ Prova nell'editor** e in fondo a `main` chiama `poll()` ancora una volta, quando la coda è vuota: mettilo in un `try`/`catch` che stampa il messaggio dell'eccezione.
+expect: coda vuota
+
+```java solution
+class CodaCircolare {
+    private final int[] dati;
+    private int testa = 0, size = 0;
+
+    CodaCircolare(int capacita) { dati = new int[capacita]; }
+
+    boolean offer(int x) {
+        if (size == dati.length) return false;
+        dati[(testa + size) % dati.length] = x;
+        size++;
+        return true;
+    }
+
+    int poll() {
+        if (size == 0) throw new IllegalStateException("coda vuota");
+        int x = dati[testa];
+        testa = (testa + 1) % dati.length;
+        size--;
+        return x;
+    }
+
+    boolean isEmpty() { return size == 0; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        CodaCircolare q = new CodaCircolare(3);
+        q.offer(10);
+        q.poll();
+        try {
+            q.poll();
+        } catch (IllegalStateException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+}
+```
 :::
 
 ## Queue nella libreria
@@ -108,44 +152,29 @@ null
 ```
 
 :::run
-Premi **▶ Prova nell'editor** sul primo esempio e prova a chiamare `poll()` sulla coda vuota dentro un try/catch, stampando il messaggio.
-expect: coda vuota
+Premi **▶ Prova nell'editor** e fai arrivare un cliente mentre lo sportello lavora: subito dopo aver servito `Ada`, metti in coda `Dan`. Sarà servito per ultimo.
+expect: Servo Dan, in attesa: 0
 
 ```java solution
-class CodaCircolare {
-    private final int[] dati;
-    private int testa = 0, size = 0;
-
-    CodaCircolare(int capacita) { dati = new int[capacita]; }
-
-    boolean offer(int x) {
-        if (size == dati.length) return false;
-        dati[(testa + size) % dati.length] = x;
-        size++;
-        return true;
-    }
-
-    int poll() {
-        if (size == 0) throw new IllegalStateException("coda vuota");
-        int x = dati[testa];
-        testa = (testa + 1) % dati.length;
-        size--;
-        return x;
-    }
-
-    boolean isEmpty() { return size == 0; }
-}
+import java.util.ArrayDeque;
+import java.util.Queue;
 
 public class Main {
     public static void main(String[] args) {
-        CodaCircolare q = new CodaCircolare(3);
-        q.offer(10);
-        q.poll();
-        try {
-            q.poll();
-        } catch (IllegalStateException e) {
-            System.out.println(e.getMessage());
+        Queue<String> sportello = new ArrayDeque<>();
+        sportello.offer("Ada");
+        sportello.offer("Bob");
+        sportello.offer("Cleo");
+        System.out.println("Prossimo: " + sportello.peek());
+
+        String servito;
+        while ((servito = sportello.poll()) != null) {
+            System.out.println("Servo " + servito + ", in attesa: " + sportello.size());
+            if (servito.equals("Ada")) {
+                sportello.offer("Dan");
+            }
         }
+        System.out.println(sportello.poll());
     }
 }
 ```

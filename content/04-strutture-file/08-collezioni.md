@@ -83,12 +83,38 @@ public class Main {
 [7, 8]
 ```
 
+In `removeIf`, `v -> v == 9` è un'**espressione lambda**: un metodo in miniatura, senza nome. Prima della freccia c'è il parametro, dopo c'è il risultato: «dato `v`, rispondi se vale 9».
+
+:::run
+Premi **▶ Prova nell'editor** e cambia la condizione dell'iteratore: deve togliere i voti **pari** al posto di quelli insufficienti.
+expect: [7, 9, 5, 3]
+
+```java solution
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        List<Integer> voti = new ArrayList<>(List.of(7, 4, 9, 5, 8, 3));
+
+        Iterator<Integer> it = voti.iterator();
+        while (it.hasNext()) {
+            int v = it.next();
+            if (v % 2 == 0) it.remove();
+        }
+        System.out.println(voti);
+
+        voti.removeIf(v -> v == 9);
+        System.out.println(voti);
+    }
+}
+```
+:::
+
 ## Ordinare oggetti: Comparable e Comparator
 Per ordinare oggetti tuoi, Java deve sapere come confrontarli. Due strade:
 
-- un **comparatore** (`Comparator`) esterno stabilisce un altro criterio, senza toccare la classe;
-- la classe implementa **`Comparable<T>`** con il metodo `compareTo`: è l'**ordinamento naturale** (negativo se `this` viene prima, 0 se uguali, positivo se dopo);
-- passi un **`Comparator`** a `sort`, per ordini diversi.
+- la classe implementa **`Comparable<T>`** e scrive `compareTo` (negativo se `this` viene prima, 0 se sono uguali, positivo se viene dopo): è il suo **ordinamento naturale**;
+- a `sort` si passa un **comparatore** (`Comparator`), un oggetto esterno che stabilisce un altro criterio senza toccare la classe.
 
 ```java run
 import java.util.*;
@@ -128,8 +154,10 @@ public class Main {
 [Anna(8.2), Marco(7.5), Luca(6.8)]
 ```
 
+`Comparator.comparingDouble` costruisce il comparatore: la lambda dice quale numero guardare, `reversed()` mette prima i più grandi.
+
 :::run
-Premi **▶ Prova nell'editor** sull'ultimo esempio e ordina gli studenti per media crescente (senza `reversed()`).
+Premi **▶ Prova nell'editor** e aggiungi in fondo un terzo ordinamento, per media **crescente**, stampando di nuovo la classe.
 expect: [Luca(6.8), Marco(7.5), Anna(8.2)]
 
 ```java solution
@@ -155,6 +183,12 @@ public class Main {
         classe.add(new Studente("Marco", 7.5));
         classe.add(new Studente("Anna", 8.2));
         classe.add(new Studente("Luca", 6.8));
+        Collections.sort(classe);
+        System.out.println(classe);
+
+        classe.sort(Comparator.comparingDouble((Studente s) -> s.media).reversed());
+        System.out.println(classe);
+
         classe.sort(Comparator.comparingDouble((Studente s) -> s.media));
         System.out.println(classe);
     }
@@ -166,6 +200,7 @@ public class Main {
 - **Collection framework** (Collection framework): l'insieme di interfacce e classi di Java per gestire gruppi di oggetti.
 - **Insieme** (set): una collezione che non ammette elementi duplicati.
 - **Iteratore** (iterator): l'oggetto che permette di scorrere una collezione un elemento alla volta, anche togliendo elementi.
+- **Espressione lambda** (lambda expression): un metodo senza nome scritto in forma breve, con i parametri prima della freccia e il risultato dopo.
 - **Ordinamento naturale** (natural ordering): l'ordine definito dalla classe stessa implementando Comparable.
 - **Comparatore** (comparator): un oggetto che stabilisce un criterio di ordinamento esterno alla classe.
 :::

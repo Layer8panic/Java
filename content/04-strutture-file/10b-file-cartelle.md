@@ -127,7 +127,7 @@ Impossibile cancellare: non-esiste.txt
 ```
 
 :::run
-Premi **▶ Prova nell'editor** sull'esempio del backup e, alla fine, sposta il backup in `backup/vecchio.bak` con `Files.move` e stampa se `backup/rubrica.bak` esiste ancora.
+Premi **▶ Prova nell'editor** e, alla fine, sposta il backup in `backup/vecchio.bak` con `Files.move` e stampa se `backup/rubrica.bak` esiste ancora.
 expect: esiste ancora? false
 
 ```java solution

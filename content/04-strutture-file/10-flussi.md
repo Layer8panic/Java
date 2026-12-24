@@ -8,7 +8,7 @@ minutes: 20
 ## Che cos'è un flusso
 In Java ogni scambio di dati con l'esterno passa da un **flusso** (*stream*): una sequenza di dati che scorre da una **sorgente** (tastiera, file, rete) verso il programma, oppure dal programma verso una **destinazione** (schermo, file). Il programma legge o scrive un pezzo alla volta, senza sapere che cosa c'è dall'altra parte.
 
-Le classi di `java.io` sono divise in due famiglie:
+Le classi di `java.io` sono divise in due famiglie: il **flusso di caratteri** per il testo e il **flusso di byte** per i dati binari, come le immagini:
 
 | | Input | Output | Unità |
 |---|---|---|---|
@@ -17,8 +17,17 @@ Le classi di `java.io` sono divise in due famiglie:
 
 `System.in` è un `InputStream`, `System.out` un `PrintStream`: li usi dal primo giorno.
 
+:::quiz
+? Devi copiare una foto da una cartella a un'altra. Quale famiglia di flussi usi?
+- `Reader` e `Writer`
+  ! Proverebbero a leggere i byte come se fossero lettere, e la foto si rovinerebbe.
++ `InputStream` e `OutputStream`
+- È uguale, un file è un file
+> Una foto è una sequenza di byte, non un testo: va copiata byte per byte, senza interpretarla.
+:::
+
 ## Flussi «a strati»
-Ci sono due famiglie: il **flusso di caratteri** per il testo (`Reader`, `Writer`) e il **flusso di byte** per i dati binari (`InputStream`, `OutputStream`). Le classi si **combinano**, secondo lo schema del **decoratore**: un flusso base si collega alla sorgente, altri flussi intorno aggiungono funzioni. È lo schema che hai già visto con `new BufferedReader(new InputStreamReader(System.in))`:
+Le classi si **combinano**, secondo lo schema del **decoratore**: un flusso base si collega alla sorgente, altri flussi intorno aggiungono funzioni. È lo schema che hai già visto con `new BufferedReader(new InputStreamReader(System.in))`:
 
 ```text
  file ──▶ FileReader ──▶ BufferedReader ──▶ programma
@@ -94,7 +103,7 @@ tabellina.txt esiste: true, byte: 54
 > I file creati qui stanno sul server di Compiler Explorer e spariscono dopo l'esecuzione. Sul tuo computer finiscono nella cartella da cui lanci il programma.
 
 :::run
-Premi **▶ Prova nell'editor** sull'esempio e, dopo la lettura, riapri il file in modalità append (`new FileWriter("tabellina.txt", true)`) per aggiungere `fine`. Poi stampa la nuova lunghezza.
+Premi **▶ Prova nell'editor** e, dopo la lettura, riapri il file in modalità append (`new FileWriter("tabellina.txt", true)`) per aggiungere `fine`. Poi stampa la nuova lunghezza.
 expect: byte: 59
 
 ```java solution

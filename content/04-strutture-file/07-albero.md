@@ -20,6 +20,14 @@ In un **albero binario di ricerca** (BST, *Binary Search Tree*) vale una regola:
 
 Cercare un valore è come il gioco «più alto o più basso»: a ogni nodo si scarta metà dell'albero. Con alberi bilanciati, in un milione di elementi bastano una ventina di confronti.
 
+:::quiz
+? Inserisci 10, 5, 15, 3 in un BST vuoto. Dove finisce il 3?
++ Figlio sinistro del 5
+- Figlio destro del 5
+- Figlio sinistro del 15
+> 3 < 10 va a sinistra, arriva al 5; 3 < 5 va ancora a sinistra, dove il posto è libero.
+:::
+
 ## Inserimento, ricerca e visite
 Gli alberi si trattano in modo naturale con la **ricorsione**. La **visita in ordine** (sinistra, nodo, destra) elenca i valori ordinati: un sottoalbero è a sua volta un albero.
 
@@ -96,14 +104,6 @@ altezza: 3
 ```
 
 > La visita **in ordine** di un BST restituisce sempre i valori ordinati: è un modo di ordinare (*tree sort*). Nella libreria, `TreeSet` e `TreeMap` sono alberi di ricerca bilanciati automaticamente.
-
-:::quiz
-? Inserisci 10, 5, 15, 3 in un BST vuoto. Dove finisce il 3?
-+ Figlio sinistro del 5
-- Figlio destro del 5
-- Figlio sinistro del 15
-> 3 < 10 va a sinistra, arriva al 5; 3 < 5 va ancora a sinistra, dove il posto è libero.
-:::
 
 :::run
 Premi **▶ Prova nell'editor** e aggiungi la visita **post-ordine** (sinistra, destra, nodo); stampala.

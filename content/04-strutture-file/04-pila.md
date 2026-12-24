@@ -10,6 +10,14 @@ Una **pila** (*stack*) è come una pila di piatti: si appoggia sopra (**push**) 
 
 Le pile sono ovunque: il tasto Annulla di un editor, il pulsante Indietro del browser, lo stack delle chiamate di metodo che hai visto nella lezione precedente.
 
+:::quiz
+? Fai push(1), push(2), pop(), push(3), pop(). Che cosa resta nella pila?
+- 3
+- 2
++ 1
+> push 1, push 2 → [1,2]; pop toglie 2; push 3 → [1,3]; pop toglie 3. Resta [1].
+:::
+
 ## Una pila generica
 Vogliamo una pila che funzioni con qualunque tipo: `Pila<Integer>`, `Pila<String>`… Si ottiene con i **generics**: `T` è un *parametro di tipo* che verrà sostituito dal tipo reale.
 
@@ -64,12 +72,42 @@ Errore: pila vuota
 
 > I generics funzionano solo con le classi, non con i tipi primitivi: si scrive `Pila<Integer>`, non `Pila<int>`. Java converte da solo `int` ↔ `Integer` (*autoboxing*).
 
-:::quiz
-? Fai push(1), push(2), pop(), push(3), pop(). Che cosa resta nella pila?
-- 3
-- 2
-+ 1
-> push 1, push 2 → [1,2]; pop toglie 2; push 3 → [1,3]; pop toglie 3. Resta [1].
+:::run
+Premi **▶ Prova nell'editor** e usa la tua `Pila<Integer>` per stampare al contrario i numeri da 1 a 5.
+expect: 5 4 3 2 1
+
+```java solution
+import java.util.ArrayList;
+import java.util.NoSuchElementException;
+
+class Pila<T> {
+    private final ArrayList<T> elementi = new ArrayList<>();
+
+    void push(T x) { elementi.add(x); }
+
+    T pop() {
+        if (isEmpty()) throw new NoSuchElementException("pila vuota");
+        return elementi.remove(elementi.size() - 1);
+    }
+
+    T peek() {
+        if (isEmpty()) throw new NoSuchElementException("pila vuota");
+        return elementi.get(elementi.size() - 1);
+    }
+
+    boolean isEmpty() { return elementi.isEmpty(); }
+    int size() { return elementi.size(); }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Pila<Integer> p = new Pila<>();
+        for (int i = 1; i <= 5; i++) p.push(i);
+        while (!p.isEmpty()) System.out.print(p.pop() + " ");
+        System.out.println();
+    }
+}
+```
 :::
 
 ## Un uso classico: le parentesi bilanciate
@@ -113,9 +151,18 @@ public class Main {
 a) → false
 ```
 
-> Nei programmi veri si usa `ArrayDeque` come pila (la vecchia classe `Stack` deriva da `Vector` ed è sconsigliata).
+:::quiz
+? Controlli la stringa `(]`. Quando arriva `]`, che cosa c'è in cima alla pila?
+- Niente, la pila è vuota
++ La parentesi `(`: non corrisponde, quindi il metodo restituisce false
+- La parentesi `]`
+  ! Sulla pila si mettono solo le parentesi aperte.
+> Una parentesi chiusa va sempre confrontata con l'ultima aperta, che è proprio quella in cima.
+:::
 
-Nel package `java.util` trovi comunque sia la classe **`Stack`** sia l'interfaccia **`Queue`** (la coda della prossima lezione). `Stack` ha i metodi della pila con i loro nomi classici:
+## Le pile già pronte
+
+Nel package `java.util` c'è la classe **`Stack`**, con i metodi della pila e i loro nomi classici. Deriva da `Vector`, quindi è storica anche lei: nei programmi nuovi si usa `ArrayDeque`, come hai visto con le parentesi.
 
 ```java run
 import java.util.Stack;
@@ -141,37 +188,21 @@ terzo secondo primo
 `search(x)` dice a che distanza dalla cima si trova x (1 = in cima), oppure -1.
 
 :::run
-Premi **▶ Prova nell'editor** sul primo esempio e usa la tua `Pila<Integer>` per stampare al contrario i numeri da 1 a 5.
-expect: 5 4 3 2 1
+Premi **▶ Prova nell'editor** e passa alla versione moderna: `Deque<String> pila = new ArrayDeque<>();` (con i due `import`). `push`, `pop` e `peek` restano uguali, `empty()` diventa `isEmpty()`, e `search` va tolto perché non c'è.
+expect: terzo false
 
 ```java solution
-import java.util.ArrayList;
-import java.util.NoSuchElementException;
-
-class Pila<T> {
-    private final ArrayList<T> elementi = new ArrayList<>();
-
-    void push(T x) { elementi.add(x); }
-
-    T pop() {
-        if (isEmpty()) throw new NoSuchElementException("pila vuota");
-        return elementi.remove(elementi.size() - 1);
-    }
-
-    T peek() {
-        if (isEmpty()) throw new NoSuchElementException("pila vuota");
-        return elementi.get(elementi.size() - 1);
-    }
-
-    boolean isEmpty() { return elementi.isEmpty(); }
-    int size() { return elementi.size(); }
-}
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 public class Main {
     public static void main(String[] args) {
-        Pila<Integer> p = new Pila<>();
-        for (int i = 1; i <= 5; i++) p.push(i);
-        while (!p.isEmpty()) System.out.print(p.pop() + " ");
+        Deque<String> pila = new ArrayDeque<>();
+        pila.push("primo");
+        pila.push("secondo");
+        pila.push("terzo");
+        System.out.println(pila.peek() + " " + pila.isEmpty());
+        while (!pila.isEmpty()) System.out.print(pila.pop() + " ");
         System.out.println();
     }
 }

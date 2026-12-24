@@ -13,6 +13,16 @@ Costruirai un'**agenda di impegni** che si salva su file e si ricarica: i dati s
 - si può aggiungere, cancellare, cercare per giorno, salvare in un file CSV e ricaricare;
 - ogni dato sbagliato (data impossibile, ora fuori scala, file rovinato) dà un messaggio chiaro e il programma continua.
 
+:::quiz
+? Nel file dell'agenda c'è una riga rovinata, senza l'ora. Che cosa deve fare il programma?
+- Fermarsi, perché il file non è più affidabile
++ Segnalare la riga e caricare tutte le altre
+- Mettere un'ora qualsiasi, per esempio 00:00
+  ! Un dato inventato è peggio di uno mancante: chi usa l'agenda non se ne accorge.
+> È il quarto requisito: un messaggio chiaro, e il programma continua.
+:::
+
+## Il modello
 Le classi:
 
 ```text
@@ -23,7 +33,6 @@ Impegno (record, Comparable)       Agenda                           Main
  + daCsv(riga) / toCsv()
 ```
 
-## Il modello
 `LocalDate.parse` e `LocalTime.parse` lanciano `DateTimeParseException` se il testo non è una data valida: la usiamo per riconoscere i dati sbagliati, trasformandola in un'eccezione nostra, più chiara.
 
 ```java run

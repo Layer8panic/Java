@@ -25,6 +25,14 @@ Throwable
         └── ClassCastException                           ┘
 ```
 
+:::quiz
+? Un metodo lancia un'eccezione e nessuno la cattura, nemmeno `main`. Che cosa succede?
+- Java la ignora e passa alla riga dopo
++ Il programma si ferma e stampa lo stack trace
+- Java riprova la stessa istruzione
+> L'eccezione risale tutte le chiamate. Se arriva oltre `main` senza trovare un `catch`, il programma finisce lì.
+:::
+
 ## Checked e unchecked
 - Le eccezioni **checked** o **eccezioni controllate** (come `IOException`) segnalano problemi esterni che il programma non può evitare: il disco pieno, un file mancante. Il compilatore **obbliga** a gestirle con `try`/`catch` oppure a dichiararle con `throws`.
 - Le eccezioni **unchecked** o **eccezioni non controllate** (le `RuntimeException`) di solito sono **errori nel codice**: invece di catturarle, conviene correggere il programma (controllare l'indice, il divisore, il `null`).
@@ -78,19 +86,8 @@ Non è un numero: For input string: "diciotto"
 Età: 42
 ```
 
-## Multi-catch e ordine dei catch
-Se due eccezioni si gestiscono allo stesso modo, si uniscono con `|` in una **cattura multipla**:
-
-```java
-catch (NumberFormatException | ArithmeticException e) {
-    System.out.println("Calcolo impossibile: " + e.getMessage());
-}
-```
-
->! I `catch` vengono provati dall'alto in basso: prima le eccezioni **più specifiche**, poi quelle generali. Un `catch (Exception e)` messo per primo «ruba» tutto e javac segnala che quelli dopo sono irraggiungibili.
-
 :::run
-Premi **▶ Prova nell'editor** sull'esempio e aggiungi ai dati la stringa `"-5"`. Poi fai in modo che `leggiEta` lanci `IllegalArgumentException("età negativa")` per i numeri negativi e catturala nel main.
+Premi **▶ Prova nell'editor** e aggiungi ai dati la stringa `"-5"`. Poi fai in modo che `leggiEta` lanci `IllegalArgumentException("età negativa")` per i numeri negativi e catturala nel main.
 expect: età negativa
 
 ```java solution
@@ -129,6 +126,43 @@ public class Main {
     }
 }
 ```
+:::
+
+## Multi-catch e ordine dei catch
+Se due eccezioni si gestiscono allo stesso modo, si uniscono con `|` in una **cattura multipla**:
+
+```java run
+public class Main {
+    static void calcola(String a, String b) {
+        try {
+            System.out.println(Integer.parseInt(a) / Integer.parseInt(b));
+        } catch (NumberFormatException | ArithmeticException e) {
+            System.out.println("Calcolo impossibile: " + e.getMessage());
+        }
+    }
+
+    public static void main(String[] args) {
+        calcola("10", "2");
+        calcola("10", "0");
+        calcola("dieci", "2");
+    }
+}
+```
+
+```output
+5
+Calcolo impossibile: / by zero
+Calcolo impossibile: For input string: "dieci"
+```
+
+>! I `catch` vengono provati dall'alto in basso: prima le eccezioni **più specifiche**, poi quelle generali.
+
+:::quiz
+? Dopo un `try` scrivi prima `catch (Exception e)` e poi `catch (NumberFormatException e)`. Che cosa succede?
+- Java sceglie comunque il catch più adatto
++ Non si compila: il primo cattura già tutto e il secondo è irraggiungibile
+- Vengono eseguiti tutti e due
+> `NumberFormatException` è una `Exception`, quindi si fermerebbe sempre al primo `catch`. Basta scambiarli.
 :::
 
 :::lessico

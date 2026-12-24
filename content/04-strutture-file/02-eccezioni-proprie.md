@@ -133,58 +133,33 @@ File non trovato
 > Funziona con qualunque classe che implementa l'interfaccia `AutoCloseable`. È il modo corretto di lavorare con i file: lo userai in tutto il modulo sui flussi.
 
 :::run
-Premi **▶ Prova nell'editor** sul primo esempio: aggiungi un prelievo di 20 dopo il versamento negativo. Riesce? Stampa il saldo finale.
-expect: Saldo: 0.0
+Premi **▶ Prova nell'editor**, scrivi nel file anche una terza riga, `bonjour`, e conta le righe mentre le leggi: alla fine del ciclo stampa `Righe: 3`.
+expect: Righe: 3
 
 ```java solution
-class SaldoInsufficienteException extends Exception {
-    private final double mancante;
-
-    SaldoInsufficienteException(double mancante) {
-        super(String.format("mancano %.2f euro", mancante));
-        this.mancante = mancante;
-    }
-
-    double getMancante() { return mancante; }
-}
-
-class Conto {
-    private double saldo;
-
-    void versa(double x) {
-        if (x <= 0) throw new IllegalArgumentException("importo non positivo: " + x);
-        saldo += x;
-    }
-
-    void preleva(double x) throws SaldoInsufficienteException {
-        if (x > saldo) throw new SaldoInsufficienteException(x - saldo);
-        saldo -= x;
-    }
-
-    double getSaldo() { return saldo; }
-}
+import java.io.*;
 
 public class Main {
     public static void main(String[] args) {
-        Conto c = new Conto();
-        c.versa(50);
-        try {
-            c.preleva(30);
-            c.preleva(45);
-        } catch (SaldoInsufficienteException e) {
-            System.out.println("Rifiutato: " + e.getMessage());
+        try (PrintWriter out = new PrintWriter(new FileWriter("saluti.txt"))) {
+            out.println("ciao");
+            out.println("hola");
+            out.println("bonjour");
+        } catch (IOException e) {
+            System.out.println("Scrittura fallita: " + e.getMessage());
         }
-        try {
-            c.versa(-3);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Errore: " + e.getMessage());
+
+        try (BufferedReader r = new BufferedReader(new FileReader("saluti.txt"))) {
+            String riga;
+            int righe = 0;
+            while ((riga = r.readLine()) != null) {
+                System.out.println("letto: " + riga);
+                righe++;
+            }
+            System.out.println("Righe: " + righe);
+        } catch (IOException e) {
+            System.out.println("Lettura fallita: " + e.getMessage());
         }
-        try {
-            c.preleva(20);
-        } catch (SaldoInsufficienteException e) {
-            System.out.println("Rifiutato: " + e.getMessage());
-        }
-        System.out.println("Saldo: " + c.getSaldo());
     }
 }
 ```
