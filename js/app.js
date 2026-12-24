@@ -597,6 +597,7 @@ async function runRemote(opts = {}) {
   const code = ta.value;
   P.stats.runs++; save();
   if (opts.stdin !== undefined) $('#stdin').value = opts.stdin;
+  if (opts.args !== undefined) $('#argsIn').value = opts.args;
   const stdin = $('#stdin').value;
   conClear(); if (isMobile()) setPane('out');
   marks = {}; renderEditor();
@@ -955,7 +956,7 @@ $('#tBody').addEventListener('click', e => {
   if (a === 'restart') return openLesson(CUR.li, { restart: true });
   if (a === 'nextL') return gotoLesson(CUR.li + 1);
   if (a === 'cert') return showCert();
-  if (a === 'try') { setCode(b.closest('.snip').querySelector('pre').textContent + '\n'); marks = {}; renderEditor(); runProgram({ stdin: b.dataset.in || '' }); return; }
+  if (a === 'try') { setCode(b.closest('.snip').querySelector('pre').textContent + '\n'); marks = {}; renderEditor(); runProgram({ stdin: b.dataset.in || '', args: '' }); return; }
   if (a === 'nextC') return openNextCourse();
 });
 function exDone() {
@@ -1079,7 +1080,7 @@ function solveStep() {
   let code = typeof it.sol === 'function' ? it.sol(ta.value) : it.sol;
   if (code !== undefined && code !== null) { setCode(code); marks = {}; renderEditor(); }
   if (it.type === 'run' && it.trace) { traceStart({ play: true, speed: 350, auto: it.inputs || [] }); return; }
-  if (it.type === 'run') { runProgram(isRemote() ? { stdin: it.stdin || '' } : { auto: it.inputs || [] }); return; }
+  if (it.type === 'run') { runProgram(isRemote() ? { stdin: it.stdin || '', args: it.args || '' } : { auto: it.inputs || [] }); return; }
   if (it.type === 'sfida') { setTimeout(verifySfida, 100); return; }
   setTimeout(() => tutorCheck(false), 50);
 }

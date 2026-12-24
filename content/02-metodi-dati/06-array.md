@@ -49,8 +49,6 @@ String[] nomi = new String[3];          // 3 elementi, tutti null
 :::
 
 ## Scorrere un array
-Attenzione agli estremi: l'ultimo elemento ha indice `length - 1`, e chiedere una posizione che non esiste ferma il programma con un errore di **indice fuori dai limiti**.
-
 Il bello degli array è che si scorrono con un ciclo. Due modi: il `for` con l'indice e il **ciclo for-each**, che prende un elemento alla volta senza indice.
 
 ```java run
@@ -81,10 +79,10 @@ Voto 4: 8
 Media: 7.5
 ```
 
->! L'errore più comune: `i <= voti.length`. All'ultimo giro `i` vale 4 e `voti[4]` non esiste: il programma si ferma con `ArrayIndexOutOfBoundsException`. La condizione corretta è `i < voti.length`.
+>! L'errore più comune: `i <= voti.length`. All'ultimo giro `i` vale 4 e `voti[4]` non esiste: il programma si ferma con l'errore di **indice fuori dai limiti**, `ArrayIndexOutOfBoundsException`. La condizione corretta è `i < voti.length`.
 
 :::run
-Premi **▶ Prova nell'editor** sul secondo esempio e cambia la condizione del primo ciclo in `i <= voti.length`. Esegui e leggi l'eccezione, un **indice fuori dai limiti**: l'app ti indica la riga e l'indice sbagliato. Poi rimetti `<` ed esegui di nuovo.
+Premi **▶ Prova nell'editor**, cambia la condizione del primo ciclo in `i <= voti.length` ed esegui: l'app ti dice la riga e l'indice sbagliato. Poi rimetti `<` e riesegui.
 expect: Media: 7.5
 :::
 
@@ -122,7 +120,7 @@ public class Main {
 2 4 6
 ```
 
-> Immagina l'array come una casa e la variabile come il suo indirizzo: il metodo riceve una copia dell'indirizzo, ma entra nella stessa casa. Lo approfondirai nel Corso 4.
+> Immagina l'array come una casa e la variabile come il suo indirizzo: il metodo riceve una copia dell'indirizzo, ma entra nella stessa casa. È il **riferimento**, che approfondirai nel Corso 3.
 
 :::quiz
 ? Dopo `azzera(x)`, perché `x[0]` vale 0 se Java passa tutto per valore?

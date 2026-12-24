@@ -21,6 +21,14 @@ Questa è la **specifica**, cioè la descrizione precisa di che cosa deve fare i
 
 Si parte dal problema intero e lo si divide in pezzi sempre più piccoli (la **progettazione dall'alto**): lo divideremo in **metodi**. Ogni metodo si prova da solo, con dati scelti apposta: è il **collaudo**, fatto soprattutto sui **casi limite** come uno studente con un solo voto o una media esattamente 6. È così che si lavora nei progetti veri.
 
+:::quiz
+? Hai scritto il programma e vuoi collaudarlo. Quale prova è un caso limite?
+- Tre studenti con voti 7, 8 e 9
++ La riga `FINE` subito, senza nessuno studente
+- Uno studente con dieci voti diversi
+> Con zero studenti non c'è né un migliore né una media: se non ci hai pensato, il programma si ferma o divide per zero.
+:::
+
 ## I mattoni
 Prima i metodi che lavorano su un singolo dato:
 
@@ -59,7 +67,7 @@ public class Main {
 7.00 promosso
 ```
 
-> `condizione ? a : b` è l'**operatore ternario**: vale `a` se la condizione è vera, altrimenti `b`. È un `if … else` compatto che produce un valore.
+> `esito` usa l'operatore ternario: con una media di almeno 6 vale `"promosso"`, altrimenti `"da recuperare"`.
 
 :::quiz
 ? Perché `leggiVoti` usa `trim()` su ogni pezzo?
@@ -69,11 +77,10 @@ public class Main {
 > parseInt accetta solo cifre: con uno spazio lancia NumberFormatException.
 :::
 
-## Mettere tutto insieme
-In `main` si leggono le righe, si separano nome e voti con `split(";")` e si conservano nomi e medie in due `ArrayList` parallele (stesso indice = stesso studente). Nel Corso 3 imparerai un modo più elegante: una classe `Studente` con nome e voti insieme.
+Poi si mettono insieme: `main` legge le righe, separa nome e voti con `split(";")` e conserva nomi e medie in due `ArrayList` parallele (stesso indice, stesso studente). Nel Corso 3 imparerai un modo più elegante: una classe `Studente` con nome e voti insieme.
 
 :::run
-Prima di affrontare la sfida, premi **▶ Prova nell'editor** sull'esempio e prova `leggiVoti("10,9,10,8")`: la media deve essere 9.25.
+Prima della sfida, premi **▶ Prova nell'editor** e collauda i tre metodi con `leggiVoti("10,9,10,8")`: la media deve essere 9.25.
 expect: 9.25 promosso
 
 ```java solution

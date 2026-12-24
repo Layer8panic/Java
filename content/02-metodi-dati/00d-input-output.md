@@ -86,30 +86,40 @@ Ricorda anche la trappola già vista: dopo `nextInt` il ritorno a capo resta nel
 ## BufferedReader e Console
 Lo Scanner non è l'unico modo di leggere. Il **lettore bufferizzato**, la classe `BufferedReader`, legge una riga intera alla volta con `readLine()`, è più veloce con tanti dati ed è quello che userai per leggere i file nel Corso 4. Restituisce sempre testo, da convertire tu; alla **fine dell'input** restituisce `null`.
 
-```java
-BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-String riga = br.readLine();          // può lanciare IOException
-int n = Integer.parseInt(riga.trim());
+```java run stdin="3\n4"
+import java.io.*;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        int a = Integer.parseInt(br.readLine().trim());   // readLine dà sempre testo
+        int b = Integer.parseInt(br.readLine().trim());
+        System.out.println("Somma: " + (a + b));
+    }
+}
+```
+
+```output
+Somma: 7
 ```
 
 La classe **Console** serve ai programmi a riga di comando: `System.console().readLine("Nome: ")` scrive la domanda e legge la risposta, e `readPassword` legge una password senza mostrarla sullo schermo. Funziona solo in un vero terminale: dentro un IDE o qui online `System.console()` restituisce `null`, quindi va sempre controllato.
 
 :::run
-Premi **▶ Prova nell'editor** con l'input `3` e `4` (scritti nel riquadro, uno per riga): il programma legge due righe con BufferedReader e stampa la somma.
-input: 3\n4
-expect: Somma: 7
+Premi **▶ Prova nell'editor**, poi fai leggere al programma un terzo numero: con 3, 4 e 5 nel riquadro dell'input deve stampare `Somma: 12`.
+input: 3\n4\n5
+expect: Somma: 12
 
 ```java solution
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
+import java.io.*;
 
 public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         int a = Integer.parseInt(br.readLine().trim());
         int b = Integer.parseInt(br.readLine().trim());
-        System.out.println("Somma: " + (a + b));
+        int c = Integer.parseInt(br.readLine().trim());
+        System.out.println("Somma: " + (a + b + c));
     }
 }
 ```

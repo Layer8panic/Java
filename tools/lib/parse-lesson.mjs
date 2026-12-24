@@ -243,15 +243,19 @@ export function parseLesson(src, file) {
         const m = l.match(/^expect:\s*(.*)$/); if (m) { st.expect = m[1].replace(/\\n/g, '\n'); continue; }
         // «input: 150\n40» → input usato da «Fallo per me» e dai test per la soluzione del passo
         const si = l.match(/^input:\s*(.*)$/); if (si) { st.stdin = si[1].replace(/\\n/g, '\n'); continue; }
+        // «args: uno "due tre"» → argomenti da riga di comando usati da «Fallo per me» e dai test
+        const ar = l.match(/^args:\s*(.*)$/); if (ar) { st.args = ar[1]; continue; }
         // «compila: testo» → passo per programmi grafici: basta che compili (online non c'è schermo) e che il codice contenga il testo
         const g = l.match(/^compila:\s*(.*)$/); if (g) { st.gui = true; if (g[1].trim()) st.has = g[1].trim(); continue; }
         txt.push(l);
       }
       st.do = blocks(txt);
-      if (own) { st.sol = own; L.runs = L.runs || []; L.runs.push({ code: own, expect: st.expect, gui: st.gui, has: st.has, stdin: st.stdin }); }
+      if (!own && st.args && partEx.length) own = partEx[partEx.length - 1].code;
+      if (own) { st.sol = own; L.runs = L.runs || []; L.runs.push({ code: own, expect: st.expect, gui: st.gui, has: st.has, stdin: st.stdin, args: st.args }); }
       // «Fallo per me» di un passo «esegui»: carica l'esempio della sezione che produce l'output atteso
       const src = [...partEx].reverse().find(e => st.expect === undefined || (e.out !== undefined && e.out.includes(st.expect))) || partEx[partEx.length - 1];
       if (src && !own) { st.sol = src.code; if (src.stdin) st.stdin = src.stdin; }
+      if (/Prova nell'editor/.test(txt.join(' ')) && !partEx.length) bad(`${where}: il passo dice di premere «Prova nell'editor» ma in questa sezione non c'è un esempio da provare`);
       if (!own && !st.gui && (!src || (st.expect !== undefined && !(src.out !== undefined && src.out.includes(st.expect))))) bad(`${where}: con «Fallo per me» questo passo «esegui» non si può completare (nessun esempio della sezione stampa «${st.expect}»)`);
       part.steps.push(st);
     } else if (t.type === 'sfida') { L.sfida = parseSfida(t.lines, `${file} › sfida`); }

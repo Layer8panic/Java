@@ -40,7 +40,7 @@ fuori: 5
 :::
 
 ## Come si «restituisce» una modifica
-Un metodo che cambia qualcosa fuori da sé, oltre a restituire un risultato, produce un **effetto collaterale**: con i tipi primitivi non può farlo. Se vuoi che il chiamante riceva il nuovo valore, il modo giusto in Java è **restituirlo** e assegnarlo:
+Un metodo può cambiare qualcosa fuori da sé, per esempio stampare sullo schermo: è un **effetto collaterale**. Le variabili di chi lo chiama però non le può toccare. Se vuoi che il chiamante riceva il nuovo valore, devi **restituirlo** e assegnarlo:
 
 ```java run
 public class Main {
@@ -60,7 +60,7 @@ public class Main {
 10
 ```
 
->! In C++ esistono i parametri «per riferimento» (`int&`) che modificano la variabile originale. In Java **non esistono**: tutto passa per valore. Quando un metodo deve produrre più risultati si usano altri strumenti, come gli array (lezione 6) o gli oggetti (Corso 3).
+>! In C++ esistono i parametri «per riferimento» (`int&`) che modificano la variabile originale. In Java **non esistono**: tutto passa per valore. Quando un metodo deve produrre più risultati si usano altri strumenti, come gli array, che vedrai tra poco, o gli oggetti del Corso 3.
 
 :::run
 Premi **▶ Prova nell'editor**, cambia la riga `n = raddoppia(n);` in `raddoppia(n);` ed esegui: stampa 5, perché il risultato è stato buttato via. Poi rimetti l'assegnazione e riesegui.
@@ -68,7 +68,7 @@ expect: 10
 :::
 
 ## Le String non cambiano mai
-Una `String` passata a un metodo è anch'essa una copia (di un riferimento, lo capirai nel Corso 4), ma c'è di più: le `String` in Java sono **immutabili**: ogni String è un **oggetto immutabile**. Nessun metodo può modificarne le lettere. `toUpperCase()` non cambia il testo: ne crea uno **nuovo**.
+Anche una `String` arriva al metodo come copia (di un riferimento: lo capirai nel Corso 3). Ma c'è di più: in Java una `String` è un **oggetto immutabile**, e nessun metodo può modificarne le lettere. `toUpperCase()` non cambia il testo: ne crea uno **nuovo**.
 
 ```java run
 public class Main {

@@ -51,6 +51,15 @@ Lo stesso algoritmo lavora poco o tanto a seconda dei dati. Per questo si distin
 
 Di solito conta il **caso peggiore**, perché è una garanzia: l'algoritmo non farà mai di più.
 
+:::quiz
+? Cerchi un cognome che non c'è in una rubrica di 5000 nomi, con la ricerca sequenziale. Quanti confronti fai?
+- 1
+- circa 2500
+  ! È il caso medio, quando il nome c'è e sta a metà.
++ 5000
+> Per essere sicuri che non ci sia bisogna guardarli tutti: è il caso peggiore.
+:::
+
 :::lessico
 - **Complessità computazionale** (computational complexity): la misura delle risorse (tempo o memoria) usate da un algoritmo al crescere della dimensione dei dati.
 - **Dimensione del problema** (input size): la quantità di dati da elaborare, indicata con *n*.
@@ -59,7 +68,7 @@ Di solito conta il **caso peggiore**, perché è una garanzia: l'algoritmo non f
 :::
 
 ## La notazione O grande
-Non interessa il numero esatto di operazioni, ma **come cresce** con *n*. Se raddoppiando i dati raddoppia il lavoro, la **complessità lineare**; se quadruplica, è **complessità quadratica**. Si scrive con la notazione **O grande**: O(*n*) vuol dire «cresce al massimo come *n*». Le classi più comuni:
+Non interessa il numero esatto di operazioni, ma **come cresce** con *n*. Se raddoppiando i dati raddoppia anche il lavoro, è **complessità lineare**; se il lavoro quadruplica, è **complessità quadratica**. Si scrive con la notazione **O grande**: O(*n*) vuol dire «cresce al massimo come *n*». Le classi più comuni:
 
 | Classe | Nome | Esempio | n = 1000 |
 |---|---|---|---|
@@ -124,7 +133,7 @@ Anche per calcoli semplici l'algoritmo conta: a parità di risultato, è più ef
 
 *p(x) = ((a·x + b)·x + c)·x + d*
 
-e usa solo 3 moltiplicazioni invece di 6. Su polinomi di grado *n* la differenza è O(*n*) contro O(*n*²) moltiplicazioni.
+e usa solo 3 moltiplicazioni invece di 10 (le conta il programma qui sotto). Su polinomi di grado *n* la differenza è O(*n*) contro O(*n*²) moltiplicazioni.
 
 ```java run
 public class Main {
@@ -163,7 +172,7 @@ Horner:  85.0 con 3 moltiplicazioni
 ```
 
 :::run
-Premi **▶ Prova nell'editor** sull'esempio del polinomio e calcolalo per x = 10: devono uscire 1705.0 con entrambi i metodi.
+Premi **▶ Prova nell'editor** e calcola il polinomio per x = 10: i due metodi devono dare lo stesso risultato, 1705.0, con un numero diverso di moltiplicazioni.
 expect: Horner:  1705.0 con 3 moltiplicazioni
 
 ```java solution

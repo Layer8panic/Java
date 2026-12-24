@@ -112,7 +112,7 @@ public class Main {
 ```
 
 :::run
-Premi **▶ Prova nell'editor** sull'ultimo esempio, cambia i numeri in `massimo3(12, 3, 8)` ed esegui.
+Premi **▶ Prova nell'editor** e aggiungi un metodo `massimo4` con quattro parametri, che usi `massimo3` e `massimo`. In `main` stampa `massimo4(4, 9, 7, 12)`.
 expect: 12
 
 ```java solution
@@ -128,8 +128,12 @@ public class Main {
         return massimo(massimo(a, b), c);
     }
 
+    static int massimo4(int a, int b, int c, int d) {
+        return massimo(massimo3(a, b, c), d);
+    }
+
     public static void main(String[] args) {
-        System.out.println(massimo3(12, 3, 8));
+        System.out.println(massimo4(4, 9, 7, 12));
     }
 }
 ```

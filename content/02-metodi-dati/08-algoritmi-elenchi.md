@@ -104,7 +104,7 @@ Zoe Ada
 - `List.of(…)` crea una lista **immutabile**: per poterla modificare la si copia in un `new ArrayList<>(…)`.
 
 :::run
-Premi **▶ Prova nell'editor** sul secondo esempio e aggiungi in fondo `System.out.println(v);`. Esegui: vedrai un testo strano tipo `[I@…` (tipo e codice dell'oggetto). Ecco perché si usa `Arrays.toString`.
+Premi **▶ Prova nell'editor**, aggiungi in fondo `System.out.println(v);` ed esegui: compare un testo strano come `[I@…`, cioè il tipo e un codice dell'oggetto. Ecco perché si usa `Arrays.toString`.
 expect: [Zoe, Luca, Ada]
 :::
 
@@ -139,7 +139,36 @@ public class Main {
 [1, 2, 4, 5, 8]
 ```
 
-> Il bubble sort è lento sugli elenchi grandi (fa circa n² confronti). `Arrays.sort` usa algoritmi molto più efficienti: li vedrai nel Corso 5, insieme a come si misura la velocità di un algoritmo.
+> Il bubble sort è lento sugli elenchi grandi (fa circa n² confronti). `Arrays.sort` usa algoritmi molto più efficienti: nella prossima lezione vedrai come si misura la differenza.
+
+:::run
+Premi **▶ Prova nell'editor** e cambia un solo simbolo in `bubbleSort` perché l'ordine diventi **decrescente**.
+expect: [8, 5, 4, 2, 1]
+
+```java solution
+import java.util.Arrays;
+
+public class Main {
+    static void bubbleSort(int[] a) {
+        for (int giro = 0; giro < a.length - 1; giro++) {
+            for (int i = 0; i < a.length - 1 - giro; i++) {
+                if (a[i] < a[i + 1]) {
+                    int t = a[i];
+                    a[i] = a[i + 1];
+                    a[i + 1] = t;
+                }
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        int[] v = {5, 1, 4, 2, 8};
+        bubbleSort(v);
+        System.out.println(Arrays.toString(v));
+    }
+}
+```
+:::
 
 :::lessico
 - **Algoritmo** (algorithm): una sequenza finita di passi precisi che risolve un problema.

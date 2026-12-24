@@ -57,7 +57,7 @@ Il primo: pane
 :::
 
 ## Numeri in un ArrayList: le classi wrapper
-Tra `< >` non si può scrivere un tipo primitivo come `int`: servono le classi «involucro», le **classi wrapper**: `Integer`, `Double`, `Character`, `Boolean`. Java converte da solo tra `int` e `Integer` (si chiama *autoboxing*), quindi in pratica le usi quasi come numeri normali:
+Tra `< >` non si può scrivere un tipo primitivo come `int`: servono le classi «involucro», le **classi wrapper**: `Integer`, `Double`, `Character`, `Boolean`. Java converte da solo tra `int` e `Integer` (è l'**autoboxing**), quindi in pratica le usi quasi come numeri normali:
 
 ```java run
 import java.util.ArrayList;
@@ -88,25 +88,26 @@ public class Main {
 >! Con `ArrayList<Integer>`, `remove(0)` toglie la **posizione** 0, non il valore 0. Per togliere un valore si scrive `remove(Integer.valueOf(9))`.
 
 :::run
-Premi **▶ Prova nell'editor** sul primo esempio e aggiungi `spesa.add("caffè");` prima dell'ultima stampa. Esegui.
-expect: [pane integrale, uova, caffè]
+Premi **▶ Prova nell'editor** e fai in modo che alla fine resti `[1, 4, 16]`: al posto di `numeri.remove(0);` togli il **valore** 25. Prima di eseguire, prova a prevedere che cosa succederebbe con `numeri.remove(25)`.
+expect: [1, 4, 16]
 
 ```java solution
 import java.util.ArrayList;
 
 public class Main {
     public static void main(String[] args) {
-        ArrayList<String> spesa = new ArrayList<>();
-        spesa.add("pane");
-        spesa.add("latte");
-        spesa.add("uova");
-        System.out.println(spesa);
-        System.out.println("Elementi: " + spesa.size());
-        System.out.println("Il primo: " + spesa.get(0));
-        spesa.remove("latte");
-        spesa.set(0, "pane integrale");
-        spesa.add("caffè");
-        System.out.println(spesa);
+        ArrayList<Integer> numeri = new ArrayList<>();
+        for (int i = 1; i <= 5; i++) {
+            numeri.add(i * i);
+        }
+        int somma = 0;
+        for (int x : numeri) {
+            somma += x;
+        }
+        System.out.println(numeri + " somma " + somma);
+        numeri.remove(Integer.valueOf(9));    // toglie il valore 9
+        numeri.remove(Integer.valueOf(25));   // toglie il valore 25 (remove(25) cercherebbe la posizione 25!)
+        System.out.println(numeri);
     }
 }
 ```
@@ -116,7 +117,16 @@ public class Main {
 - **array** quando la lunghezza è nota e fissa (i 12 mesi, una scacchiera 8×8) o per i tipi primitivi in programmi che devono essere velocissimi;
 - **ArrayList** in quasi tutti gli altri casi: è il contenitore più usato in Java.
 
-> `ArrayList` fa parte delle **Collezioni** di Java, insieme a `HashMap`, `HashSet` e altre: le studierai a fondo nel Corso 5. Più avanti scriverai spesso `List<String> nomi = new ArrayList<>();`, usando il tipo più generale `List` a sinistra.
+> `ArrayList` fa parte delle **Collezioni** di Java, insieme a `HashMap`, `HashSet` e altre: le studierai a fondo nel Corso 4. Più avanti scriverai spesso `List<String> nomi = new ArrayList<>();`, usando il tipo più generale `List` a sinistra.
+
+:::quiz
+? Devi salvare i messaggi di una chat, man mano che arrivano. Che cosa usi?
+- Un array da 100 posti
+  ! Al messaggio 101 il programma si ferma, e con pochi messaggi sprechi spazio.
++ Un ArrayList
+- Una variabile per messaggio
+> Non sai quanti messaggi arriveranno: serve un elenco che cresce.
+:::
 
 :::lessico
 - **Lista dinamica** (dynamic list): una sequenza di elementi che cresce e si riduce durante l'esecuzione, come ArrayList.

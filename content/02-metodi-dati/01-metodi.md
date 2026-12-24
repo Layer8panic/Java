@@ -69,7 +69,7 @@ Buongiorno!
 >! Un metodo scritto **dentro** un altro metodo non è permesso: javac risponde con «illegal start of expression». Di solito succede quando manca la `}` che chiude `main`.
 
 :::run
-Prova: premi **▶ Prova nell'editor** sul secondo esempio, poi cambia il nome della chiamata in `Saluta();` (con la S maiuscola) e premi **▶ Esegui**. Leggi l'errore «cannot find symbol», rimetti la s minuscola ed esegui di nuovo finché vedi «Buongiorno!».
+Premi **▶ Prova nell'editor**, cambia una chiamata in `Saluta();` (con la S maiuscola) ed esegui: javac risponde «cannot find symbol», cioè non conosce quel nome. Rimetti la s minuscola e riesegui.
 expect: Buongiorno!
 :::
 

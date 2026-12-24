@@ -6,7 +6,7 @@ minutes: 20
 ---
 
 ## Un testo è una fila di caratteri
-Una **stringa**, in Java `String`, è una sequenza di caratteri, ognuno con la sua **posizione** (da 0, come negli array). I metodi più usati (un pezzo di testo preso con `substring` si chiama **sottostringa**):
+Una **stringa**, in Java `String`, è una sequenza di caratteri, ognuno con la sua **posizione** (da 0, come negli array). Un pezzo di testo, preso con `substring`, si chiama **sottostringa**. Ecco i metodi più usati:
 
 ```java run
 public class Main {
@@ -48,7 +48,7 @@ true true false
 :::
 
 ## Confrontare i testi
-Te lo ricordi dal Corso 1: i testi si confrontano con `equals`, mai con `==`. `equals` controlla l'**uguaglianza di contenuto**, cioè lettera per lettera. Ci sono altre varianti utili:
+Lo sai dal Corso 1: i testi si confrontano con `equals`, mai con `==`, perché `equals` controlla l'**uguaglianza di contenuto**, lettera per lettera. Ci sono altre varianti utili:
 
 ```java run
 public class Main {
@@ -73,18 +73,26 @@ true true
 
 `compareTo` fa un **confronto lessicografico**, cioè in ordine alfabetico: restituisce un numero **negativo** se il primo testo viene prima in ordine alfabetico, **zero** se sono uguali, **positivo** se viene dopo. Attenzione: l'ordine è quello dei codici dei caratteri, e le maiuscole vengono tutte prima delle minuscole.
 
+:::quiz
+? Ordini un elenco con `compareTo`. Chi viene prima tra `"Zara"` e `"anna"`?
+- `anna`, perché la A viene prima della Z
+  ! Vale solo se le iniziali sono tutte maiuscole o tutte minuscole.
++ `Zara`, perché le maiuscole hanno codici più bassi
+- Dipende dalla lunghezza
+> Per un vero ordine alfabetico si usa `compareToIgnoreCase`.
+:::
+
 ## Spezzare e unire
 `split` divide un testo in un **array** di pezzi, usando un **separatore**; `String.join` fa il contrario:
 
 ```java run
 public class Main {
     public static void main(String[] args) {
-        String riga = "Ada;Lovelace;1815";
+        String riga = "quaderno;2.50;4";
         String[] campi = riga.split(";");
+        double totale = Double.parseDouble(campi[1]) * Integer.parseInt(campi[2]);
         System.out.println(campi.length + " campi");
-        System.out.println("Nome: " + campi[0]);
-        int anno = Integer.parseInt(campi[2]);
-        System.out.println("Età nel 1852: " + (1852 - anno));
+        System.out.println(campi[0] + ": " + totale + " euro");
 
         String frase = "il   gatto  dorme";
         String[] parole = frase.trim().split("\\s+");   // uno o più spazi
@@ -96,8 +104,7 @@ public class Main {
 
 ```output
 3 campi
-Nome: Ada
-Età nel 1852: 37
+quaderno: 10.0 euro
 3 parole
 il-gatto-dorme
 ```
@@ -105,18 +112,17 @@ il-gatto-dorme
 >! L'argomento di `split` è un'**espressione regolare**: `"\\s+"` vuol dire «uno o più spazi». Alcuni caratteri come `.` e `|` hanno un significato speciale: per spezzare sul punto si scrive `split("\\.")`.
 
 :::run
-Premi **▶ Prova nell'editor** sull'ultimo esempio e cambia la riga in `"Grace;Hopper;1906"`. Esegui.
-expect: Età nel 1852: -54
+Premi **▶ Prova nell'editor**. Ora la riga arriva da un altro programma e usa la virgola come separatore: cambiala in `"penna,1.50,6"` e correggi `split` perché il totale sia ancora giusto.
+expect: penna: 9.0 euro
 
 ```java solution
 public class Main {
     public static void main(String[] args) {
-        String riga = "Grace;Hopper;1906";
-        String[] campi = riga.split(";");
+        String riga = "penna,1.50,6";
+        String[] campi = riga.split(",");
+        double totale = Double.parseDouble(campi[1]) * Integer.parseInt(campi[2]);
         System.out.println(campi.length + " campi");
-        System.out.println("Nome: " + campi[0]);
-        int anno = Integer.parseInt(campi[2]);
-        System.out.println("Età nel 1852: " + (1852 - anno));
+        System.out.println(campi[0] + ": " + totale + " euro");
 
         String frase = "il   gatto  dorme";
         String[] parole = frase.trim().split("\\s+");

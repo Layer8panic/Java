@@ -88,7 +88,7 @@ Saluti fatti: 2
 :::
 
 :::run
-Premi **▶ Prova nell'editor** sul secondo esempio e aggiungi in `main` una terza chiamata `saluta("Grace");` prima della stampa finale. Esegui.
+Premi **▶ Prova nell'editor** e aggiungi in `main` una terza chiamata, `saluta("Grace");`, prima della stampa finale. Il contatore se ne accorge da solo.
 expect: Saluti fatti: 3
 
 ```java solution

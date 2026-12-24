@@ -78,9 +78,9 @@ async function ktRun(k, n) {
 }
 const builds = new Map();
 // inputs: se c'è, il sorgente è quello che prova tutti gli input in un colpo solo (null se il programma non lo permette)
-async function build(code, inputs) {
+async function build(code, inputs, args = []) {
   const cls = (R.mainClassAt(R.prepare(code)) || { name: 'Main' }).name;
-  const source = inputs ? R.javaBatch(R.prepare(code), inputs) : R.wrapMain(R.prepare(code), []);
+  const source = inputs ? R.javaBatch(R.prepare(code), inputs) : R.wrapMain(R.prepare(code), args);
   if (!source) return null;
   const h = crypto.createHash('sha1').update(source).digest('hex').slice(0, 16);
   if (builds.has(h)) return builds.get(h);
@@ -164,11 +164,13 @@ async function main() {
   const tasks = [];
   if (!only.length || only.includes('c1')) { const r = course1Tasks(); fail += r.fail; tasks.push(...r.tasks); }
   const courses = loadCourses().filter(C => !only.length || only.includes(C.id));
+  // argomenti divisi come nell'app: spazi come separatori, virgolette per tenere insieme più parole
+  const splitArgs = s => [...String(s || '').matchAll(/"([^"]*)"|(\S+)/g)].map(m => m[1] ?? m[2]);
   const EOL = s => s ? s.replace(/\n?$/, '\n') : '';
   for (const C of courses) {
     const kt = C.lang === 'kotlin';
     // esegue un programma con uno o più input e restituisce { ok, err } oppure { ok, runs }
-    const prova = (code, inputs, batch) => {
+    const prova = (code, inputs, batch, args) => {
       if (kt) {
         // come nell'app: se il programma ha variabili di primo livello ogni input parte da zero
         if (inputs.length > 1 && R.ktHasState(code)) { const ks = inputs.map(i => ktAdd(code, [i])); return async () => { const rs = await Promise.all(ks.map(k => ktRun(k, 1))); return rs.find(r => !r.ok) || { ok: true, runs: rs.map(r => r.runs[0]) }; }; }
@@ -177,7 +179,7 @@ async function main() {
       return async () => {
         const all = batch && await build(code, inputs);
         if (all) { if (!all.ok) return all; const x = await exec(all, ''); return Object.assign({ ok: true }, R.batchRuns({ out: x.stdout, err: x.stderr, exit: x.code, timedOut: !!x.killed }, inputs.length)); }
-        const b = await build(code); if (!b.ok) return b;
+        const b = await build(code, null, args); if (!b.ok) return b;
         const runs = []; for (const i of inputs) { const x = await exec(b, i); runs.push({ out: x.stdout, err: R.cleanTrace(x.stderr), exit: x.code, timedOut: !!x.killed }); }
         return { ok: true, runs };
       };
@@ -199,7 +201,7 @@ async function main() {
         });
       });
       (L.runs || []).forEach((rn, k) => {
-        const go = rn.gui ? null : prova(rn.code, [EOL(rn.stdin)]);
+        const go = rn.gui ? null : prova(rn.code, [EOL(rn.stdin)], false, splitArgs(rn.args));
         tasks.push(async () => {
           if (rn.gui) { const b = await build(rn.code); return !b.ok ? `✖ ${L.file} soluzione del passo «esegui» ${k + 1} non compila:\n${b.err}` : rn.has && !rn.code.includes(rn.has) ? `✖ ${L.file} passo «esegui» ${k + 1}: la soluzione non contiene «${rn.has}»` : null; }
           const r = await go();

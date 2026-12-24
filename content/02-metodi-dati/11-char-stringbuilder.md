@@ -72,6 +72,32 @@ Vocali: 7, cifre: 6
 
 > Trucco: `"aeiou".indexOf(c) >= 0` è un modo compatto per chiedere «c è una vocale?».
 
+:::run
+Premi **▶ Prova nell'editor** e conta anche gli spazi, con una terza variabile: alla fine stampa `Spazi: 5`.
+expect: Spazi: 5
+
+```java solution
+public class Main {
+    public static void main(String[] args) {
+        String s = "Java 21 è uscito nel 2023";
+        int vocali = 0, cifre = 0, spazi = 0;
+        for (int i = 0; i < s.length(); i++) {
+            char c = Character.toLowerCase(s.charAt(i));
+            if ("aeiouàèéìòù".indexOf(c) >= 0) {
+                vocali++;
+            } else if (Character.isDigit(c)) {
+                cifre++;
+            } else if (c == ' ') {
+                spazi++;
+            }
+        }
+        System.out.println("Vocali: " + vocali + ", cifre: " + cifre);
+        System.out.println("Spazi: " + spazi);
+    }
+}
+```
+:::
+
 ## StringBuilder: costruire testi senza sprechi
 Siccome le String sono immutabili, ogni **concatenazione** `s = s + "x"` dentro un ciclo crea una String **nuova** e butta la vecchia: con migliaia di giri diventa lentissimo. Per costruire un testo pezzo per pezzo si usa **`StringBuilder`**, un testo **modificabile**:
 
@@ -111,8 +137,8 @@ avaJ
 | `toString()` | restituisce la String finale |
 
 :::run
-Premi **▶ Prova nell'editor** sull'ultimo esempio e aggiungi una stampa di `new StringBuilder("anna").reverse()`.
-expect: anna
+Una parola è palindroma se rovesciata resta uguale. Premi **▶ Prova nell'editor** e aggiungi una riga che stampi se `"anna"` lo è: rovesciala, trasformala in String con `toString()` e confrontala con `equals`.
+expect: true
 
 ```java solution
 public class Main {
@@ -129,7 +155,7 @@ public class Main {
         System.out.println(sb.toString());
         System.out.println(new StringBuilder("radar").reverse());
         System.out.println(new StringBuilder("Java").reverse());
-        System.out.println(new StringBuilder("anna").reverse());
+        System.out.println(new StringBuilder("anna").reverse().toString().equals("anna"));
     }
 }
 ```

@@ -89,8 +89,8 @@ Materia 1: 7.67
 > `%-5s` stampa un testo in 5 caratteri allineato a **sinistra** (il meno). Così le colonne restano in ordine.
 
 :::run
-Premi **▶ Prova nell'editor** sul secondo esempio e cambia l'ultimo calcolo per la **terza** materia (colonna 2).
-expect: Materia 1: 8.00
+Premi **▶ Prova nell'editor** e cambia l'ultimo calcolo, etichetta compresa, perché mostri la media della **terza** materia.
+expect: Materia 3: 8.00
 
 ```java solution
 public class Main {
@@ -112,7 +112,7 @@ public class Main {
         for (int r = 0; r < voti.length; r++) {
             s += voti[r][2];
         }
-        System.out.printf("Materia 1: %.2f%n", (double) s / voti.length);
+        System.out.printf("Materia 3: %.2f%n", (double) s / voti.length);
     }
 }
 ```
@@ -142,6 +142,28 @@ public class Main {
 .X.
 ...
 ```
+
+:::run
+Premi **▶ Prova nell'editor** e metti una terza mossa: una `X` nell'angolo in basso a destra. Attenzione agli indici.
+expect: ..X
+
+```java solution
+public class Main {
+    public static void main(String[] args) {
+        char[][] tris = new char[3][3];
+        for (char[] riga : tris) {
+            java.util.Arrays.fill(riga, '.');
+        }
+        tris[1][1] = 'X';
+        tris[0][2] = 'O';
+        tris[2][2] = 'X';
+        for (char[] riga : tris) {
+            System.out.println(new String(riga));
+        }
+    }
+}
+```
+:::
 
 :::lessico
 - **Matrice** (matrix, two-dimensional array): un array di array, organizzato in righe e colonne.

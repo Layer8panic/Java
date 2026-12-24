@@ -126,7 +126,7 @@ Ogni lezione ha almeno una scheda `:::lessico` (la build si ferma se manca): va 
 
 Se una spiegazione è seguita da una domanda o da un esercizio della stessa sezione, l'app li mostra insieme, senza il pulsante «Ho capito»: conviene quindi chiudere ogni sezione con una verifica. Una lezione ha di solito tre sezioni.
 
-La riga `input:` di un passo `:::run` è l'input da tastiera usato da «Fallo per me» e dai test (`\n` separa le righe).
+La riga `input:` di un passo `:::run` è l'input da tastiera usato da «Fallo per me» e dai test (`\n` separa le righe); `args:` sono gli argomenti da riga di comando (`args: Ada 16 "Reggio Emilia"`).
 
 ## Note su Java
 

@@ -1,12 +1,12 @@
 ---
 id: c2-05
-title: Overloading e argomenti variabili
-goal: Dare lo stesso nome a metodi con parametri diversi e accettare un numero variabile di argomenti.
+title: Overloading: stesso nome, parametri diversi
+goal: Dare lo stesso nome a metodi con parametri diversi e usarli per avere valori predefiniti.
 minutes: 20
 ---
 
 ## Stesso nome, parametri diversi
-In Java due metodi possono avere **lo stesso nome** se hanno parametri **diversi** (nel numero o nel tipo). Si chiama **overloading** (sovraccarico): il compilatore sceglie la versione giusta guardando gli argomenti: è la **risoluzione del sovraccarico**.
+In Java due metodi possono avere **lo stesso nome** se hanno parametri **diversi** (nel numero o nel tipo). Si chiama **overloading**, in italiano **sovraccarico**. Il compilatore sceglie la versione giusta guardando gli argomenti: è la **risoluzione del sovraccarico**.
 
 ```java run
 public class Main {
@@ -82,54 +82,31 @@ public class Main {
 ########
 ```
 
-## Un numero variabile di argomenti
-Con i tre puntini `...` un metodo accetta **quanti argomenti vuoi** dello stesso tipo (si chiamano **argomenti variabili**, in inglese *varargs*). Dentro il metodo arrivano come un **array**, che scorrerai con un `for`:
-
-```java run
-public class Main {
-    static int sommaTutti(int... numeri) {
-        int s = 0;
-        for (int x : numeri) {
-            s += x;
-        }
-        return s;
-    }
-
-    public static void main(String[] args) {
-        System.out.println(sommaTutti(1, 2));
-        System.out.println(sommaTutti(5, 5, 5, 5));
-        System.out.println(sommaTutti());
-    }
-}
-```
-
-```output
-3
-20
-0
-```
-
-> Il ciclo `for (int x : numeri)` si legge «per ogni x in numeri»: lo vedrai bene con gli array nella prossima lezione. Anche `printf` usa i varargs: per questo accetta quanti valori vuoi dopo il testo.
-
 :::run
-Premi **▶ Prova nell'editor** sull'ultimo esempio e aggiungi una stampa di `sommaTutti(10, 20, 30)`.
-expect: 60
+Premi **▶ Prova nell'editor** e aggiungi una terza versione, `static void cornice(int numero)`, che trasforma il numero in testo con `String.valueOf(numero)` e chiama `cornice(String)`. In fondo a `main` prova `cornice(42);`.
+expect: * 42 *
 
 ```java solution
 public class Main {
-    static int sommaTutti(int... numeri) {
-        int s = 0;
-        for (int x : numeri) {
-            s += x;
-        }
-        return s;
+    static void cornice(String testo, char simbolo) {
+        String riga = String.valueOf(simbolo).repeat(testo.length() + 4);
+        System.out.println(riga);
+        System.out.println(simbolo + " " + testo + " " + simbolo);
+        System.out.println(riga);
+    }
+
+    static void cornice(String testo) {
+        cornice(testo, '*');
+    }
+
+    static void cornice(int numero) {
+        cornice(String.valueOf(numero));
     }
 
     public static void main(String[] args) {
-        System.out.println(sommaTutti(1, 2));
-        System.out.println(sommaTutti(5, 5, 5, 5));
-        System.out.println(sommaTutti());
-        System.out.println(sommaTutti(10, 20, 30));
+        cornice("Java");
+        cornice("Ciao", '#');
+        cornice(42);
     }
 }
 ```
@@ -138,7 +115,6 @@ public class Main {
 :::lessico
 - **Sovraccarico** (overloading): la presenza di più metodi con lo stesso nome ma parametri diversi.
 - **Risoluzione del sovraccarico** (overload resolution): la scelta, fatta dal compilatore, del metodo da chiamare in base agli argomenti.
-- **Argomenti variabili** (varargs): un parametro che accetta zero o più valori dello stesso tipo, ricevuti come array.
 - **Valore di default** (default value): il valore usato quando chi chiama non specifica un argomento, ottenuto in Java con un overload.
 :::
 
@@ -217,5 +193,4 @@ public class Main {
 - Overloading: stesso nome, parametri diversi per numero o tipo; il compilatore sceglie in base agli argomenti.
 - Il solo tipo di ritorno non distingue due metodi.
 - I valori predefiniti si ottengono con un overload che chiama l'altro.
-- `tipo... nome` accetta un numero variabile di argomenti, che arrivano come array.
 :::
