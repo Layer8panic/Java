@@ -21,6 +21,14 @@ Avviato Tomcat, `http://localhost:8080/` mostra la pagina di benvenuto. Se la po
 
 > Ambienti di sviluppo come **NetBeans**, **Eclipse** o **IntelliJ** possono avviare Tomcat e pubblicare il progetto con un clic. Sapere che cosa fanno dietro le quinte serve quando qualcosa va storto.
 
+:::quiz
+? Hai avviato Tomcat, ma la pagina non si apre e non sai perché. Quale cartella guardi per prima?
+- `webapps/`
+- `bin/`
++ `logs/`
+> Nei log c'è scritto che cosa è andato storto: di solito è la porta 8080 già occupata.
+:::
+
 :::lessico
 - **Servlet container** (servlet container): il server, come Tomcat, che carica le servlet e le JSP e passa loro le richieste.
 - **Porta** (port): il numero che identifica un servizio su un computer; Tomcat ascolta di solito sulla 8080.
@@ -96,6 +104,16 @@ Il WAR si può anche caricare dal pannello **Manager** (`http://localhost:8080/m
 | 500 con `ClassNotFoundException` | manca un jar in `WEB-INF/lib` (spesso il driver JDBC) |
 | l'applicazione non parte | errore in `web.xml` (XML non ben formato): guarda i log |
 | modifiche che non si vedono | la classe non è stata ricompilata o l'applicazione non è stata ricaricata |
+
+:::quiz
+? La pagina iniziale di `http://localhost:8080/scuola/` si vede, ma `/scuola/voti` risponde 404. Che cosa controlli?
+- Che Tomcat sia acceso
+  ! Se la pagina iniziale si vede, il server sta funzionando.
++ L'`url-pattern` della servlet, e che la classe sia in `WEB-INF/classes`
+- L'utente e la password del database
+  ! Un problema con il database darebbe un errore 500, non un 404.
+> 404 vuol dire che a quell'indirizzo Tomcat non ha trovato niente a cui passare la richiesta.
+:::
 
 :::lessico
 - **Classpath** (classpath): l'elenco di cartelle e jar in cui il compilatore e la JVM cercano le classi.

@@ -104,6 +104,15 @@ public class Main {
 
 > `getInt` restituisce 0 quando il campo contiene il **valore NULL**, cioè nessun valore: per distinguere «zero» da «sconosciuto» si chiama `wasNull()` subito dopo.
 
+:::quiz
+? Nella tabella l'età di Bob è `NULL`. Che cosa restituisce `rs.getInt("eta")`?
+- `null`
+  ! `getInt` restituisce un `int`, che non può valere `null`.
++ 0, e per accorgertene devi chiamare `wasNull()`
+- Lancia una `SQLException`
+> Senza quel controllo il programma direbbe che Bob ha zero anni.
+:::
+
 :::lessico
 - **Cursore** (cursor): il segnaposto del ResultSet che indica la riga corrente; `next()` lo sposta avanti.
 - **Valore NULL** (NULL): l'assenza di valore in un campo del database, diversa da zero o dalla stringa vuota.
@@ -158,7 +167,7 @@ public class Main {
 ```
 
 :::run
-Premi **▶ Prova nell'editor** sull'esempio dei metadati e aggiungi, sotto il nome del database, il nome del driver con `db.getDriverName()`. Esegui per controllare che si compili (online non c'è un database, quindi vedrai il messaggio del `catch`).
+Premi **▶ Prova nell'editor** e aggiungi, sotto il nome del database, il nome del driver con `db.getDriverName()`. Esegui per controllare che si compili (online non c'è un database, quindi vedrai il messaggio del `catch`).
 compila: getDriverName()
 
 ```java solution

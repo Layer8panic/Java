@@ -42,6 +42,16 @@ SELECT classe, COUNT(*) AS quanti, AVG(media) AS media_classe
 FROM studenti GROUP BY classe ORDER BY media_classe DESC;
 ```
 
+:::quiz
+? Vuoi i nomi degli studenti della 4A, a partire dalla media più alta. Quale comando scrivi?
+- `SELECT nome FROM studenti WHERE classe = '4A' ORDER BY media;`
+  ! Senza `DESC` l'ordine è crescente: verrebbe prima la media più bassa.
++ `SELECT nome FROM studenti WHERE classe = '4A' ORDER BY media DESC;`
+- `UPDATE studenti SET classe = '4A' ORDER BY media DESC;`
+  ! `UPDATE` modifica i dati, non li legge.
+> `SELECT` sceglie le colonne, `WHERE` le righe, `ORDER BY … DESC` l'ordine decrescente.
+:::
+
 :::lessico
 - **DBMS** (Database Management System): il programma che conserva i dati, ne garantisce la coerenza e risponde alle interrogazioni SQL.
 - **Chiave primaria** (primary key): il campo (o i campi) che identifica in modo unico ogni riga di una tabella.
@@ -94,34 +104,12 @@ public class Main {
 }
 ```
 
-### Driver e connessione
-Ogni DBMS ha il suo **driver JDBC**, un file `.jar` da aggiungere al progetto (in NetBeans: *Libraries → Add JAR*; da terminale con `-cp`). L'**URL di connessione** dice quale driver usare e dove si trova il database:
-
-| Database | URL di connessione | Driver |
-|---|---|---|
-| SQLite | `jdbc:sqlite:scuola.db` (un file) | `sqlite-jdbc.jar` |
-| MySQL / MariaDB | `jdbc:mysql://localhost:3306/scuola` | `mysql-connector-j.jar` |
-| PostgreSQL | `jdbc:postgresql://localhost:5432/scuola` | `postgresql.jar` |
-| Microsoft Access | `jdbc:ucanaccess://C:/dati/scuola.accdb` | UCanAccess (più jar) |
-
-Per i server si passano anche utente e password: `DriverManager.getConnection(url, "utente", "password")`. Nei programmi vecchi trovi anche la riga `Class.forName("com.mysql.cj.jdbc.Driver");`, che carica il driver a mano: dal Java 6 non serve più, i driver si registrano da soli.
-
-Microsoft **Access** salva tutto il database in un unico file `.accdb`, comodo per la scuola. Java non ha un driver incluso: si usa la libreria libera **UCanAccess**, che legge e scrive i file Access anche senza avere Access installato.
-
-> Qui online non c'è nessun database né driver: il programma si compila, ma all'esecuzione `DriverManager` risponde *No suitable driver found*, e il `catch` lo mostra. Sul tuo computer scarica il driver di SQLite (`sqlite-jdbc`, un solo file `.jar`, il database è un file) e lancia `java -cp sqlite-jdbc.jar Main.java`.
-
 - `executeUpdate` per INSERT, UPDATE, DELETE, CREATE: restituisce il numero di righe toccate;
 - `executeQuery` per SELECT: restituisce un `ResultSet`;
 - `rs.getString("colonna")`, `rs.getInt(…)`, `rs.getDouble(…)` leggono i campi della riga corrente;
 - connessione, statement e result set vanno **chiusi**: il try-with-resources lo fa per te.
 
-:::quiz
-? Quale metodo usi per eseguire una SELECT?
-- executeUpdate
-+ executeQuery
-- execute
-> executeQuery restituisce un ResultSet; executeUpdate un numero di righe.
-:::
+> Qui online non c'è nessun database né driver: il programma si compila, ma all'esecuzione `DriverManager` risponde *No suitable driver found*, e il `catch` lo mostra. Sul tuo computer scarica il driver di SQLite (`sqlite-jdbc`, un solo file `.jar`, il database è un file) e lancia `java -cp sqlite-jdbc.jar Main.java`.
 
 :::run
 Premi **▶ Prova nell'editor**, esegui e leggi il messaggio d'errore gestito dal catch. Poi aggiungi una query che stampa la media della classe 4A con `SELECT AVG(media) FROM studenti WHERE classe = '4A'` (leggila con `rs.getDouble(1)`, la prima colonna) ed esegui di nuovo.
@@ -146,6 +134,29 @@ public class Main {
     }
 }
 ```
+:::
+
+## Driver e connessione
+Ogni DBMS ha il suo **driver JDBC**, un file `.jar` da aggiungere al progetto (in NetBeans: *Libraries → Add JAR*; da terminale con `-cp`). L'**URL di connessione** dice quale driver usare e dove si trova il database:
+
+| Database | URL di connessione | Driver |
+|---|---|---|
+| SQLite | `jdbc:sqlite:scuola.db` (un file) | `sqlite-jdbc.jar` |
+| MySQL / MariaDB | `jdbc:mysql://localhost:3306/scuola` | `mysql-connector-j.jar` |
+| PostgreSQL | `jdbc:postgresql://localhost:5432/scuola` | `postgresql.jar` |
+| Microsoft Access | `jdbc:ucanaccess://C:/dati/scuola.accdb` | UCanAccess (più jar) |
+
+Per i server si passano anche utente e password: `DriverManager.getConnection(url, "utente", "password")`. Nei programmi vecchi trovi anche la riga `Class.forName("com.mysql.cj.jdbc.Driver");`, che carica il driver a mano: dal Java 6 non serve più, i driver si registrano da soli.
+
+Microsoft **Access** salva tutto il database in un unico file `.accdb`, comodo per la scuola. Java non ha un driver incluso: si usa la libreria libera **UCanAccess**, che legge e scrive i file Access anche senza avere Access installato.
+
+:::quiz
+? Il database `biblioteca` sta su un server MySQL installato sul tuo computer. Quale URL di connessione scrivi?
+- `jdbc:sqlite:biblioteca.db`
+  ! Questo apre un file SQLite, non un server MySQL.
++ `jdbc:mysql://localhost:3306/biblioteca`
+- `http://localhost/biblioteca`
+> Dopo `jdbc:` viene il tipo di database, poi il computer con la sua porta e infine il nome del database.
 :::
 
 ## Sfida

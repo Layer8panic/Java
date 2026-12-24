@@ -16,6 +16,14 @@ Per questo la prima apertura di una JSP è più lenta e le successive sono veloc
 
 > Un errore di sintassi Java dentro una JSP compare solo quando la pagina viene richiesta, come errore 500 con il numero di riga della servlet generata. Per questo conviene tenere poco Java nelle pagine.
 
+:::quiz
+? Hai appena modificato una JSP. La prima volta che la apri è lenta, poi diventa veloce. Perché?
+- Perché il browser la tiene nella cronologia
++ Perché alla prima richiesta Tomcat la traduce e la compila; dopo usa la classe già pronta
+- Perché la prima volta deve partire il database
+> Traduzione e compilazione si fanno una volta sola, finché il file non cambia di nuovo.
+:::
+
 :::lessico
 - **Traduzione** (translation): il passaggio in cui il server trasforma il file JSP nel sorgente di una servlet.
 - **Pagina dinamica lato server** (server-side page): una pagina il cui contenuto viene calcolato dal server a ogni richiesta.
@@ -49,7 +57,29 @@ Per questo la prima apertura di una JSP è più lenta e le successive sono veloc
 </body></html>
 ```
 
-Nota come lo scriptlet del `for` si apre in un blocco `<% … %>` e si chiude in un altro: in mezzo c'è HTML che viene ripetuto. Dentro la servlet generata tutto diventa una serie di `out.write(...)`.
+Nota come lo scriptlet del `for` si apre in un blocco `<% … %>` e si chiude in un altro: in mezzo c'è HTML che viene ripetuto. Dentro la servlet generata tutto diventa una serie di `out.write(...)`. Per la lista qui sopra è come se Tomcat scrivesse questo:
+
+```java run
+public class Main {
+    public static void main(String[] args) {
+        StringBuilder out = new StringBuilder();
+        out.append("<ul>\n");
+        for (int i = 1; i <= 3; i++) {
+            out.append("  <li>Riga ").append(i).append("</li>\n");
+        }
+        out.append("</ul>");
+        System.out.println(out);
+    }
+}
+```
+
+```output
+<ul>
+  <li>Riga 1</li>
+  <li>Riga 2</li>
+  <li>Riga 3</li>
+</ul>
+```
 
 :::quiz
 ? Che differenza c'è tra `<%! int n = 0; %>` e `<% int n = 0; %>`?
@@ -57,6 +87,26 @@ Nota come lo scriptlet del `for` si apre in un blocco `<% … %>` e si chiude in
 - Nessuna, sono due modi di scrivere la stessa cosa
 - Il primo è un commento
 > La dichiarazione finisce tra gli attributi della servlet (una sola istanza per tutti); lo scriptlet finisce dentro _jspService.
+:::
+
+:::run
+Premi **▶ Prova nell'editor** e distingui le righe pari, come si fa per colorare una riga sì e una no: devono diventare `<li class="pari">…</li>`. Ricorda che dentro una String le virgolette si scrivono `\"`.
+expect: <li class="pari">Riga 2</li>
+
+```java solution
+public class Main {
+    public static void main(String[] args) {
+        StringBuilder out = new StringBuilder();
+        out.append("<ul>\n");
+        for (int i = 1; i <= 3; i++) {
+            String apri = i % 2 == 0 ? "<li class=\"pari\">" : "<li>";
+            out.append("  ").append(apri).append("Riga ").append(i).append("</li>\n");
+        }
+        out.append("</ul>");
+        System.out.println(out);
+    }
+}
+```
 :::
 
 :::lessico
@@ -87,6 +137,16 @@ Con le azioni si possono anche **aggiungere** parametri quando si include o si i
   <jsp:param name="esito" value="ok"/>
 </jsp:forward>
 ```
+
+:::quiz
+? L'utente ha scritto il suo nome e vuoi mostrarlo in tutte le pagine che visita. In quale ambito lo salvi?
+- `request`
+  ! Dura solo fino alla risposta: alla pagina dopo il nome non c'è più.
++ `session`
+- `application`
+  ! È uguale per tutti: ognuno vedrebbe il nome dell'ultimo arrivato.
+> La sessione dura finché l'utente naviga ed è diversa per ognuno.
+:::
 
 :::lessico
 - **Oggetto implicito** (implicit object): una variabile come `request`, `session` o `out` che la JSP mette a disposizione senza dichiararla.
@@ -154,23 +214,14 @@ Allo stesso modo una JSP può **modificare** i dati: la pagina che riceve il mod
 
 Funziona, ma mescola dati e grafica, e va contro la **separazione delle responsabilità**: ogni parte del programma dovrebbe avere un compito solo. Appena il progetto cresce si sposta la query in un DAO chiamato da una servlet, e la JSP mostra solo la lista con `<c:forEach>` (lo schema MVC della lezione precedente).
 
-:::run
-Una JSP con un ciclo diventa, una volta tradotta, una serie di `out.write`. Premi **▶ Prova nell'editor**: il programma fa a mano quello che farebbe la servlet generata per la lista `<% for … %><li>Riga <%= i %></li><% } %>`.
-expect: <li>Riga 3</li>
-
-```java solution
-public class Main {
-    public static void main(String[] args) {
-        StringBuilder out = new StringBuilder();
-        out.append("<ul>\n");
-        for (int i = 1; i <= 3; i++) {
-            out.append("  <li>Riga ").append(i).append("</li>\n");
-        }
-        out.append("</ul>");
-        System.out.println(out);
-    }
-}
-```
+:::quiz
+? Quale riga mostra il parametro `nome` senza rischi di XSS?
+- `<%= request.getParameter("nome") %>`
+  ! Scrive il testo così com'è: uno script verrebbe eseguito.
+- `<p>${param.nome}</p>`
+  ! Anche EL, da sola, non fa l'escape.
++ `<c:out value="${param.nome}"/>`
+> `c:out` sostituisce i caratteri speciali con le entità HTML: uno script diventa un testo innocuo.
 :::
 
 :::lessico

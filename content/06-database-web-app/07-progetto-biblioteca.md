@@ -6,21 +6,27 @@ minutes: 30
 ---
 
 ## Il progetto
-È un'**architettura a strati**: il dominio (libri, utenti, prestiti), l'accesso ai dati (il DAO), il **livello di servizio** con le **regole di business** (al massimo tre prestiti per utente, un libro prestato non si presta di nuovo) e la presentazione, che alla fine produce un **report** dei prestiti.
-
-L'ultimo progetto mette insieme quasi tutto il percorso: la gestione dei **prestiti** di una biblioteca scolastica, organizzata a **strati** come un'applicazione professionale.
+Questo progetto mette insieme quasi tutto quello che hai visto finora: la gestione dei **prestiti** di una biblioteca scolastica. È organizzato come un'applicazione professionale, con un'**architettura a strati**:
 
 ```text
  ┌──────────────────────────────┐
  │ presentazione                │  comandi da console oggi, servlet + JSP o app domani
  ├──────────────────────────────┤
- │ servizio  (BibliotecaService) │  regole: un libro alla volta, massimo 3 prestiti a testa
+ │ servizio  (BibliotecaService) │  regole: niente doppi prestiti, massimo 3 a testa
  ├──────────────────────────────┤
  │ accesso ai dati  (DAO)        │  in memoria oggi, JDBC domani
  └──────────────────────────────┘
 ```
 
-Ogni strato parla solo con quello sotto. Le regole stanno nel **servizio**: se domani la presentazione diventa una pagina web, le regole non si riscrivono.
+Ogni strato parla solo con quello sotto. Le regole del problema, le **regole di business**, stanno nel **livello di servizio**: se domani la presentazione diventa una pagina web, non si riscrivono. Alla fine il programma produce anche un **report** dei prestiti.
+
+:::quiz
+? Dove va il controllo «massimo 3 prestiti per studente»?
+- Nella servlet o nella console
++ Nel servizio
+- Nel DAO, dentro la query
+> È una regola del dominio: sta nel servizio, così vale per ogni interfaccia.
+:::
 
 ## Il servizio
 ```java run
@@ -42,7 +48,7 @@ class BibliotecaService {
     void presta(String codice, String studente) throws PrestitoException {
         if (!catalogo.containsKey(codice)) throw new PrestitoException("libro " + codice + " inesistente");
         if (prestiti.containsKey(codice)) throw new PrestitoException("libro " + codice + " già in prestito a " + prestiti.get(codice));
-        long n = prestiti.values().stream().filter(studente::equals).count();
+        int n = Collections.frequency(prestiti.values(), studente);
         if (n >= MAX_PRESTITI) throw new PrestitoException(studente + " ha già " + MAX_PRESTITI + " libri");
         prestiti.put(codice, studente);
     }
@@ -85,14 +91,6 @@ Prestato L2 a Bob
 Disponibili: 0
 ```
 
-:::quiz
-? Dove va il controllo «massimo 3 prestiti per studente»?
-- Nella servlet o nella console
-+ Nel servizio
-- Nel DAO, dentro la query
-> È una regola del dominio: sta nel servizio, così vale per ogni interfaccia.
-:::
-
 :::run
 Premi **▶ Prova nell'editor**, aggiungi un terzo libro `L3` e fai restituire `L1` ad Ada prima di stampare i disponibili.
 expect: Disponibili: 2
@@ -116,7 +114,7 @@ class BibliotecaService {
     void presta(String codice, String studente) throws PrestitoException {
         if (!catalogo.containsKey(codice)) throw new PrestitoException("libro " + codice + " inesistente");
         if (prestiti.containsKey(codice)) throw new PrestitoException("libro " + codice + " già in prestito a " + prestiti.get(codice));
-        long n = prestiti.values().stream().filter(studente::equals).count();
+        int n = Collections.frequency(prestiti.values(), studente);
         if (n >= MAX_PRESTITI) throw new PrestitoException(studente + " ha già " + MAX_PRESTITI + " libri");
         prestiti.put(codice, studente);
     }
@@ -272,7 +270,7 @@ public class Main {
     static void presta(String codice, String studente) throws PrestitoException {
         if (!catalogo.containsKey(codice)) throw new PrestitoException("libro " + codice + " inesistente");
         if (prestiti.containsKey(codice)) throw new PrestitoException("libro " + codice + " già in prestito a " + prestiti.get(codice));
-        long n = prestiti.values().stream().filter(studente::equals).count();
+        int n = Collections.frequency(prestiti.values(), studente);
         if (n >= MAX_PRESTITI) throw new PrestitoException(studente + " ha già " + MAX_PRESTITI + " libri");
         prestiti.put(codice, studente);
     }
@@ -353,5 +351,5 @@ public class Main {
 - Le regole del dominio stanno nel servizio e si segnalano con eccezioni dedicate.
 - I dati si salvano e si ricaricano da file (o da un database con JDBC).
 - Ciò che finisce in una pagina HTML passa sempre dall'escape.
-- Hai completato il percorso: ora puoi costruire programmi Java veri, dalla console al web.
+- Hai completato il Corso 6: sai costruire un programma Java dalla console al web. Nel Corso 7 lo porti sul telefono.
 :::

@@ -16,6 +16,16 @@ https://www.scuola.it:443/registro/voti?classe=4A&materia=info#fine
 protocollo   host    porta   percorso         query string   frammento
 ```
 
+:::quiz
+? Nell'URL `https://negozio.it/prodotti?cat=libri&pagina=2`, qual è il percorso?
+- `negozio.it`
+  ! È l'host, cioè il server a cui ci si collega.
++ `/prodotti`
+- `cat=libri&pagina=2`
+  ! È la query string, con i parametri.
+> Il percorso dice quale pagina si vuole, la query string aggiunge i dettagli.
+:::
+
 ## Richiesta e risposta
 Sono **testo**. Una richiesta:
 
@@ -54,7 +64,7 @@ La prima parola della richiesta è il **metodo HTTP**: `GET` per leggere (i para
 :::
 
 ## Il server web e la sua estensione
-Un **server web** (Apache HTTP Server, Nginx, Microsoft IIS) è un programma sempre in ascolto sulla rete, di solito sulla **porta** 80 (HTTP) o 443 (HTTPS). Da solo sa fare una cosa: ricevere una richiesta e restituire un **file** che ha sul disco, sempre uguale per tutti. Sono le pagine statiche: una **pagina statica** è un file sempre uguale.
+Un **server web** (Apache HTTP Server, Nginx, Microsoft IIS) è un programma sempre in ascolto sulla rete, di solito sulla **porta** 80 (HTTP) o 443 (HTTPS). Da solo sa fare una cosa: ricevere una richiesta e restituire un **file** che ha sul disco, uguale per tutti: è una **pagina statica**.
 
 Per avere una **pagina dinamica** (il registro con i *tuoi* voti, il carrello con i *tuoi* acquisti) il server va **esteso** con programmi che costruiscono la risposta al momento:
 
@@ -90,6 +100,14 @@ Il codice Java gira sul server, **lato server**. Nel browser, **lato client**, g
   });
 </script>
 ```
+
+:::quiz
+? Il controllo «scrivi il nome» è fatto in JavaScript, dentro la pagina. Basta?
+- Sì, il browser blocca l'invio
+- Sì, se il modulo usa POST
++ No: il controllo nel browser si può saltare, quindi il server deve rifarlo
+> JavaScript serve ad aiutare chi compila il modulo. La sicurezza sta sul server, che non si fida di quello che riceve.
+:::
 
 :::lessico
 - **Lato server** (server side): ciò che viene eseguito sul server, come le servlet.

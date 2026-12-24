@@ -36,9 +36,12 @@ Un documento è **valido** se, oltre a essere ben formato, rispetta una **gramma
 
 ```dtd
 <!ELEMENT biblioteca (libro*)>
+<!ATTLIST biblioteca citta CDATA #REQUIRED>
 <!ELEMENT libro (titolo, autore, anno)>
 <!ATTLIST libro id ID #REQUIRED disponibile (si|no) "si">
 <!ELEMENT titolo (#PCDATA)>
+<!ELEMENT autore (#PCDATA)>
+<!ELEMENT anno (#PCDATA)>
 ```
 
 :::quiz
@@ -98,6 +101,40 @@ Se il documento non è ben formato, `parse` lancia una `SAXParseException` con l
 
 > Il DOM è comodo ma tiene tutto in memoria. Per file enormi si usa la **lettura a eventi**, con **SAX** o **StAX**, che leggono il documento un pezzo alla volta e avvisano il programma a ogni tag che incontrano.
 
+:::run
+Premi **▶ Prova nell'editor** e conta i libri usciti prima del 1960: l'elemento `anno` si legge come il titolo, poi serve `Integer.parseInt`. Alla fine stampa `Prima del 1960: ` e il numero.
+expect: Prima del 1960: 1
+
+```java solution
+import javax.xml.parsers.*;
+import org.w3c.dom.*;
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        String xml = """
+            <biblioteca>
+              <libro id="L1" disponibile="si"><titolo>Il nome della rosa</titolo><anno>1980</anno></libro>
+              <libro id="L2" disponibile="no"><titolo>Se questo è un uomo</titolo><anno>1947</anno></libro>
+            </biblioteca>""";
+
+        DocumentBuilder db = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+        Document doc = db.parse(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
+
+        int prima = 0;
+        NodeList libri = doc.getElementsByTagName("libro");
+        for (int i = 0; i < libri.getLength(); i++) {
+            Element l = (Element) libri.item(i);
+            int anno = Integer.parseInt(l.getElementsByTagName("anno").item(0).getTextContent());
+            if (anno < 1960) prima++;
+        }
+        System.out.println("Prima del 1960: " + prima);
+    }
+}
+```
+:::
+
 :::lessico
 - **Parser** (parser): il programma che legge un testo e ne ricostruisce la struttura, segnalando gli errori.
 - **DOM** (Document Object Model): la rappresentazione di un documento XML come albero di oggetti in memoria.
@@ -126,6 +163,16 @@ Se il documento non è ben formato, `parse` lancia una `SAXParseException` con l
 | uso tipico | configurazioni, documenti, scambi tra aziende | API REST, app, browser |
 
 Trasformare un oggetto in testo da salvare o spedire si chiama **serializzazione**. Il JDK non ha un lettore JSON: si usano librerie come **Jackson** o **Gson**, che trasformano un oggetto Java in JSON e viceversa (`new Gson().toJson(libro)`).
+
+:::quiz
+? Quale di questi è un JSON corretto?
+- `{ titolo: "Dune", anno: 1965 }`
+  ! In JSON anche le chiavi vanno tra virgolette doppie.
++ `{ "titolo": "Dune", "anno": 1965 }`
+- `<titolo anno="1965">Dune</titolo>`
+  ! Questo è XML.
+> Chiavi e testi tra virgolette doppie, numeri senza virgolette, coppie separate da virgole.
+:::
 
 :::lessico
 - **JSON** (JavaScript Object Notation): un formato di testo per i dati, fatto di oggetti con chiavi e valori e di array.

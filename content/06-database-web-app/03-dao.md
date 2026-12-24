@@ -18,9 +18,17 @@ interface StudenteDAO {
 }
 ```
 
-Il resto del programma usa solo l'interfaccia. Il DAO offre le **operazioni CRUD** e forma il **livello di persistenza** dell'applicazione. Dietro possono esserci implementazioni diverse, ognuna una **implementazione intercambiabile**: una con JDBC per il database vero, una **in memoria** per i test o per una demo. È il polimorfismo del Corso 3 al servizio dei dati.
+Il resto del programma usa solo l'interfaccia. Il DAO offre le **operazioni CRUD** e forma il **livello di persistenza** dell'applicazione. Dietro c'è un'**implementazione intercambiabile**, cioè una classe che si può sostituire con un'altra senza toccare il resto: una con JDBC per il database vero, una **in memoria** per i test o per una demo. È il polimorfismo del Corso 3 al servizio dei dati.
 
 `Optional<T>` è il modo moderno di dire «può esserci o no»: invece di restituire `null`, `trova` restituisce un Optional vuoto. Chi lo riceve è costretto a gestire il caso.
+
+:::quiz
+? Qual è il vantaggio principale del DAO?
++ Il resto del programma non dipende da come e dove sono salvati i dati
+- Le query diventano più veloci
+- Non serve più SQL
+> Si può passare da memoria a SQLite a MySQL cambiando solo l'implementazione.
+:::
 
 ## Implementazione in memoria
 ```java run
@@ -80,6 +88,62 @@ non trovato
 true false
 Errore: id già presente: 1
 ```
+
+:::run
+Premi **▶ Prova nell'editor** e aggiungi all'interfaccia e alla classe il metodo `double mediaClasse(String classe)` (0 se la classe è vuota); stampa la media della 4A.
+expect: 7.6
+
+```java solution
+import java.util.*;
+
+record Studente(int id, String nome, String classe, double media) { }
+
+interface StudenteDAO {
+    void inserisci(Studente s);
+    Optional<Studente> trova(int id);
+    List<Studente> perClasse(String classe);
+    boolean elimina(int id);
+    double mediaClasse(String classe);
+}
+
+class StudenteDAOMemoria implements StudenteDAO {
+    private final Map<Integer, Studente> tabella = new TreeMap<>();
+
+    public void inserisci(Studente s) {
+        if (tabella.containsKey(s.id())) throw new IllegalArgumentException("id già presente: " + s.id());
+        tabella.put(s.id(), s);
+    }
+
+    public Optional<Studente> trova(int id) { return Optional.ofNullable(tabella.get(id)); }
+
+    public List<Studente> perClasse(String classe) {
+        List<Studente> r = new ArrayList<>();
+        for (Studente s : tabella.values()) if (s.classe().equals(classe)) r.add(s);
+        return r;
+    }
+
+    public boolean elimina(int id) { return tabella.remove(id) != null; }
+
+    public double mediaClasse(String classe) {
+        List<Studente> l = perClasse(classe);
+        if (l.isEmpty()) return 0;
+        double somma = 0;
+        for (Studente s : l) somma += s.media();
+        return somma / l.size();
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        StudenteDAO dao = new StudenteDAOMemoria();
+        dao.inserisci(new Studente(1, "Anna", "4A", 8.2));
+        dao.inserisci(new Studente(2, "Marco", "4B", 6.5));
+        dao.inserisci(new Studente(3, "Sara", "4A", 7.0));
+        System.out.printf("%.1f%n", dao.mediaClasse("4A"));
+    }
+}
+```
+:::
 
 ## Implementazione JDBC
 La stessa interfaccia, con il database:
@@ -164,19 +228,12 @@ public class Main {
 }
 ```
 
-:::quiz
-? Qual è il vantaggio principale del DAO?
-+ Il resto del programma non dipende da come e dove sono salvati i dati
-- Le query diventano più veloci
-- Non serve più SQL
-> Si può passare da memoria a SQLite a MySQL cambiando solo l'implementazione.
-:::
-
 :::run
-Premi **▶ Prova nell'editor** sul primo esempio e aggiungi all'interfaccia e alla classe il metodo `double mediaClasse(String classe)` (0 se la classe è vuota); stampa la media della 4A.
-expect: 7.6
+Premi **▶ Prova nell'editor** e aggiungi l'operazione che manca, `boolean aggiorna(Studente s)`, all'interfaccia e alla classe: un `UPDATE studenti SET nome = ?, classe = ?, media = ? WHERE id = ?` che restituisce `true` se ha modificato una riga. Esegui per controllare che si compili.
+compila: UPDATE studenti SET
 
 ```java solution
+import java.sql.*;
 import java.util.*;
 
 record Studente(int id, String nome, String classe, double media) { }
@@ -185,44 +242,86 @@ interface StudenteDAO {
     void inserisci(Studente s);
     Optional<Studente> trova(int id);
     List<Studente> perClasse(String classe);
+    boolean aggiorna(Studente s);
     boolean elimina(int id);
-    double mediaClasse(String classe);
 }
 
-class StudenteDAOMemoria implements StudenteDAO {
-    private final Map<Integer, Studente> tabella = new TreeMap<>();
+class StudenteDAOJdbc implements StudenteDAO {
+    private final Connection con;
 
-    public void inserisci(Studente s) {
-        if (tabella.containsKey(s.id())) throw new IllegalArgumentException("id già presente: " + s.id());
-        tabella.put(s.id(), s);
+    StudenteDAOJdbc(Connection con) { this.con = con; }
+
+    private static Studente leggi(ResultSet rs) throws SQLException {
+        return new Studente(rs.getInt("id"), rs.getString("nome"), rs.getString("classe"), rs.getDouble("media"));
     }
 
-    public Optional<Studente> trova(int id) { return Optional.ofNullable(tabella.get(id)); }
+    public void inserisci(Studente s) {
+        try (PreparedStatement ps = con.prepareStatement("INSERT INTO studenti VALUES (?, ?, ?, ?)")) {
+            ps.setInt(1, s.id());
+            ps.setString(2, s.nome());
+            ps.setString(3, s.classe());
+            ps.setDouble(4, s.media());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("inserimento fallito: " + e.getMessage(), e);   // il chiamante non vede SQL
+        }
+    }
+
+    public Optional<Studente> trova(int id) {
+        try (PreparedStatement ps = con.prepareStatement("SELECT * FROM studenti WHERE id = ?")) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? Optional.of(leggi(rs)) : Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
 
     public List<Studente> perClasse(String classe) {
         List<Studente> r = new ArrayList<>();
-        for (Studente s : tabella.values()) if (s.classe().equals(classe)) r.add(s);
+        try (PreparedStatement ps = con.prepareStatement("SELECT * FROM studenti WHERE classe = ? ORDER BY id")) {
+            ps.setString(1, classe);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) r.add(leggi(rs));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
         return r;
     }
 
-    public boolean elimina(int id) { return tabella.remove(id) != null; }
+    public boolean aggiorna(Studente s) {
+        String sql = "UPDATE studenti SET nome = ?, classe = ?, media = ? WHERE id = ?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, s.nome());
+            ps.setString(2, s.classe());
+            ps.setDouble(3, s.media());
+            ps.setInt(4, s.id());
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
 
-    public double mediaClasse(String classe) {
-        List<Studente> l = perClasse(classe);
-        if (l.isEmpty()) return 0;
-        double somma = 0;
-        for (Studente s : l) somma += s.media();
-        return somma / l.size();
+    public boolean elimina(int id) {
+        try (PreparedStatement ps = con.prepareStatement("DELETE FROM studenti WHERE id = ?")) {
+            ps.setInt(1, id);
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 }
 
 public class Main {
     public static void main(String[] args) {
-        StudenteDAO dao = new StudenteDAOMemoria();
-        dao.inserisci(new Studente(1, "Anna", "4A", 8.2));
-        dao.inserisci(new Studente(2, "Marco", "4B", 6.5));
-        dao.inserisci(new Studente(3, "Sara", "4A", 7.0));
-        System.out.printf("%.1f%n", dao.mediaClasse("4A"));
+        try (Connection con = DriverManager.getConnection("jdbc:sqlite:scuola.db")) {
+            StudenteDAO dao = new StudenteDAOJdbc(con);
+            System.out.println(dao.perClasse("4A"));
+        } catch (SQLException e) {
+            System.out.println("Errore del database: " + e.getMessage());
+        }
     }
 }
 ```

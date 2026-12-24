@@ -17,7 +17,7 @@ const FILES = {
   'js/content/c3.js': '90d0d1b7a23151b0',
   'js/content/c4.js': 'ca08920e4ec32a2e',
   'js/content/c5.js': '6cf91d3fea05ef31',
-  'js/content/c6.js': '575746cc48929fc1',
+  'js/content/c6.js': '02ff0794e47a082a',
   'js/content/c7.js': '747dec70fd61446e',
   'js/content/c8.js': '75afcf91aede9444',
   'manifest.webmanifest': '59c1464c8cd5547f',

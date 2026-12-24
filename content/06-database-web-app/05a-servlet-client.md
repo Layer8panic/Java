@@ -29,12 +29,65 @@ Ci sono tre «contenitori» di dati, con durate diverse:
 | `session.setAttribute` | finché l'utente naviga | utente loggato, carrello |
 | `getServletContext().setAttribute` (il **contesto dell'applicazione**) | finché l'applicazione è attiva, per **tutti** gli utenti | contatore delle visite totali |
 
+Le servlet girano solo dentro un server, ma il meccanismo della sessione si può provare anche qui. Una mappa fa da elenco delle sessioni e la chiave è l'identificativo che il browser rimanda nel cookie:
+
+```java run
+import java.util.HashMap;
+import java.util.Map;
+
+public class Main {
+    public static void main(String[] args) {
+        Map<String, Integer> sessioni = new HashMap<>();
+        String[] richieste = { "A", "B", "A" };
+        for (String id : richieste) {
+            int visite = sessioni.getOrDefault(id, 0) + 1;      // sessione nuova: si parte da 1
+            sessioni.put(id, visite);
+            System.out.println("utente " + id + ": visita " + visite);
+        }
+    }
+}
+```
+
+```output
+utente A: visita 1
+utente B: visita 1
+utente A: visita 2
+```
+
 :::quiz
 ? Dove salvi il carrello degli acquisti di un utente?
 - In un attributo della servlet
 + Nella sessione dell'utente
 - Nel ServletContext
 > Gli attributi della servlet e il ServletContext sono condivisi da tutti gli utenti: il carrello è personale.
+:::
+
+:::run
+Premi **▶ Prova nell'editor** e aggiungi il logout. Le richieste diventano `{ "A", "B", "A", "esci A", "A" }`: quando il testo comincia con `esci ` il programma toglie quella sessione dalla mappa e stampa `utente A: sessione chiusa`. La visita dopo deve ripartire da 1.
+expect: utente A: sessione chiusa\nutente A: visita 1
+
+```java solution
+import java.util.HashMap;
+import java.util.Map;
+
+public class Main {
+    public static void main(String[] args) {
+        Map<String, Integer> sessioni = new HashMap<>();
+        String[] richieste = { "A", "B", "A", "esci A", "A" };
+        for (String id : richieste) {
+            if (id.startsWith("esci ")) {
+                String chi = id.substring(5);
+                sessioni.remove(chi);                          // come s.invalidate()
+                System.out.println("utente " + chi + ": sessione chiusa");
+                continue;
+            }
+            int visite = sessioni.getOrDefault(id, 0) + 1;
+            sessioni.put(id, visite);
+            System.out.println("utente " + id + ": visita " + visite);
+        }
+    }
+}
+```
 :::
 
 :::lessico
@@ -67,26 +120,14 @@ public class UtentiServlet extends HttpServlet {
 
 > Aprire una connessione al database è un'operazione lenta. Nei server veri le connessioni si prendono da un **pool di connessioni** (un gruppo di connessioni già aperte e riusate), configurato in Tomcat come `DataSource`.
 
-:::run
-Le servlet girano solo dentro un server, ma il meccanismo della sessione si può simulare. Premi **▶ Prova nell'editor**: una mappa fa da elenco delle sessioni, la chiave è l'identificativo che il browser rimanda nel cookie. Tre richieste, due utenti: A torna una seconda volta e il «server» lo riconosce.
-expect: utente A: visita 2
-
-```java solution
-import java.util.HashMap;
-import java.util.Map;
-
-public class Main {
-    public static void main(String[] args) {
-        Map<String, Integer> sessioni = new HashMap<>();
-        String[] richieste = { "A", "B", "A" };
-        for (String id : richieste) {
-            int visite = sessioni.getOrDefault(id, 0) + 1;
-            sessioni.put(id, visite);
-            System.out.println("utente " + id + ": visita " + visite);
-        }
-    }
-}
-```
+:::quiz
+? Nello schema MVC di questa pagina, chi esegue la query sul database?
+- La JSP
+  ! La JSP mostra soltanto la lista che ha ricevuto.
+- La servlet, con la sua `Connection`
+  ! La servlet fa da controllore: chiede i dati e decide quale pagina mostrare.
++ Il DAO, chiamato dalla servlet
+> Se domani cambia il database si tocca solo il DAO: servlet e JSP restano uguali.
 :::
 
 :::lessico

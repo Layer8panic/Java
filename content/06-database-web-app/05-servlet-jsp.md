@@ -6,7 +6,7 @@ minutes: 25
 ---
 
 ## Pagine dinamiche con Java
-Una pagina **statica** è un file HTML sempre uguale. Una pagina **dinamica** viene generata da un programma a ogni richiesta: la lista dei voti di *quello* studente, il carrello di *quel* cliente. In Java lo si fa con le **servlet**, classi che girano dentro un **contenitore di servlet** (*servlet container*) (il più usato è **Apache Tomcat**) e rispondono alle richieste HTTP.
+Una pagina dinamica viene costruita da un programma a ogni richiesta: la lista dei voti di *quello* studente, il carrello di *quel* cliente. In Java lo si fa con le **servlet**, classi che girano dentro un **contenitore di servlet**, di solito **Apache Tomcat**, e rispondono alle richieste HTTP.
 
 ```text
  browser ──richiesta──▶ Tomcat ──▶ trova la servlet per quel percorso ──▶ doGet / doPost
@@ -94,9 +94,19 @@ public class MediaServlet extends HttpServlet {
 }
 ```
 
-> Un modulo HTML controlla i dati (`required`, `type="number"`), ma i controlli del browser si possono aggirare facilmente. Serve la **validazione lato server**: la servlet deve **sempre** ricontrollare tutto: il server non si fida mai del client.
+> Un modulo HTML controlla i dati (`required`, `type="number"`), ma quei controlli si aggirano facilmente. Serve la **validazione lato server**: la servlet ricontrolla **sempre** tutto, perché il server non si fida mai del client.
 
 Dopo un POST che modifica dei dati si risponde di solito con una **redirezione**, `sendRedirect`, verso una pagina di conferma: così se l'utente ricarica la pagina il browser non reinvia il modulo (è lo schema **Post/Redirect/Get**).
+
+:::quiz
+? In un modulo l'utente spunta due caselle, tutte e due con `name="corsi"`. Come le leggi nella servlet?
+- `req.getParameter("corsi")`
+  ! Restituisce solo la prima.
++ `req.getParameterValues("corsi")`
+- `req.getSession().getAttribute("corsi")`
+  ! La sessione conserva quello che ci metti tu, non i campi del modulo.
+> Restituisce un array con tutti i valori. Se nessuna casella è spuntata vale `null`: va controllato prima di scorrerlo.
+:::
 
 :::lessico
 - **Richiesta** (request): l'oggetto `HttpServletRequest` con tutto ciò che il browser ha inviato: parametri, intestazioni, sessione.

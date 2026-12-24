@@ -40,6 +40,23 @@ SELECT * FROM utenti WHERE nome = 'admin' AND password = '' OR '1'='1'
 SELECT * FROM utenti WHERE nome = 'x'; DROP TABLE utenti; --' AND password = 'a'
 ```
 
+:::run
+Premi **▶ Prova nell'editor** e mettiti nei panni di chi attacca: chiama `query` con un nome utente che entra come `admin` e trasforma in un commento, con `--`, tutto il controllo della password.
+expect: --' AND password
+
+```java solution
+public class Main {
+    static String query(String nome, String pw) {
+        return "SELECT * FROM utenti WHERE nome = '" + nome + "' AND password = '" + pw + "'";
+    }
+
+    public static void main(String[] args) {
+        System.out.println(query("admin'--", "qualsiasi"));
+    }
+}
+```
+:::
+
 ## La soluzione: PreparedStatement
 Con un **PreparedStatement**, un'**istruzione preparata**, la query si scrive con dei segnaposto `?`; i valori si passano a parte con `setString`, `setInt`, `setDouble`… Il driver li tratta sempre come **dati**, mai come codice SQL: l'iniezione diventa impossibile. In più la query viene preparata una volta e si può eseguire più volte, più velocemente.
 
@@ -94,21 +111,13 @@ try (PreparedStatement togli = con.prepareStatement("UPDATE conti SET saldo = sa
 }
 ```
 
-:::run
-Premi **▶ Prova nell'editor** sul primo esempio e prova tu un nome utente che, nella query generata, commenta via il controllo della password con `--`.
-expect: --' AND password
-
-```java solution
-public class Main {
-    static String query(String nome, String pw) {
-        return "SELECT * FROM utenti WHERE nome = '" + nome + "' AND password = '" + pw + "'";
-    }
-
-    public static void main(String[] args) {
-        System.out.println(query("admin'--", "qualsiasi"));
-    }
-}
-```
+:::quiz
+? Nel bonifico il primo UPDATE riesce, il secondo lancia un'eccezione. Che cosa fa `rollback()`?
+- Riprova il secondo UPDATE
+- Annulla solo il secondo
+  ! Quello è già fallito da solo. Il problema è il primo, che era riuscito.
++ Annulla anche il primo: i soldi tornano sul conto di partenza
+> Senza transazione i 100 euro sarebbero spariti: tolti da un conto e mai arrivati sull'altro.
 :::
 
 :::lessico
