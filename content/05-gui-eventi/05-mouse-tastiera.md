@@ -20,6 +20,16 @@ Ogni tipo di evento ha la sua interfaccia listener, in `java.awt.event`:
 | `DocumentListener` (`javax.swing.event`) | `insertUpdate`, `removeUpdate`, `changedUpdate` | il testo di una casella cambia, a ogni carattere |
 | `ListSelectionListener` (`javax.swing.event`) | `valueChanged` | cambia la selezione in una JList o JTable |
 
+:::quiz
+? Il pulsante «Invia» deve accendersi appena la casella del nome non è più vuota. Quale listener usi?
+- `ActionListener`
+  ! In una casella di testo scatta solo quando si preme Invio.
+- `FocusListener`
+  ! Avvisa quando il cursore entra o esce dalla casella, non a ogni carattere.
++ `DocumentListener`
+> È l'unico che scatta a ogni carattere scritto o cancellato. Lo provi in questa lezione.
+:::
+
 ## Le classi adapter
 Implementare `MouseListener` obbliga a scrivere **cinque** metodi, anche se te ne serve uno. Le **classi adapter** (`MouseAdapter`, `KeyAdapter`, `WindowAdapter`) implementano già tutti i metodi vuoti: le estendi e sovrascrivi solo quello che ti interessa.
 
@@ -71,41 +81,8 @@ public class Main {
 }
 ```
 
-:::quiz
-? Perché si usa `new MouseAdapter() { … }` invece di `new MouseListener() { … }`?
-+ Per scrivere solo il metodo che serve invece di tutti e cinque
-- Perché MouseListener è deprecata
-- Perché l'adapter è più veloce
-> Una classe che implementa un'interfaccia deve implementarne tutti i metodi; l'adapter li ha già, vuoti.
-:::
-
-## I codici dei tasti
-Gli eventi della tastiera arrivano solo al componente che ha il **focus**, cioè quello selezionato in quel momento (la casella con il cursore che lampeggia, il pulsante con il bordo evidenziato).
-
-`keyPressed` riceve il **codice del tasto** fisico (`e.getKeyCode()`), da confrontare con le costanti `KeyEvent.VK_…`: `VK_LEFT`, `VK_RIGHT`, `VK_UP`, `VK_DOWN`, `VK_ENTER`, `VK_SPACE`, `VK_A`… `keyTyped` invece riceve il **carattere** scritto (`e.getKeyChar()`), utile per i campi di testo.
-
-```java run
-import java.awt.event.KeyEvent;
-
-public class Main {
-    public static void main(String[] args) {
-        int[] tasti = { KeyEvent.VK_LEFT, KeyEvent.VK_ENTER, KeyEvent.VK_A, KeyEvent.VK_SPACE };
-        for (int k : tasti) {
-            System.out.println(k + " " + (k == KeyEvent.VK_ENTER ? "conferma" : "altro"));
-        }
-    }
-}
-```
-
-```output
-37 altro
-10 conferma
-65 altro
-32 altro
-```
-
 :::run
-Premi **▶ Prova nell'editor** sull'esempio del mouse e aggiungi al pannello un `MouseMotionListener` con `MouseAdapter` che, in `mouseMoved`, scrive le coordinate nell'etichetta. Esegui per controllare che si compili.
+Premi **▶ Prova nell'editor** e aggiungi al pannello un `MouseMotionListener` con `MouseAdapter` che, in `mouseMoved`, scrive le coordinate nell'etichetta. Esegui per controllare che si compili.
 compila: mouseMoved
 
 ```java solution
@@ -136,6 +113,54 @@ public class Main {
 :::
 
 
+## I codici dei tasti
+Gli eventi della tastiera arrivano solo al componente che ha il **focus**, cioè quello selezionato in quel momento (la casella con il cursore che lampeggia, il pulsante con il bordo evidenziato).
+
+`keyPressed` riceve il **codice del tasto** fisico (`e.getKeyCode()`), da confrontare con le costanti `KeyEvent.VK_…`: `VK_LEFT`, `VK_RIGHT`, `VK_UP`, `VK_DOWN`, `VK_ENTER`, `VK_SPACE`, `VK_A`… `keyTyped` invece riceve il **carattere** scritto (`e.getKeyChar()`), utile per i campi di testo.
+
+```java run
+import java.awt.event.KeyEvent;
+
+public class Main {
+    public static void main(String[] args) {
+        int[] tasti = { KeyEvent.VK_LEFT, KeyEvent.VK_ENTER, KeyEvent.VK_A, KeyEvent.VK_SPACE };
+        for (int k : tasti) {
+            System.out.println(k + " " + (k == KeyEvent.VK_ENTER ? "conferma" : "altro"));
+        }
+    }
+}
+```
+
+```output
+37 altro
+10 conferma
+65 altro
+32 altro
+```
+
+:::run
+Premi **▶ Prova nell'editor**, aggiungi `KeyEvent.VK_UP` ai tasti e fai stampare `freccia` per tutte e quattro le frecce: `VK_LEFT`, `VK_RIGHT`, `VK_UP` e `VK_DOWN`.
+expect: 38 freccia
+
+```java solution
+import java.awt.event.KeyEvent;
+
+public class Main {
+    public static void main(String[] args) {
+        int[] tasti = { KeyEvent.VK_LEFT, KeyEvent.VK_ENTER, KeyEvent.VK_A, KeyEvent.VK_SPACE, KeyEvent.VK_UP };
+        for (int k : tasti) {
+            String nome = switch (k) {
+                case KeyEvent.VK_ENTER -> "conferma";
+                case KeyEvent.VK_LEFT, KeyEvent.VK_RIGHT, KeyEvent.VK_UP, KeyEvent.VK_DOWN -> "freccia";
+                default -> "altro";
+            };
+            System.out.println(k + " " + nome);
+        }
+    }
+}
+```
+:::
+
 :::lessico
 - **Classe adapter** (adapter class): una classe che implementa un'interfaccia listener con metodi vuoti, da estendere sovrascrivendo solo quelli utili.
 - **Codice del tasto** (key code): il numero che identifica un tasto fisico, confrontato con le costanti `KeyEvent.VK_…`.
@@ -143,7 +168,7 @@ public class Main {
 :::
 
 ## Reagire mentre l'utente scrive
-Un `ActionListener` su una casella di testo scatta solo quando l'utente preme Invio. Per reagire **a ogni carattere** (contare le lettere, controllare il formato mentre si scrive, attivare un pulsante solo quando il campo è pieno) si ascolta il **documento** della casella, cioè il modello che contiene il testo, con un `DocumentListener`:
+Un `ActionListener` su una casella di testo scatta solo quando l'utente preme Invio. Per reagire **a ogni carattere** (contare le lettere, controllare il formato mentre si scrive, attivare un pulsante solo quando il campo è pieno) si ascolta il **documento** della casella, cioè il modello che contiene il testo, con un **DocumentListener**:
 
 ```java run
 import javax.swing.event.DocumentEvent;
@@ -176,7 +201,38 @@ inserito → 9 caratteri (password abbastanza lunga)
 cancellato → 7 caratteri
 ```
 
-In un programma vero si scrive `campo.getDocument().addDocumentListener(…)`: è il modello **MVC** dentro Swing stesso, con il documento come modello e la casella come vista.
+In un programma vero si scrive `campo.getDocument().addDocumentListener(…)`. Il testo sta nel documento e la casella si limita a mostrarlo: è la stessa divisione che più avanti ritroverai nel modello MVC.
+
+:::run
+Premi **▶ Prova nell'editor** e, dopo la cancellazione, fai scrivere all'utente anche `123` in fondo al testo. La posizione giusta è `doc.getLength()`.
+expect: inserito → 10 caratteri (password abbastanza lunga)
+
+```java solution
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.PlainDocument;
+
+public class Main {
+    public static void main(String[] args) throws BadLocationException {
+        PlainDocument doc = new PlainDocument();
+        doc.addDocumentListener(new DocumentListener() {
+            void aggiorna(String cosa) {
+                int n = doc.getLength();
+                System.out.println(cosa + " → " + n + " caratteri" + (n >= 8 ? " (password abbastanza lunga)" : ""));
+            }
+            public void insertUpdate(DocumentEvent e) { aggiorna("inserito"); }
+            public void removeUpdate(DocumentEvent e) { aggiorna("cancellato"); }
+            public void changedUpdate(DocumentEvent e) { }
+        });
+        doc.insertString(0, "ciao", null);
+        doc.insertString(4, "mondo", null);
+        doc.remove(0, 2);
+        doc.insertString(doc.getLength(), "123", null);
+    }
+}
+```
+:::
 
 :::lessico
 - **Documento** (document): il modello che contiene il testo di una casella di testo Swing, separato dal componente che lo mostra.

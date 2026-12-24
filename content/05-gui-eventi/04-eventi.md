@@ -20,6 +20,14 @@ Java usa il **modello a delega**:
                                                     actionPerformed(e)
 ```
 
+:::quiz
+? Quale metodo devi scrivere per gestire il clic su un JButton?
+- mouseClicked(MouseEvent e)
++ actionPerformed(ActionEvent e)
+- onClick()
+> ActionListener ha un solo metodo, actionPerformed. Per questo si può scrivere anche come lambda.
+:::
+
 ## Il meccanismo, senza finestre
 Questo programma ricostruisce il modello a delega con un pulsante «finto», usando le vere classi `ActionEvent` e `ActionListener` di Java. Funziona anche online:
 
@@ -71,12 +79,38 @@ Premuto +1, totale 2
 Hai premuto Reset
 ```
 
-:::quiz
-? Quale metodo devi scrivere per gestire il clic su un JButton?
-- mouseClicked(MouseEvent e)
-+ actionPerformed(ActionEvent e)
-- onClick()
-> ActionListener ha un solo metodo, actionPerformed. Per questo si può scrivere anche come lambda.
+:::run
+Premi **▶ Prova nell'editor** e aggiungi un terzo pulsante `-1` con un listener (lambda) che stampa `Meno uno`; chiama `clic()` su di lui.
+expect: Meno uno
+
+```java solution
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.util.ArrayList;
+import java.util.List;
+
+class Pulsante {
+    private final String etichetta;
+    private final List<ActionListener> ascoltatori = new ArrayList<>();
+
+    Pulsante(String etichetta) { this.etichetta = etichetta; }
+
+    void addActionListener(ActionListener l) { ascoltatori.add(l); }
+
+    void clic() {
+        ActionEvent e = new ActionEvent(this, ActionEvent.ACTION_PERFORMED, etichetta);
+        for (ActionListener l : ascoltatori) l.actionPerformed(e);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Pulsante meno = new Pulsante("-1");
+        meno.addActionListener(e -> System.out.println("Meno uno"));
+        meno.clic();
+    }
+}
+```
 :::
 
 ## Tre modi di scrivere un listener
@@ -141,34 +175,49 @@ public class Main {
 > Un solo listener può ascoltare più pulsanti: dentro `actionPerformed` si distingue con `e.getSource() == piu` oppure con `e.getActionCommand()` (il testo del pulsante).
 
 :::run
-Premi **▶ Prova nell'editor** sul primo esempio e aggiungi un terzo pulsante `-1` con un listener (lambda) che stampa `Meno uno`; chiama `clic()` su di lui.
-expect: Meno uno
+Premi **▶ Prova nell'editor** e riscrivi il listener del pulsante `meno`: al posto della classe anonima usa una lambda, come fa già `azzera`. Esegui per controllare che si compili.
+compila: meno.addActionListener(e ->
 
 ```java solution
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.util.ArrayList;
-import java.util.List;
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
 
-class Pulsante {
-    private final String etichetta;
-    private final List<ActionListener> ascoltatori = new ArrayList<>();
+class Finestra extends JFrame {
+    private int conta = 0;
+    private final JLabel etichetta = new JLabel("Clic: 0");
+    private final JButton piu = new JButton("+1");
+    private final JButton meno = new JButton("-1");
+    private final JButton azzera = new JButton("Azzera");
 
-    Pulsante(String etichetta) { this.etichetta = etichetta; }
+    private class AscoltaPiu implements ActionListener {
+        public void actionPerformed(ActionEvent e) {
+            conta++;
+            aggiorna();
+        }
+    }
 
-    void addActionListener(ActionListener l) { ascoltatori.add(l); }
+    Finestra() {
+        super("Contatore");
+        piu.addActionListener(new AscoltaPiu());
+        meno.addActionListener(e -> { conta--; aggiorna(); });
+        azzera.addActionListener(e -> { conta = 0; aggiorna(); });
 
-    void clic() {
-        ActionEvent e = new ActionEvent(this, ActionEvent.ACTION_PERFORMED, etichetta);
-        for (ActionListener l : ascoltatori) l.actionPerformed(e);
+        setLayout(new FlowLayout());
+        add(meno); add(etichetta); add(piu); add(azzera);
+        pack();
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+    }
+
+    private void aggiorna() {
+        etichetta.setText("Clic: " + conta);
+        meno.setEnabled(conta > 0);
     }
 }
 
 public class Main {
     public static void main(String[] args) {
-        Pulsante meno = new Pulsante("-1");
-        meno.addActionListener(e -> System.out.println("Meno uno"));
-        meno.clic();
+        SwingUtilities.invokeLater(() -> new Finestra().setVisible(true));
     }
 }
 ```

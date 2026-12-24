@@ -17,6 +17,16 @@ Il **sistema di coordinate dello schermo** ha l'origine (0, 0) nell'angolo **in 
   y
 ```
 
+Un'ellisse si disegna allo stesso modo, con `drawOval`: indichi l'angolo in alto a sinistra e le misure del rettangolo che la contiene.
+
+:::quiz
+? Vuoi un cerchio di raggio 50 con centro in (100, 100). Che cosa scrivi?
+- g.drawOval(100, 100, 50, 50)
++ g.drawOval(50, 50, 100, 100)
+- g.drawOval(100, 100, 100, 100)
+> drawOval vuole l'angolo in alto a sinistra del quadrato che contiene il cerchio (centro meno raggio) e il diametro.
+:::
+
 ## paintComponent
 Per disegnare si crea una sottoclasse di `JPanel` e si sovrascrive **`paintComponent(Graphics g)`**. Swing la chiama da solo ogni volta che il pannello va ridisegnato (all'apertura, quando la finestra viene ridimensionata o scoperta). Per chiedere un nuovo disegno, per esempio dopo un clic, si chiama `repaint()`: è la richiesta di **ridisegno**. L'oggetto `g` che ricevi è il **contesto grafico**, la «penna» con colore e carattere correnti.
 
@@ -69,16 +79,8 @@ public class Main {
 
 >! Non chiamare mai `paintComponent` direttamente e non disegnare da dentro un listener: modifica i dati (per esempio la posizione di una figura) e chiama `repaint()`. Swing disegnerà al momento giusto.
 
-:::quiz
-? Vuoi un cerchio di raggio 50 con centro in (100, 100). Che cosa scrivi?
-- g.drawOval(100, 100, 50, 50)
-+ g.drawOval(50, 50, 100, 100)
-- g.drawOval(100, 100, 100, 100)
-> drawOval vuole l'angolo in alto a sinistra del quadrato che contiene il cerchio (centro meno raggio) e il diametro.
-:::
-
 :::run
-Premi **▶ Prova nell'editor** sull'esempio e aggiungi una porta: un rettangolo pieno marrone scuro (`new Color(90, 50, 20)`) largo 25 e alto 40, appoggiato sul prato, dentro la casa. Esegui per controllare che si compili.
+Premi **▶ Prova nell'editor** e aggiungi una porta: un rettangolo pieno marrone scuro (`new Color(90, 50, 20)`) largo 25 e alto 40, appoggiato sul prato, dentro la casa. Esegui per controllare che si compili.
 compila: new Color(90, 50, 20)
 
 ```java solution
@@ -183,6 +185,55 @@ try (AudioInputStream audio = AudioSystem.getAudioInputStream(new File("campanel
 ```
 
 > Anche le immagini e i suoni si provano sul tuo computer: il compilatore online non ha né schermo né altoparlanti. Metti i file nella cartella del progetto, oppure indica il percorso completo.
+
+:::run
+Premi **▶ Prova nell'editor** e, prima della rotazione, disegna un cerchio pieno verde (`Color.GREEN`) con `new Ellipse2D.Double(20, 120, 60, 60)`. Attenzione: `draw` fa il contorno, `fill` riempie. Esegui per controllare che si compili.
+compila: g2.fill(new Ellipse2D.Double(20, 120, 60, 60))
+
+```java solution
+import javax.swing.*;
+import java.awt.*;
+import java.awt.geom.*;
+
+class Area extends JPanel {
+    private final ImageIcon foto = new ImageIcon("logo.png");
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        Graphics2D g2 = (Graphics2D) g;
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+        g2.setStroke(new BasicStroke(4));
+        g2.setColor(new Color(30, 110, 200));
+        g2.draw(new Ellipse2D.Double(20, 20, 120, 80));
+
+        g2.setPaint(new GradientPaint(160, 20, Color.ORANGE, 280, 100, Color.RED));
+        g2.fill(new RoundRectangle2D.Double(160, 20, 120, 80, 25, 25));
+
+        g2.setColor(Color.GREEN);
+        g2.fill(new Ellipse2D.Double(20, 120, 60, 60));
+
+        g2.setColor(Color.DARK_GRAY);
+        g2.rotate(Math.toRadians(-10), 150, 160);
+        g2.drawString("Grafica 2D", 110, 160);
+        if (foto.getIconWidth() > 0) g2.drawImage(foto.getImage(), 20, 180, 64, 64, this);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            JFrame f = new JFrame("Forme, sfumature e immagini");
+            f.add(new Area());
+            f.setSize(320, 300);
+            f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            f.setVisible(true);
+        });
+    }
+}
+```
+:::
 
 :::lessico
 - **Canvas** (Canvas): la vecchia area di disegno di AWT, che si personalizza sovrascrivendo `paint`.

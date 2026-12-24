@@ -75,7 +75,7 @@ public class Main {
 > Con `setLayout(null)` e `setBounds(x, y, larghezza, altezza)` puoi posizionare i componenti a mano (*layout assoluto*). Gli editor visuali a volte lo fanno, ma la finestra non si adatta più: va usato solo per casi particolari.
 
 :::run
-Premi **▶ Prova nell'editor** sull'esempio della calcolatrice e aggiungi a EAST un pannello verticale (`new GridLayout(0, 1)`) con i pulsanti `M+` e `MR`. Esegui per controllare che si compili.
+Premi **▶ Prova nell'editor** e aggiungi a EAST un pannello verticale (`new GridLayout(0, 1)`) con i pulsanti `M+` e `MR`. Esegui per controllare che si compili.
 compila: BorderLayout.EAST
 
 ```java solution
@@ -124,9 +124,9 @@ public class Main {
 :::
 
 ## Contenitori speciali: scorrimento e schede
-Due contenitori di Swing risolvono problemi frequenti:
+Tre contenitori di Swing risolvono problemi frequenti:
 
-- **`JScrollPane`** aggiunge le **barre di scorrimento**, e mostra solo una parte del contenuto, l'**area visibile**, a un componente più grande dello spazio disponibile, tipicamente una `JTextArea`, una `JList` o una `JTable`. Si costruisce passandogli il componente: `new JScrollPane(area)`.
+- **`JScrollPane`** serve quando un componente è più grande dello spazio disponibile, come una `JTextArea` lunga o una `JTable`: ne mostra solo una parte, l'**area visibile**, e aggiunge le **barre di scorrimento**. Si costruisce passandogli il componente: `new JScrollPane(area)`.
 - **`JTabbedPane`**, il **pannello a schede**, mostra più pannelli nello stesso spazio, uno alla volta, scelti con delle **schede** (*tab*) come in un browser.
 - **`JSplitPane`** divide lo spazio in due parti con un separatore trascinabile.
 
@@ -164,6 +164,16 @@ public class Main {
 ```
 
 > Un errore frequente: aggiungere al frame sia la `JTextArea` sia lo `JScrollPane` che la contiene. Un componente può stare in un solo contenitore: si aggiunge **solo** lo `JScrollPane`.
+
+:::quiz
+? Il registro di una classe ha 300 righe in una `JTextArea` di nome `area`. Quale riga scrivi per vederlo tutto?
+- `f.add(area);`
+  ! Vedresti solo le prime righe: le altre resterebbero fuori dalla finestra.
++ `f.add(new JScrollPane(area));`
+- `f.add(area); f.add(new JScrollPane(area));`
+  ! Un componente può stare in un solo contenitore.
+> Lo `JScrollPane` contiene l'area e aggiunge le barre: al frame si aggiunge solo lui.
+:::
 
 :::lessico
 - **Barra di scorrimento** (scroll bar): la barra che permette di spostare la parte visibile di un contenuto più grande della finestra.

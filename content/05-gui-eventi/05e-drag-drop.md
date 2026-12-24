@@ -107,8 +107,8 @@ public class Main {
 > Il drag and drop deve sempre avere un'alternativa: chi usa la tastiera o un lettore di schermo non può trascinare. Di solito si aggiungono due pulsanti «→» e «←» che fanno la stessa cosa.
 
 :::run
-Premi **▶ Prova nell'editor** sull'esempio dei film e alza il limite a 4 film scelti. Esegui per controllare che si compili.
-compila: scelti.getSize() < 4
+Premi **▶ Prova nell'editor** e aggiungi l'alternativa al trascinamento: tra le due liste metti un pulsante `→` che copia nei scelti il film selezionato (`da.getSelectedValue()`), se non c'è già e se c'è ancora posto. La finestra diventa `new GridLayout(1, 3, 8, 8)`. Esegui per controllare che si compili.
+compila: da.getSelectedValue()
 
 ```java solution
 import javax.swing.*;
@@ -121,6 +121,7 @@ public class Main {
             DefaultListModel<String> disponibili = new DefaultListModel<>();
             for (String t : new String[] { "Inside Out", "Wall-E", "Up", "Coco" }) disponibili.addElement(t);
             DefaultListModel<String> scelti = new DefaultListModel<>();
+
             JList<String> da = new JList<>(disponibili);
             JList<String> a = new JList<>(scelti);
             da.setDragEnabled(true);
@@ -128,8 +129,9 @@ public class Main {
             a.setTransferHandler(new TransferHandler() {
                 @Override
                 public boolean canImport(TransferSupport s) {
-                    return s.isDataFlavorSupported(DataFlavor.stringFlavor) && scelti.getSize() < 4;
+                    return s.isDataFlavorSupported(DataFlavor.stringFlavor) && scelti.getSize() < 3;
                 }
+
                 @Override
                 public boolean importData(TransferSupport s) {
                     if (!canImport(s)) return false;
@@ -144,11 +146,19 @@ public class Main {
                     }
                 }
             });
-            JFrame f = new JFrame("Scegli fino a 4 film");
-            f.setLayout(new GridLayout(1, 2, 8, 8));
+
+            JButton aggiungi = new JButton("→");
+            aggiungi.addActionListener(e -> {
+                String titolo = da.getSelectedValue();              // null se non è selezionato niente
+                if (titolo != null && !scelti.contains(titolo) && scelti.getSize() < 3) scelti.addElement(titolo);
+            });
+
+            JFrame f = new JFrame("Scegli fino a 3 film");
+            f.setLayout(new GridLayout(1, 3, 8, 8));
             f.add(new JScrollPane(da));
+            f.add(aggiungi);
             f.add(new JScrollPane(a));
-            f.setSize(420, 220);
+            f.setSize(520, 220);
             f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             f.setVisible(true);
         });

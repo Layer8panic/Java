@@ -6,18 +6,27 @@ minutes: 30
 ---
 
 ## Il progetto
-Il cuore del programma è il **tasso di cambio**: quanto vale 1 euro in ogni valuta. Il risultato passa da un **arrotondamento** a due decimali, gli errori dell'utente diventano un **messaggio di errore all'utente** chiaro, e prima di disegnare la finestra il modello si verifica da solo: è la **prova del modello**.
-
-Un **convertitore di valute** con interfaccia grafica:
+Costruirai un **convertitore di valute** con interfaccia grafica:
 
 - una casella per l'importo, due elenchi a discesa per le valute di partenza e di arrivo, un pulsante **Converti** e un'etichetta per il risultato;
 - i cambi si leggono da un file di testo `cambi.txt` (righe `EUR 1.0`, `USD 1.08`…, valore di 1 euro in quella valuta); se il file manca si usano dei valori predefiniti;
 - un importo non valido mostra un messaggio d'errore, senza bloccare il programma;
 - ogni conversione finisce in uno storico.
 
-Progetto MVC: il **modello** `Cambi` non sa niente della grafica, la **vista** è la finestra, il **controllo** collega i due.
+Il cuore del programma è il **tasso di cambio**: quanto vale 1 euro in ogni valuta. Il risultato passa da un **arrotondamento** a due decimali, e ogni sbaglio dell'utente deve diventare un **messaggio di errore all'utente** chiaro.
+
+:::quiz
+? 1 euro vale 1.08 dollari e 0.85 sterline. Come trasformi 54 dollari in sterline?
+- 54 × 1.08 × 0.85
+  ! Così dai dollari non torni mai in euro.
++ 54 / 1.08 × 0.85, passando dall'euro
+- Non si può: manca il cambio tra dollaro e sterlina
+> 54 dollari sono 50 euro, cioè 42.50 sterline. Con un solo cambio per valuta si può convertire tra due valute qualsiasi.
+:::
 
 ## Il modello
+Il programma segue MVC: il modello `Cambi` non sa niente della grafica, la vista è la finestra, il controllo li collega. Si comincia dal modello, e lo si verifica da solo prima di disegnare la finestra: è la **prova del modello**.
+
 ```java run
 import java.util.*;
 
@@ -62,6 +71,47 @@ public class Main {
 42.50
 [EUR, GBP, USD] [100.00 EUR = 108.00 USD, 54.00 USD = 42.50 GBP]
 ```
+
+:::run
+Premi **▶ Prova nell'editor** e aggiungi la valuta `JPY` con cambio `160`; converti 10 euro in yen.
+expect: 1600.00
+
+```java solution
+import java.util.*;
+
+class Cambi {
+    private final Map<String, Double> perEuro = new TreeMap<>();
+    private final List<String> storico = new ArrayList<>();
+
+    void imposta(String valuta, double valore) {
+        if (valore <= 0) throw new IllegalArgumentException("cambio non valido per " + valuta);
+        perEuro.put(valuta.toUpperCase(), valore);
+    }
+
+    Set<String> valute() { return perEuro.keySet(); }
+
+    double converti(double importo, String da, String a) {
+        if (importo < 0) throw new IllegalArgumentException("l'importo non può essere negativo");
+        Double vDa = perEuro.get(da), vA = perEuro.get(a);
+        if (vDa == null || vA == null) throw new IllegalArgumentException("valuta sconosciuta");
+        double risultato = importo / vDa * vA;
+        storico.add(String.format("%.2f %s = %.2f %s", importo, da, risultato, a));
+        return risultato;
+    }
+
+    List<String> storico() { return Collections.unmodifiableList(storico); }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Cambi c = new Cambi();
+        c.imposta("EUR", 1.0);
+        c.imposta("JPY", 160);
+        System.out.printf("%.2f%n", c.converti(10, "EUR", "JPY"));
+    }
+}
+```
+:::
 
 ## Vista e controllo
 ```java run noverify
@@ -173,47 +223,6 @@ public class Main {
 - Perché JOptionPane non funziona dentro i metodi
 - Perché le eccezioni sono più veloci
 > Così lo stesso modello funziona in una console, in JavaFX o in un'app web.
-:::
-
-:::run
-Premi **▶ Prova nell'editor** sul modello e aggiungi la valuta `JPY` con cambio `160`; converti 10 euro in yen.
-expect: 1600.00
-
-```java solution
-import java.util.*;
-
-class Cambi {
-    private final Map<String, Double> perEuro = new TreeMap<>();
-    private final List<String> storico = new ArrayList<>();
-
-    void imposta(String valuta, double valore) {
-        if (valore <= 0) throw new IllegalArgumentException("cambio non valido per " + valuta);
-        perEuro.put(valuta.toUpperCase(), valore);
-    }
-
-    Set<String> valute() { return perEuro.keySet(); }
-
-    double converti(double importo, String da, String a) {
-        if (importo < 0) throw new IllegalArgumentException("l'importo non può essere negativo");
-        Double vDa = perEuro.get(da), vA = perEuro.get(a);
-        if (vDa == null || vA == null) throw new IllegalArgumentException("valuta sconosciuta");
-        double risultato = importo / vDa * vA;
-        storico.add(String.format("%.2f %s = %.2f %s", importo, da, risultato, a));
-        return risultato;
-    }
-
-    List<String> storico() { return Collections.unmodifiableList(storico); }
-}
-
-public class Main {
-    public static void main(String[] args) {
-        Cambi c = new Cambi();
-        c.imposta("EUR", 1.0);
-        c.imposta("JPY", 160);
-        System.out.printf("%.2f%n", c.converti(10, "EUR", "JPY"));
-    }
-}
-```
 :::
 
 :::lessico

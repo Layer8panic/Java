@@ -15,6 +15,8 @@ Una **finestra di dialogo** è una piccola finestra che si apre sopra quella pri
 | `showInputDialog(padre, domanda)` | una casella di testo | il testo scritto, oppure `null` se l'utente annulla |
 | `showOptionDialog(…)` | pulsanti con testi scelti da te | l'indice del pulsante premuto |
 
+Il numero che ti restituisce una domanda si chiama **valore di ritorno del dialogo**: con `showConfirmDialog` lo confronti con `JOptionPane.YES_OPTION` per sapere se l'utente ha risposto Sì.
+
 Il **tipo** del messaggio sceglie l'icona: `ERROR_MESSAGE`, `WARNING_MESSAGE`, `INFORMATION_MESSAGE`, `QUESTION_MESSAGE`, `PLAIN_MESSAGE` (nessuna icona). Al posto dell'icona standard si può passare un'immagine con `new ImageIcon("roma.jpg")`.
 
 ```java run noverify
@@ -57,20 +59,54 @@ public class Main {
 > Per questo il risultato va controllato con `if (testo == null)` prima di usarlo, altrimenti arriva una NullPointerException.
 :::
 
+:::run
+Premi **▶ Prova nell'editor** e aggiungi, prima della scelta della città, una domanda `showConfirmDialog` «Vuoi vedere le fotografie?»: se la risposta non è `YES_OPTION` il programma termina con `return`. Esegui per controllare che si compili.
+compila: Vuoi vedere le fotografie?
+
+```java solution
+import javax.swing.*;
+
+public class Main {
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            String nome;
+            do {
+                nome = JOptionPane.showInputDialog(null, "Come ti chiami?");
+                if (nome == null) {
+                    int r = JOptionPane.showConfirmDialog(null, "Vuoi uscire?", "Conferma", JOptionPane.YES_NO_OPTION);
+                    if (r == JOptionPane.YES_OPTION) return;
+                    nome = "";
+                } else if (nome.isBlank()) {
+                    JOptionPane.showMessageDialog(null, "Il nome è obbligatorio", "Attenzione", JOptionPane.WARNING_MESSAGE);
+                }
+            } while (nome.isBlank());
+
+            int vuole = JOptionPane.showConfirmDialog(null, "Vuoi vedere le fotografie?", "Fotografie", JOptionPane.YES_NO_OPTION);
+            if (vuole != JOptionPane.YES_OPTION) return;
+
+            String[] citta = { "Roma", "Milano", "Napoli" };
+            int scelta = JOptionPane.showOptionDialog(null, "Quale città vuoi vedere?", "Fotografie",
+                    JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, citta, citta[0]);
+            if (scelta >= 0) {
+                JOptionPane.showMessageDialog(null, "Ciao " + nome.trim() + ", ecco " + citta[scelta]);
+            }
+        });
+    }
+}
+```
+:::
+
 :::lessico
 - **Finestra di dialogo** (dialog box): una piccola finestra che si apre per mostrare un messaggio o chiedere una risposta.
-- **Dialogo modale** (modal dialog): un dialogo che blocca la finestra principale finché non viene chiuso.
 - **Finestra padre** (parent window, owner): la finestra a cui il dialogo appartiene e su cui si centra.
 - **Valore di ritorno del dialogo** (return option): la costante che dice quale pulsante ha premuto l'utente, come `YES_OPTION`.
 :::
 
-I metodi che fanno una domanda restituiscono un numero, il **valore di ritorno del dialogo**: con `showConfirmDialog` lo confronti con `JOptionPane.YES_OPTION` per sapere se l'utente ha risposto Sì.
-
 ## JDialog, JFileChooser e JColorChooser
-Per dialoghi con più campi si crea un **`JDialog`**, che si costruisce come un `JFrame` (componenti, layout, `pack`, `setVisible`). Il secondo parametro del costruttore dice se è **modale**:
+Per dialoghi con più campi si crea un **`JDialog`**, che si costruisce come un `JFrame` (componenti, layout, `pack`, `setVisible`). L'ultimo parametro del costruttore dice se è modale:
 
-- **modale** (`true`), un **dialogo modale**: blocca la finestra principale finché non si chiude; `setVisible(true)` si ferma lì e il codice continua solo dopo la chiusura. Si usa per chiedere dati indispensabili;
-- **non modale** (`false`), un **dialogo non modale**: l'utente può continuare a lavorare anche nella finestra principale, come una tavolozza degli strumenti.
+- un **dialogo modale** (`true`) blocca la finestra principale finché non si chiude: il codice si ferma su `setVisible(true)` e continua solo dopo la chiusura. Si usa per chiedere dati indispensabili;
+- un **dialogo non modale** (`false`) lascia lavorare anche nella finestra principale, come una tavolozza degli strumenti.
 
 Per i compiti più comuni Swing ha dialoghi già pronti: il **selettore di file** `JFileChooser` per scegliere un file da aprire o dove salvare, `JColorChooser` per scegliere un colore.
 
@@ -108,45 +144,18 @@ public class Main {
 }
 ```
 
-:::run
-Premi **▶ Prova nell'editor** sul primo esempio e aggiungi, prima della scelta della città, una domanda `showConfirmDialog` «Vuoi vedere le fotografie?»: se la risposta non è `YES_OPTION` il programma termina con `return`. Esegui per controllare che si compili.
-compila: Vuoi vedere le fotografie?
-
-```java solution
-import javax.swing.*;
-
-public class Main {
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            String nome;
-            do {
-                nome = JOptionPane.showInputDialog(null, "Come ti chiami?");
-                if (nome == null) {
-                    int r = JOptionPane.showConfirmDialog(null, "Vuoi uscire?", "Conferma", JOptionPane.YES_NO_OPTION);
-                    if (r == JOptionPane.YES_OPTION) return;
-                    nome = "";
-                } else if (nome.isBlank()) {
-                    JOptionPane.showMessageDialog(null, "Il nome è obbligatorio", "Attenzione", JOptionPane.WARNING_MESSAGE);
-                }
-            } while (nome.isBlank());
-
-            int vuole = JOptionPane.showConfirmDialog(null, "Vuoi vedere le fotografie?", "Fotografie", JOptionPane.YES_NO_OPTION);
-            if (vuole != JOptionPane.YES_OPTION) return;
-
-            String[] citta = { "Roma", "Milano", "Napoli" };
-            int scelta = JOptionPane.showOptionDialog(null, "Quale città vuoi vedere?", "Fotografie",
-                    JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, citta, citta[0]);
-            if (scelta >= 0) {
-                JOptionPane.showMessageDialog(null, "Ciao " + nome.trim() + ", ecco " + citta[scelta]);
-            }
-        });
-    }
-}
-```
+:::quiz
+? `info` è un dialogo modale. Quando viene stampato `Dialogo chiuso`?
+- Subito, mentre il dialogo è ancora aperto
+  ! Succederebbe con un dialogo non modale.
++ Quando l'utente chiude il dialogo
+- Quando si chiude la finestra principale
+> Con un dialogo modale il codice resta fermo su `setVisible(true)`: la riga dopo aspetta la chiusura.
 :::
 
 :::lessico
 - **JDialog** (JDialog): la classe Swing per creare finestre di dialogo personalizzate, modali o no.
+- **Dialogo modale** (modal dialog): un dialogo che blocca la finestra principale finché non viene chiuso.
 - **Dialogo non modale** (modeless dialog): un dialogo che lascia usare anche la finestra principale mentre resta aperto.
 - **Selettore di file** (file chooser): il dialogo standard per scegliere un file da aprire o il nome con cui salvare.
 :::

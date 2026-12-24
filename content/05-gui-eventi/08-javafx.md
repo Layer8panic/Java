@@ -82,6 +82,15 @@ public class SalutoController {
 }
 ```
 
+:::quiz
+? Nel file FXML il pulsante ha `onAction="#saluta"`. Dove si trova il codice eseguito al clic?
+- Nel file FXML
+  ! L'FXML descrive solo quali componenti ci sono e come sono disposti.
++ Nel metodo `saluta()` del controller
+- In Scene Builder
+> Il cancelletto indica il nome di un metodo del controller, quello scritto in `fx:controller`.
+:::
+
 ## Le proprietà osservabili
 Una caratteristica di JavaFX sono le **proprietà**: valori che avvisano dei loro cambiamenti, e che si possono **collegare**: il **collegamento** (*binding*) tiene due valori sempre uguali. Per esempio `risposta.textProperty().bind(nome.textProperty())` fa sì che l'etichetta copi da sola il testo del campo, a ogni tasto premuto. Dietro c'è lo stesso modello a eventi che conosci:
 

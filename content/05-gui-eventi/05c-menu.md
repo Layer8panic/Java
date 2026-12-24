@@ -24,8 +24,8 @@ JMenuBar                    ← la barra, in alto nella finestra
 
 Un `JMenu` messo dentro un altro menu diventa un **sottomenu**. Ogni voce si gestisce con un `ActionListener`, esattamente come un pulsante. Si possono aggiungere:
 
-- una **scorciatoia da tastiera** (*acceleratore*): `voce.setAccelerator(KeyStroke.getKeyStroke("control S"))`, cioè Ctrl+S;
-- una **lettera sottolineata** (*mnemonico*) per aprire il menu con Alt: `menuFile.setMnemonic(KeyEvent.VK_F)`.
+- un **acceleratore**, cioè una scorciatoia da tastiera: `voce.setAccelerator(KeyStroke.getKeyStroke("control S"))` per Ctrl+S;
+- un **mnemonico**, cioè la lettera sottolineata che apre il menu con Alt: `menuFile.setMnemonic(KeyEvent.VK_F)`.
 
 ```java run noverify
 import javax.swing.*;
@@ -76,12 +76,41 @@ public class Main {
 }
 ```
 
-:::quiz
-? Come si collega la barra dei menu a una finestra?
-- `f.add(barra, BorderLayout.NORTH)`
-+ `f.setJMenuBar(barra)`
-- `barra.setVisible(true)`
-> Il JFrame ha uno spazio riservato per la barra dei menu, sopra il contenuto.
+:::run
+Premi **▶ Prova nell'editor** e aggiungi al menu File la voce «Conta parole» con l'acceleratore `control W`, che mostra con `JOptionPane` quante parole ci sono nell'area. Esegui per controllare che si compili.
+compila: Conta parole
+
+```java solution
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.KeyEvent;
+
+public class Main {
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            JFrame f = new JFrame("Blocco note");
+            JTextArea area = new JTextArea();
+            f.add(new JScrollPane(area));
+            JMenuBar barra = new JMenuBar();
+            JMenu file = new JMenu("File");
+            file.setMnemonic(KeyEvent.VK_F);
+            JMenuItem conta = new JMenuItem("Conta parole");
+            conta.setAccelerator(KeyStroke.getKeyStroke("control W"));
+            conta.addActionListener(e -> {
+                String t = area.getText().trim();
+                int n = t.isEmpty() ? 0 : t.split("\\s+").length;
+                JOptionPane.showMessageDialog(f, n + " parole");
+            });
+            file.add(conta);
+            barra.add(file);
+            f.setJMenuBar(barra);
+            f.setSize(420, 300);
+            f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            f.setVisible(true);
+        });
+    }
+}
+```
 :::
 
 :::lessico
@@ -132,34 +161,45 @@ public class Main {
 > Se disattivi l'`Action` con `setEnabled(false)`, si disattivano insieme la voce di menu e il pulsante: un solo punto di controllo, nessun rischio di dimenticarne uno.
 
 :::run
-Premi **▶ Prova nell'editor** sull'esempio del blocco note e aggiungi al menu File la voce «Conta parole» con l'acceleratore `control W`, che mostra con `JOptionPane` quante parole ci sono nell'area. Esegui per controllare che si compili.
-compila: Conta parole
+Premi **▶ Prova nell'editor** e aggiungi una seconda azione, `minuscolo`, che fa il contrario della prima. Mettila sia nel menu contestuale sia nella barra degli strumenti. Esegui per controllare che si compili.
+compila: toLowerCase()
 
 ```java solution
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.KeyEvent;
+import java.awt.event.ActionEvent;
 
 public class Main {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
-            JFrame f = new JFrame("Blocco note");
             JTextArea area = new JTextArea();
-            f.add(new JScrollPane(area));
-            JMenuBar barra = new JMenuBar();
-            JMenu file = new JMenu("File");
-            file.setMnemonic(KeyEvent.VK_F);
-            JMenuItem conta = new JMenuItem("Conta parole");
-            conta.setAccelerator(KeyStroke.getKeyStroke("control W"));
-            conta.addActionListener(e -> {
-                String t = area.getText().trim();
-                int n = t.isEmpty() ? 0 : t.split("\\s+").length;
-                JOptionPane.showMessageDialog(f, n + " parole");
-            });
-            file.add(conta);
-            barra.add(file);
-            f.setJMenuBar(barra);
-            f.setSize(420, 300);
+
+            Action maiuscolo = new AbstractAction("MAIUSCOLO") {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    area.setText(area.getText().toUpperCase());
+                }
+            };
+            Action minuscolo = new AbstractAction("minuscolo") {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    area.setText(area.getText().toLowerCase());
+                }
+            };
+
+            JPopupMenu popup = new JPopupMenu();
+            popup.add(maiuscolo);
+            popup.add(minuscolo);
+            area.setComponentPopupMenu(popup);
+
+            JToolBar strumenti = new JToolBar();
+            strumenti.add(maiuscolo);
+            strumenti.add(minuscolo);
+
+            JFrame f = new JFrame("Strumenti");
+            f.add(strumenti, BorderLayout.NORTH);
+            f.add(new JScrollPane(area), BorderLayout.CENTER);
+            f.setSize(400, 250);
             f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             f.setVisible(true);
         });

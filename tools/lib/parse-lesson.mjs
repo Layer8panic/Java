@@ -190,7 +190,9 @@ export function parseLesson(src, file) {
   const L = { id: meta.id, t: meta.title, goal: meta.goal || '', min: +(meta.minutes || 20), parts: [], examples: [] };
   if (!L.t) throw new Error(`${file}: manca il titolo`);
   let part = null, buf = [];
-  const flushText = () => { if (part && buf.length) { part.ex += blocks(buf); buf = []; } };
+  // l'app mostra tutta la spiegazione di una sezione e poi i suoi esercizi: il testo dopo un esercizio finirebbe sopra
+  const late = () => { if (part.steps.some(s => s.quiz || s.run)) bad(`${file} › ${part.t}: c'è del testo dopo un esercizio; spostalo prima o apri una nuova sezione ##`); };
+  const flushText = () => { if (part && buf.length) { if (buf.some(l => l.trim())) late(); part.ex += blocks(buf); buf = []; } };
   let lastRun = null, partEx = [];
   for (const t of toks) {
     if (t.k === 'line') {
@@ -202,6 +204,7 @@ export function parseLesson(src, file) {
     if (!part) throw new Error(`${file}: blocco prima della prima sezione ##`);
     if (t.k === 'fence') {
       flushText();
+      if (t.info !== 'editor') late();
       if (t.lang === 'output') {
         const verified = lastRun && part.ex.endsWith('</button></div>');   // l'output segue subito l'esempio
         part.ex += `<pre class="out">${esc(t.text)}</pre>`;
@@ -255,6 +258,8 @@ export function parseLesson(src, file) {
       // «Fallo per me» di un passo «esegui»: carica l'esempio della sezione che produce l'output atteso
       const src = [...partEx].reverse().find(e => st.expect === undefined || (e.out !== undefined && e.out.includes(st.expect))) || partEx[partEx.length - 1];
       if (src && !own) { st.sol = src.code; if (src.stdin) st.stdin = src.stdin; }
+      // la consegna rimanda all'ultimo esempio scritto prima del passo: l'app ci mette il pulsante che lo carica
+      if (/Prova nell'editor/.test(txt.join(' ')) && partEx.length) st.from = partEx.length - 1;
       if (/Prova nell'editor/.test(txt.join(' ')) && !partEx.length) bad(`${where}: il passo dice di premere «Prova nell'editor» ma in questa sezione non c'è un esempio da provare`);
       if (!own && !st.gui && (!src || (st.expect !== undefined && !(src.out !== undefined && src.out.includes(st.expect))))) bad(`${where}: con «Fallo per me» questo passo «esegui» non si può completare (nessun esempio della sezione stampa «${st.expect}»)`);
       part.steps.push(st);

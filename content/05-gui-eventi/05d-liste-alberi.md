@@ -48,6 +48,36 @@ public class Main {
 Totale: 19.0 euro (3 servizi su 4)
 ```
 
+:::run
+Premi **▶ Prova nell'editor** e aggiungi in fondo al modello il servizio `Profumo`, che costa 3 euro. Poi mettilo tra gli scelti: servono una voce, un prezzo e un indice.
+expect: Totale: 22.0 euro (4 servizi su 5)
+
+```java solution
+import javax.swing.DefaultListModel;
+
+public class Main {
+    public static void main(String[] args) {
+        DefaultListModel<String> servizi = new DefaultListModel<>();
+        servizi.addElement("Lavaggio esterno");
+        servizi.addElement("Aspirazione interni");
+        servizi.addElement("Cera");
+        servizi.add(1, "Lavaggio cerchi");
+        servizi.addElement("Profumo");
+        double[] prezzi = { 8, 4, 6, 5, 3 };
+
+        int[] scelti = { 0, 2, 3, 4 };
+        double totale = 0;
+        for (int i : scelti) {
+            System.out.println("- " + servizi.get(i));
+            totale += prezzi[i];
+        }
+        System.out.println("Totale: " + totale + " euro (" + scelti.length + " servizi su " + servizi.getSize() + ")");
+    }
+}
+```
+:::
+
+## La lista in una finestra
 Nella finestra vera la lista va dentro uno `JScrollPane` e il totale si ricalcola nel `ListSelectionListener`:
 
 ```java run noverify
@@ -58,7 +88,7 @@ public class Main {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             String[] voci = { "Lavaggio esterno", "Lavaggio cerchi", "Aspirazione interni", "Cera" };
-            double[] prezzi = { 8, 5, 4, 6 };
+            double[] prezzi = { 8, 4, 6, 5 };
             JList<String> lista = new JList<>(voci);
             lista.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
             JLabel totale = new JLabel("Totale: 0.0 euro");
@@ -78,6 +108,14 @@ public class Main {
     }
 }
 ```
+
+:::quiz
+? Perché il listener comincia con `if (e.getValueIsAdjusting()) return;`?
+- Perché la lista potrebbe essere vuota
++ Perché mentre l'utente trascina arrivano tanti eventi, e interessa solo l'ultimo
+- Perché senza quella riga il programma non si compila
+> Finché la selezione sta ancora cambiando il metodo restituisce `true`: il totale si calcola una volta sola, alla fine.
+:::
 
 :::lessico
 - **Modello di lista** (list model): l'oggetto che contiene le voci di una `JList`; modificarlo aggiorna la lista.
@@ -125,12 +163,34 @@ Foglie: 3, profondità: 2
 
 Nella finestra: `JTree albero = new JTree(radice);` dentro uno `JScrollPane`; la scelta si ascolta con `albero.addTreeSelectionListener(e -> …)` e il nodo scelto si legge con `albero.getLastSelectedPathComponent()`.
 
-:::quiz
-? In un albero di cartelle, che cosa sono le foglie?
-- Le cartelle principali
-+ I nodi senza figli, come i file
-- Solo la radice
-> Una foglia è un nodo che non ha figli; la radice è il nodo da cui parte tutto.
+:::run
+Premi **▶ Prova nell'editor** e aggiungi sotto «Casa» la voce «Pagare la bolletta».
+expect: Foglie: 4, profondità: 2
+
+```java solution
+import javax.swing.tree.DefaultMutableTreeNode;
+import java.util.Enumeration;
+
+public class Main {
+    public static void main(String[] args) {
+        DefaultMutableTreeNode radice = new DefaultMutableTreeNode("Promemoria");
+        DefaultMutableTreeNode scuola = new DefaultMutableTreeNode("Scuola");
+        DefaultMutableTreeNode casa = new DefaultMutableTreeNode("Casa");
+        radice.add(scuola);
+        radice.add(casa);
+        scuola.add(new DefaultMutableTreeNode("Verifica di Java"));
+        scuola.add(new DefaultMutableTreeNode("Ricerca di storia"));
+        casa.add(new DefaultMutableTreeNode("Spesa"));
+        casa.add(new DefaultMutableTreeNode("Pagare la bolletta"));
+        Enumeration<?> e = radice.preorderEnumeration();
+        while (e.hasMoreElements()) {
+            DefaultMutableTreeNode n = (DefaultMutableTreeNode) e.nextElement();
+            System.out.println("  ".repeat(n.getLevel()) + n);
+        }
+        System.out.println("Foglie: " + radice.getLeafCount() + ", profondità: " + radice.getDepth());
+    }
+}
+```
 :::
 
 :::lessico
@@ -173,30 +233,28 @@ Intestazione: Media
 Nella finestra: `JTable t = new JTable(tab); t.setAutoCreateRowSorter(true);` (clic sulle intestazioni per l'**ordinamento delle righe**) e `f.add(new JScrollPane(t));`. La tabella mostra le intestazioni solo dentro uno `JScrollPane`.
 
 :::run
-Premi **▶ Prova nell'editor** sull'esempio dell'albero e aggiungi sotto «Casa» la voce «Pagare la bolletta».
-expect: Foglie: 4, profondità: 2
+Premi **▶ Prova nell'editor** e, dopo la riga tolta, aggiungi `Luca` della `4A` con 9.0. In fondo calcola la media della classe e stampa `Media: 8.0`. Le celle sono di tipo `Object`: per sommarle serve il cast `(double) tab.getValueAt(r, 2)`.
+expect: Media: 8.0
 
 ```java solution
-import javax.swing.tree.DefaultMutableTreeNode;
-import java.util.Enumeration;
+import javax.swing.table.DefaultTableModel;
 
 public class Main {
     public static void main(String[] args) {
-        DefaultMutableTreeNode radice = new DefaultMutableTreeNode("Promemoria");
-        DefaultMutableTreeNode scuola = new DefaultMutableTreeNode("Scuola");
-        DefaultMutableTreeNode casa = new DefaultMutableTreeNode("Casa");
-        radice.add(scuola);
-        radice.add(casa);
-        scuola.add(new DefaultMutableTreeNode("Verifica di Java"));
-        scuola.add(new DefaultMutableTreeNode("Ricerca di storia"));
-        casa.add(new DefaultMutableTreeNode("Spesa"));
-        casa.add(new DefaultMutableTreeNode("Pagare la bolletta"));
-        Enumeration<?> e = radice.preorderEnumeration();
-        while (e.hasMoreElements()) {
-            DefaultMutableTreeNode n = (DefaultMutableTreeNode) e.nextElement();
-            System.out.println("  ".repeat(n.getLevel()) + n);
+        DefaultTableModel tab = new DefaultTableModel(new Object[] { "Studente", "Classe", "Media" }, 0);
+        tab.addRow(new Object[] { "Anna", "4A", 8.2 });
+        tab.addRow(new Object[] { "Marco", "4B", 6.5 });
+        tab.addRow(new Object[] { "Sara", "4A", 7.0 });
+        tab.setValueAt(6.8, 1, 2);
+        tab.removeRow(2);
+        tab.addRow(new Object[] { "Luca", "4A", 9.0 });
+
+        double somma = 0;
+        for (int r = 0; r < tab.getRowCount(); r++) {
+            System.out.println(tab.getValueAt(r, 0) + " | " + tab.getValueAt(r, 1) + " | " + tab.getValueAt(r, 2));
+            somma += (double) tab.getValueAt(r, 2);
         }
-        System.out.println("Foglie: " + radice.getLeafCount() + ", profondità: " + radice.getDepth());
+        System.out.println("Media: " + somma / tab.getRowCount());
     }
 }
 ```

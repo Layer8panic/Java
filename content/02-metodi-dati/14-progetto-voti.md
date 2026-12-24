@@ -69,6 +69,8 @@ public class Main {
 
 > `esito` usa l'operatore ternario: con una media di almeno 6 vale `"promosso"`, altrimenti `"da recuperare"`.
 
+Poi si mettono insieme: `main` legge le righe, separa nome e voti con `split(";")` e conserva nomi e medie in due `ArrayList` parallele (stesso indice, stesso studente). Nel Corso 3 imparerai un modo più elegante: una classe `Studente` con nome e voti insieme.
+
 :::quiz
 ? Perché `leggiVoti` usa `trim()` su ogni pezzo?
 + Perché nell'input potrebbero esserci spazi dopo le virgole, e Integer.parseInt(" 8") fallisce
@@ -76,8 +78,6 @@ public class Main {
 - Non serve, è solo per ordine
 > parseInt accetta solo cifre: con uno spazio lancia NumberFormatException.
 :::
-
-Poi si mettono insieme: `main` legge le righe, separa nome e voti con `split(";")` e conserva nomi e medie in due `ArrayList` parallele (stesso indice, stesso studente). Nel Corso 3 imparerai un modo più elegante: una classe `Studente` con nome e voti insieme.
 
 :::run
 Prima della sfida, premi **▶ Prova nell'editor** e collauda i tre metodi con `leggiVoti("10,9,10,8")`: la media deve essere 9.25.

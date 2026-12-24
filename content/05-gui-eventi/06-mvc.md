@@ -18,10 +18,16 @@ Il pattern **MVC**, **Model-View-Controller**, divide il programma in tre parti:
 
 Il modello è una classe Java normale: si prova con un `main` qualunque, e potresti riusarlo identico con JavaFX, con una pagina web o con un'app Android.
 
-## Un esempio: il termostato
-Il modello qui sotto avvisa la vista quando cambia, senza sapere chi la sta guardando: è lo schema dell'**osservatore** (*observer*), lo stesso dei listener di Swing.
+:::quiz
+? In MVC, dove va il controllo «la temperatura deve stare tra 5 e 30»?
++ Nel modello
+- Nella vista
+- Nel controller, dentro actionPerformed
+> Le regole dei dati stanno nel modello: così valgono qualunque interfaccia lo usi.
+:::
 
-Il modello:
+## Il modello di un termostato
+Prima si scrive il modello, e lo si prova da solo, senza finestre:
 
 ```java run
 class Termostato {                               // MODEL: niente Swing qui dentro
@@ -67,7 +73,44 @@ public class Main {
 Errore: temperatura fuori dai limiti 5.0-30.0
 ```
 
-La vista e il controllo, che usano il modello:
+:::run
+Premi **▶ Prova nell'editor** e aggiungi al modello il metodo `boolean risparmioEnergetico()` che restituisce true se la temperatura è al massimo 19; stampalo dopo aver abbassato la temperatura 3 volte.
+expect: true
+
+```java solution
+class Termostato {
+    private double temperatura = 20.0;
+    private final double min = 5, max = 30;
+
+    double getTemperatura() { return temperatura; }
+
+    void alza() { imposta(temperatura + 0.5); }
+    void abbassa() { imposta(temperatura - 0.5); }
+
+    void imposta(double t) {
+        if (t < min || t > max) {
+            throw new IllegalArgumentException("temperatura fuori dai limiti " + min + "-" + max);
+        }
+        temperatura = t;
+    }
+
+    boolean risparmioEnergetico() { return temperatura <= 19; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Termostato t = new Termostato();
+        t.abbassa();
+        t.abbassa();
+        t.abbassa();
+        System.out.println(t.getTemperatura() + " " + t.risparmioEnergetico());
+    }
+}
+```
+:::
+
+## La vista e il controllo
+La vista mostra la temperatura e ha due pulsanti; il controllo collega i pulsanti al modello:
 
 ```java run noverify
 import javax.swing.*;
@@ -130,45 +173,72 @@ public class Main {
 }
 ```
 
-:::quiz
-? In MVC, dove va il controllo «la temperatura deve stare tra 5 e 30»?
-+ Nel modello
-- Nella vista
-- Nel controller, dentro actionPerformed
-> Le regole dei dati stanno nel modello: così valgono qualunque interfaccia lo usi.
-:::
+Qui è il controllo che aggiorna la vista dopo ogni modifica. Nei programmi più grandi è il modello ad avvisare chi lo sta guardando, con una lista di ascoltatori: è lo schema dell'**osservatore** (*observer*), lo stesso dei listener di Swing.
 
 :::run
-Premi **▶ Prova nell'editor** sul primo esempio e aggiungi al modello il metodo `boolean risparmioEnergetico()` che restituisce true se la temperatura è al massimo 19; stampalo dopo aver abbassato la temperatura 3 volte.
-expect: true
+Premi **▶ Prova nell'editor** e aggiungi alla vista un pulsante `Comfort`, in basso (`BorderLayout.SOUTH`), che porta la temperatura a 21. Tocca al controllo collegarlo al modello, con `m.imposta(21)`. Esegui per controllare che si compili.
+compila: m.imposta(21)
 
 ```java solution
+import javax.swing.*;
+import java.awt.*;
+
 class Termostato {
     private double temperatura = 20.0;
-    private final double min = 5, max = 30;
-
     double getTemperatura() { return temperatura; }
-
     void alza() { imposta(temperatura + 0.5); }
     void abbassa() { imposta(temperatura - 0.5); }
-
     void imposta(double t) {
-        if (t < min || t > max) {
-            throw new IllegalArgumentException("temperatura fuori dai limiti " + min + "-" + max);
-        }
+        if (t < 5 || t > 30) throw new IllegalArgumentException("temperatura fuori dai limiti 5-30");
         temperatura = t;
     }
+}
 
-    boolean risparmioEnergetico() { return temperatura <= 19; }
+class VistaTermostato extends JFrame {
+    final JLabel display = new JLabel("", SwingConstants.CENTER);
+    final JButton piu = new JButton("+");
+    final JButton meno = new JButton("−");
+    final JButton comfort = new JButton("Comfort");
+
+    VistaTermostato() {
+        super("Termostato");
+        display.setFont(display.getFont().deriveFont(28f));
+        add(meno, BorderLayout.WEST);
+        add(display, BorderLayout.CENTER);
+        add(piu, BorderLayout.EAST);
+        add(comfort, BorderLayout.SOUTH);
+        setSize(260, 150);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+    }
+
+    void mostra(double t) { display.setText(String.format("%.1f °C", t)); }
+}
+
+class Controllo {
+    Controllo(Termostato m, VistaTermostato v) {
+        v.piu.addActionListener(e -> esegui(m::alza, m, v));
+        v.meno.addActionListener(e -> esegui(m::abbassa, m, v));
+        v.comfort.addActionListener(e -> esegui(() -> m.imposta(21), m, v));
+        v.mostra(m.getTemperatura());
+    }
+
+    private void esegui(Runnable azione, Termostato m, VistaTermostato v) {
+        try {
+            azione.run();
+            v.mostra(m.getTemperatura());
+        } catch (IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(v, ex.getMessage(), "Attenzione", JOptionPane.WARNING_MESSAGE);
+        }
+    }
 }
 
 public class Main {
     public static void main(String[] args) {
-        Termostato t = new Termostato();
-        t.abbassa();
-        t.abbassa();
-        t.abbassa();
-        System.out.println(t.getTemperatura() + " " + t.risparmioEnergetico());
+        SwingUtilities.invokeLater(() -> {
+            VistaTermostato v = new VistaTermostato();
+            new Controllo(new Termostato(), v);
+            v.setVisible(true);
+        });
     }
 }
 ```

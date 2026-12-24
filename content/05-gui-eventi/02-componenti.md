@@ -15,6 +15,14 @@ Ogni **componente** è un oggetto con i suoi metodi. Quelli che userai di più:
 - i pulsanti di opzione, `JRadioButton`, per scegliere una sola voce: vanno messi in un **gruppo di pulsanti di opzione** (`ButtonGroup`), che spegne gli altri quando ne accendi uno;
 - la **casella combinata**, `JComboBox`, un elenco a discesa: `getSelectedItem()` dice la voce scelta.
 
+:::quiz
+? Due JRadioButton «Sì» e «No» si possono selezionare entrambi. Che cosa manca?
+- setSelected(false) su uno dei due
++ Aggiungerli allo stesso ButtonGroup
+- Metterli nello stesso JPanel
+> Il ButtonGroup rende le scelte esclusive: selezionarne uno deseleziona gli altri.
+:::
+
 ## Un modulo di iscrizione
 ```java run noverify
 import javax.swing.*;
@@ -62,30 +70,8 @@ public class Main {
 
 > `JPasswordField.getPassword()` restituisce un `char[]` e non una `String` di proposito: un array si può cancellare dalla memoria dopo l'uso (`Arrays.fill(pw, ' ')`), una stringa resta finché non passa il garbage collector.
 
-:::quiz
-? Due JRadioButton «Sì» e «No» si possono selezionare entrambi. Che cosa manca?
-- setSelected(false) su uno dei due
-+ Aggiungerli allo stesso ButtonGroup
-- Metterli nello stesso JPanel
-> Il ButtonGroup rende le scelte esclusive: selezionarne uno deseleziona gli altri.
-:::
-
-## Leggere i dati in modo sicuro
-In una GUI l'utente può scrivere qualunque cosa. La regola: **mai fidarsi** del testo di un `JTextField`. Si toglie lo spazio con `trim()`, si controlla che non sia vuoto e si converte dentro un `try`:
-
-```java
-try {
-    int eta = Integer.parseInt(campoEta.getText().trim());
-    if (eta < 0 || eta > 120) throw new NumberFormatException();
-    etichetta.setText("Età registrata: " + eta);
-} catch (NumberFormatException ex) {
-    JOptionPane.showMessageDialog(finestra, "Inserisci un'età valida", "Errore", JOptionPane.ERROR_MESSAGE);
-    campoEta.requestFocus();      // riporta il cursore nel campo sbagliato
-}
-```
-
 :::run
-Premi **▶ Prova nell'editor** sull'esempio del modulo e aggiungi la classe `5A` all'elenco a discesa e una casella di spunta `Accetto il regolamento`. Esegui per controllare che si compili.
+Premi **▶ Prova nell'editor** e aggiungi la classe `5A` all'elenco a discesa e una casella di spunta `Accetto il regolamento`. Esegui per controllare che si compili.
 compila: "Accetto il regolamento"
 
 ```java solution
@@ -124,6 +110,29 @@ public class Main {
     }
 }
 ```
+:::
+
+## Leggere i dati in modo sicuro
+In una GUI l'utente può scrivere qualunque cosa. La regola: **mai fidarsi** del testo di un `JTextField`. Si toglie lo spazio con `trim()`, si controlla che non sia vuoto e si converte dentro un `try`:
+
+```java
+try {
+    int eta = Integer.parseInt(campoEta.getText().trim());
+    if (eta < 0 || eta > 120) throw new NumberFormatException();
+    etichetta.setText("Età registrata: " + eta);
+} catch (NumberFormatException ex) {
+    JOptionPane.showMessageDialog(finestra, "Inserisci un'età valida", "Errore", JOptionPane.ERROR_MESSAGE);
+    campoEta.requestFocus();      // riporta il cursore nel campo sbagliato
+}
+```
+
+:::quiz
+? L'utente scrive ` 16 `, con due spazi, e il programma chiama subito `Integer.parseInt(campo.getText())`. Che cosa succede?
+- L'età diventa 16
+  ! `Integer.parseInt` accetta solo cifre (e il segno): basta uno spazio per farlo fallire.
++ Parte una `NumberFormatException`: gli spazi vanno tolti prima, con `trim()`
+- Swing toglie gli spazi da solo
+> È l'errore più comune con i moduli: il testo sembra giusto, ma lo spazio non si vede.
 :::
 
 :::lessico

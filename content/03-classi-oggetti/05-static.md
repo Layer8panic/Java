@@ -44,6 +44,8 @@ Incasso: 22.5
 - un metodo `static` non ha un oggetto su cui lavorare: **non può** usare gli attributi normali né `this`;
 - un metodo normale invece può usare anche quelli static.
 
+>! L'errore «non-static variable cannot be referenced from a static context» significa che stai usando un attributo normale dentro un metodo static (spesso dentro `main`). Soluzione: crea un oggetto e usa l'attributo attraverso quello.
+
 :::quiz
 ? Perché `main` è static?
 + Perché la JVM lo chiama quando non esiste ancora nessun oggetto
@@ -51,8 +53,6 @@ Incasso: 22.5
 - Perché non restituisce niente
 > Per chiamare un metodo normale servirebbe un oggetto; main deve poter partire prima di tutto.
 :::
-
->! L'errore «non-static variable cannot be referenced from a static context» significa che stai usando un attributo normale dentro un metodo static (spesso dentro `main`). Soluzione: crea un oggetto e usa l'attributo attraverso quello.
 
 ## Classi di utilità e singleton
 Una classe con soli metodi `static` è una **classe di utilità**: non serve creare oggetti, come `Math`. Per evitare che qualcuno li crei per sbaglio, si rende privato il costruttore:

@@ -373,6 +373,7 @@ body.in-ws .toast{bottom:84px}
 .snip{position:relative;margin:.55em 0}
 .snip pre.code{margin:0;padding-bottom:2.6em}
 .snip .snip-try{position:absolute;right:8px;bottom:8px}
+.try-in{display:inline-flex;vertical-align:baseline;margin:2px 0;padding:5px 10px;font-weight:700}
 pre.code.plain{color:var(--text)}
 .ex a{color:var(--pri)}
 .con-out .blk .tipc{white-space:pre-wrap}

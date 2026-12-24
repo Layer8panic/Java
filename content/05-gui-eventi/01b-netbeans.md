@@ -58,6 +58,15 @@ private void btnSommaActionPerformed(java.awt.event.ActionEvent evt) {
 }
 ```
 
+:::quiz
+? Perché il codice chiama `replace(',', '.')` prima di `Double.parseDouble`?
+- Per togliere gli spazi
+  ! Quelli li toglie `trim()`.
++ Perché in Italia si scrive `3,5`, ma `parseDouble` accetta solo il punto
+- Perché NetBeans lo aggiunge da solo
+> Senza la sostituzione `3,5` lancerebbe una `NumberFormatException`, anche se per chi usa il programma è un numero giustissimo.
+:::
+
 :::lessico
 - **Gestore di evento** (event handler): il metodo che viene eseguito quando avviene un evento, come `btnSommaActionPerformed` per il clic.
 :::

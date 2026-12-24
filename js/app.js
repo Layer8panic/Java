@@ -897,6 +897,19 @@ function showTerm(btn) {
   const blk = btn.closest('table') || btn.closest('p,li,blockquote,dd') || btn;
   blk.after(pop); btn.setAttribute('aria-expanded', 'true');
 }
+/* Nei passi «▶ Prova nell'editor» è un pulsante vero: carica l'esempio della sezione a cui si riferisce la consegna,
+   senza dover tornare su a cercarlo. */
+const TRY_TXT = "<b>▶ Prova nell'editor</b>";
+function stepText(it) { return it.from === undefined ? it.do : it.do.replace(TRY_TXT, () => `<button class="btn sm try-in" data-act="trystep">▶ Prova nell'editor</button>`); }
+function tryStep() {
+  const it = curItem(); if (!it || it.from === undefined) return;
+  const d = document.createElement('div'); d.innerHTML = CUR.L.parts[it.pi].ex;
+  const s = d.querySelectorAll('.snip')[it.from]; if (s) trySnip(s);
+}
+function trySnip(s) {
+  setCode(s.querySelector('pre').textContent + '\n'); marks = {}; renderEditor();
+  runProgram({ stdin: s.querySelector('button').dataset.in || '', args: '' });
+}
 function stepHTML(it, done) {
   if (it.type === 'lex') {
     return `<p class="lex-intro">🎓 Le parole tecniche che hai incontrato in questa lezione. Sono quelle che userai nelle verifiche, all'orale e per leggere i messaggi del compilatore.</p><dl class="lex">${it.terms.map(x => `<div><dt>${esc(x.t)}${x.en ? ` <span class="lex-en" lang="en">${esc(x.en)}</span>` : ''}</dt><dd>${x.d}</dd></div>`).join('')}</dl>`;
@@ -906,7 +919,7 @@ function stepHTML(it, done) {
     const from = it.review && LESSONS[it.from] ? `<p class="rev-from">🔁 Dalla lezione ${it.from + 1}, «${esc(LESSONS[it.from].t)}».</p>` : '';
     return `${from}<p>${q.q}</p>${q.code ? `<pre class="code">${esc(q.code)}</pre>` : ''}`;
   }
-  return it.do;
+  return done ? it.do : stepText(it);
 }
 function curControls(it, i) {
   let h = '';
@@ -936,7 +949,7 @@ function renderMini(kind, html) {
   const it = curItem();
   if (!it) { m.innerHTML = '<b>🎉 Lezione completata!</b>'; return; }
   if (it.type === 'ex') { m.innerHTML = `<b>📖 Leggi la spiegazione</b> nella scheda Lezione.`; return; }
-  const txt = it.type === 'quiz' ? 'Rispondi alla domanda nella scheda Lezione.' : it.type === 'lex' ? 'Leggi le parole tecniche nella scheda Lezione.' : it.do;
+  const txt = it.type === 'quiz' ? 'Rispondi alla domanda nella scheda Lezione.' : it.type === 'lex' ? 'Leggi le parole tecniche nella scheda Lezione.' : stepText(it);
   m.innerHTML = `<div class="mini-do"><b>${it.type === 'sfida' ? '🏆 Sfida' : 'Ora:'}</b> ${txt}</div>${kind ? `<div class="mini-fb ${kind}">${html}</div>` : ''}`;
 }
 $('#tBody').addEventListener('click', e => {
@@ -956,7 +969,8 @@ $('#tBody').addEventListener('click', e => {
   if (a === 'restart') return openLesson(CUR.li, { restart: true });
   if (a === 'nextL') return gotoLesson(CUR.li + 1);
   if (a === 'cert') return showCert();
-  if (a === 'try') { setCode(b.closest('.snip').querySelector('pre').textContent + '\n'); marks = {}; renderEditor(); runProgram({ stdin: b.dataset.in || '', args: '' }); return; }
+  if (a === 'try') return trySnip(b.closest('.snip'));
+  if (a === 'trystep') return tryStep();
   if (a === 'nextC') return openNextCourse();
 });
 function exDone() {
@@ -998,7 +1012,7 @@ function later(it, go, ms) {
   CUR.next = () => { clearTimeout(CUR.nextT); CUR.next = null; CUR.lock = false; if (curItem() === it) go(); };
   CUR.nextT = setTimeout(CUR.next, ms);
 }
-$('#mini').addEventListener('click', e => { if (e.target.closest('[data-act=next]') && CUR.next) CUR.next(); });
+$('#mini').addEventListener('click', e => { if (e.target.closest('[data-act=next]') && CUR.next) CUR.next(); else if (e.target.closest('[data-act=trystep]')) tryStep(); });
 function stripTags(h) { const d = document.createElement('div'); d.innerHTML = h; return d.textContent; }
 function stepDone(msg) {
   const it = curItem(); const i = CUR.i;
@@ -1043,7 +1057,7 @@ function onRunDone() {
     const lr = Q.last;
     if (!lr || lr.offline || lr.stopped) return;
     if (lr.compileError) { fb('bad', `Il compilatore ha trovato un errore alla <b>riga ${lr.compileError.line}</b>. Leggi il messaggio nella console, correggi e premi di nuovo ▶ Esegui.`); return; }
-    if (it.has && !Q.code.includes(it.has)) { fb('bad', `🤔 Il programma si compila, ma nel codice non trovo ancora <code>${esc(it.has)}</code>. Rileggi la consegna.`); return; }
+    if (it.has && !flat(Q.code).includes(flat(it.has))) { fb('bad', `🤔 Il programma si compila, ma nel codice non trovo ancora <code>${esc(it.has)}</code>. Rileggi la consegna.`); return; }
     return stepDone();
   }
   if (it.type === 'run') {
@@ -1163,6 +1177,7 @@ function verifySfida() {
   else { fb('bad', '🤔 Alcuni test non passano. Guarda i dettagli qui sopra, correggi e verifica di nuovo.'); announce('Alcuni test non sono superati.'); }
 }
 const norm = s => String(s).replace(/[ \t]+\n/g, '\n').replace(/\s+$/, '');
+const flat = s => String(s).replace(/\s+/g, '').toLowerCase();   // confronto che ignora spazi e maiuscole
 
 function lessonDone() {
   const L = CUR.L, s = lesState();
