@@ -8,7 +8,7 @@ minutes: 20
 ## Ora compila un vero Java
 Nel Corso 1 il codice girava dentro un interprete fatto apposta per imparare. Da qui in avanti premi **▶ Esegui** e il programma passa da un vero compilatore Java, lo stesso che useresti sul tuo computer.
 
-Cambiano due cose. Il controllo non avviene più mentre scrivi, ma quando premi Esegui. E se il programma legge dalla tastiera, i dati vanno scritti **prima**, nel riquadro **⌨️ Input del programma**, una riga per valore: il programma riceve tutto insieme.
+Cambiano due cose. Il controllo non avviene più mentre scrivi, ma quando premi Esegui. E se il programma legge dalla tastiera, i dati vanno scritti **prima**, nel riquadro **⌨️ Input del programma** che compare sotto il codice, una riga per valore: il programma riceve tutto insieme.
 
 Gli errori arrivano in inglese, come sul computer. L'app li spiega in italiano ma ti lascia anche il messaggio originale, perché imparare a leggerlo ti servirà sempre.
 

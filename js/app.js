@@ -141,6 +141,7 @@ function giveBadge(id) {
 
 /* ---------- utilità UI ---------- */
 let toastT = 0;
+document.addEventListener('pointerdown', () => $('#toast').classList.remove('show'));   // un tocco qualsiasi toglie l'avviso di mezzo
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3200); }
 function announce(msg, assertive) { const el = $(assertive ? '#liveA' : '#live'); el.textContent = ''; setTimeout(() => { el.textContent = msg; }, 60); }
 function confetti() {
@@ -281,7 +282,9 @@ function setCode(code, quiet) {
     if (!ok) { ta.value = code; onCode(); }
     ta.setSelectionRange(0, 0); ta.scrollTop = 0;
   } else { ta.value = code; ta.scrollTop = 0; onCode(); }
+  edTop = !ta.offsetParent;
 }
+let edTop = false;
 function lineAt(pos) { const v = ta.value; const s = v.lastIndexOf('\n', pos - 1) + 1; let e = v.indexOf('\n', pos); if (e < 0) e = v.length; return { s, e, text: v.slice(s, e) }; }
 ta.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runProgram(); return; }
@@ -354,6 +357,30 @@ const KEYS = [['⇥', '    ', 'Tab, quattro spazi'], ['{', '{'], ['}', '}'], ['(
 $('#keys').innerHTML = KEYS.map(([l, v, a], i) => `<button type="button" data-i="${i}" aria-label="${esc(a || l)}">${esc(l)}</button>`).join('');
 $('#keys').addEventListener('pointerdown', e => { if (e.target.closest('button')) e.preventDefault(); });
 $('#keys').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; insertText(KEYS[+b.dataset.i][1]); });
+/* Aprendosi, la tastiera del telefono non restringe la pagina (né su iPhone né su Android): copre i simboli e le ultime
+   righe di codice. Con la classe «kb» l'area di lavoro occupa solo lo spazio che resta visibile sopra la tastiera. */
+const VV = window.visualViewport, work = $('#work');
+function fitKb() {
+  const a = document.activeElement, b = document.body.classList;
+  const on = !!VV && isMobile() && VV.scale < 1.1 && document.documentElement.clientHeight - VV.height > 140 && work.contains(a) && /^(TEXTAREA|INPUT)$/.test(a.tagName);
+  if (!on && !b.contains('kb')) return;
+  const first = on && !b.contains('kb');
+  b.toggle('kb', on); b.toggle('kb-low', on && VV.height < 260);
+  const top = Math.max(0, VV.offsetTop) + 'px';
+  work.style.top = on ? top : ''; work.style.height = on ? VV.height + 'px' : ''; document.body.style.setProperty('--kb-top', top);
+  if (first && a === ta) caretInView();
+}
+function caretInView() {
+  const s = getComputedStyle(ta), lh = parseFloat(s.lineHeight), y = parseFloat(s.paddingTop) + (ta.value.slice(0, ta.selectionStart).split('\n').length - 1) * lh;
+  if (y - lh < ta.scrollTop) ta.scrollTop = y - lh;
+  else if (y + 2 * lh > ta.scrollTop + ta.clientHeight) ta.scrollTop = y + 2 * lh - ta.clientHeight;
+}
+if (VV) ['resize', 'scroll'].forEach(e => VV.addEventListener(e, fitKb));
+['focusin', 'focusout'].forEach(e => work.addEventListener(e, () => setTimeout(() => {
+  const on = document.activeElement === ta, was = work.classList.contains('typing');
+  work.classList.toggle('typing', on); fitKb();
+  if (on && !was && isMobile()) caretInView();
+}, 60)));
 $('#btnFontUp').onclick = () => { P.set.efs = Math.min(1.8, +(P.set.efs + .1).toFixed(2)); applySet(); save(); };
 $('#btnFontDown').onclick = () => { P.set.efs = Math.max(.7, +(P.set.efs - .1).toFixed(2)); applySet(); save(); };
 
@@ -365,7 +392,7 @@ function onCode() {
   if (CUR.L) { lesState().code = ta.value; save(); }
   clearTimeout(liveT); clearTimeout(checkT); clearTimeout(badT);
   $('#edLive').textContent = ''; $('#edLive').className = 'live';
-  if (isRemote()) { $('#edLive').textContent = 'JDK reale · premi ▶ Esegui per compilare'; marks = {}; return; }
+  if (isRemote()) { inputBox(); $('#edLive').textContent = (isKotlin() ? 'Kotlin' : 'JDK') + ' reale · premi ▶ Esegui per compilare'; marks = {}; return; }
   checkT = setTimeout(() => tutorCheck(false), 320);
   liveT = setTimeout(liveCompile, 1100);
   badT = setTimeout(() => tutorCheck(true), 1600);
@@ -567,7 +594,23 @@ let RC = null;
 const EXIT = { 137: 'Il programma è stato fermato dal sistema: forse ha usato troppa memoria o troppo tempo.' };
 const offlineMsg = why => why === 'offline' ? 'Sei offline: per compilare dal Corso 2 serve internet' : why === 'timeout' ? 'Il compilatore online non ha risposto in tempo' : why === 'busy' ? 'Il compilatore online è sovraccarico in questo momento' : 'Non riesco a raggiungere il compilatore online';
 // legge dalla tastiera solo chi usa System.in (un BufferedReader su un file non conta)
-const readsInput = code => /\bSystem\s*\.\s*in\b/.test(code.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:[^"\\\n]|\\.)*"/g, ''));
+const bare = code => code.replace(isKotlin() ? /\/\/[^\n]*|\/\*[\s\S]*?\*\//g : /\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:[^"\\\n]|\\.)*"/g, '""');
+const readsInput = code => (isKotlin() ? /\breadl(?:n|ine)|\bSystem\s*\.\s*`?in\b/i : /\bSystem\s*\.\s*in\b|\bIO\s*\.\s*read/).test(bare(code));
+// argomenti di main usati davvero, non solo dichiarati
+function usesArgs(code) {
+  const c = bare(code), m = /\bmain\s*\(\s*(?:final\s+)?String\s*(?:\[\s*\]|\.\.\.)?\s*(\w+)|\bmain\s*\(\s*(\w+)\s*:\s*Array/.exec(c);
+  return !!m && c.split(new RegExp(`\\b${m[1] || m[2]}\\b`)).length > 2;
+}
+/* Il riquadro dell'input compare solo con i programmi che leggono dalla tastiera o usano gli argomenti: con gli altri
+   sarebbe soltanto ingombro. Accanto al nome si vede che cosa contiene. */
+function inputBox() {
+  const b = $('#stdinBox'), i = $('#stdin').value.trim(), a = $('#argsIn').value.trim(), p = $('#stdinPrev'), reads = isRemote() && readsInput(ta.value);
+  b.hidden = !isRemote() || !(b.open || i || a || reads || usesArgs(ta.value));
+  p.className = reads && !i ? 'todo' : '';
+  p.textContent = b.open ? '' : reads && !i ? 'da riempire' : [i.split('\n').join(' ⏎ '), a && 'args: ' + a].filter(Boolean).join('   ');
+}
+['#stdin', '#argsIn'].forEach(q => $(q).addEventListener('input', inputBox));
+$('#stdinBox').addEventListener('toggle', inputBox);
 // argomenti come li divide il terminale: spazi come separatori, virgolette per tenere insieme più parole
 function splitArgs(s) {
   const out = []; const re = /"([^"]*)"|'([^']*)'|(\S+)/g; let m;
@@ -598,6 +641,7 @@ async function runRemote(opts = {}) {
   P.stats.runs++; save();
   if (opts.stdin !== undefined) $('#stdin').value = opts.stdin;
   if (opts.args !== undefined) $('#argsIn').value = opts.args;
+  inputBox();
   const stdin = $('#stdin').value;
   conClear(); if (isMobile()) setPane('out');
   marks = {}; renderEditor();
@@ -640,7 +684,7 @@ async function runRemote(opts = {}) {
   if (lastRunFailed) { P.stats.fixes++; lastRunFailed = false; if (P.stats.fixes >= 5) giveBadge('bug'); save(); }
   st.textContent = r.warnings.length ? `▲ ${r.warnings.length} avvisi` : '✓ Compilato senza errori'; st.className = r.warnings.length ? 'live w' : 'live';
   conAdd('ok', `✓ ${r.known ? 'Esempio della lezione, già verificato con ' + (isKotlin() ? 'Kotlin' : 'il JDK') + '. Se lo modifichi viene compilato online.' : `Compilato da ${r.provider}.`}${stdin.trim() ? ' Input: ' + stdin.trim().split('\n').join(' ⏎ ') : ''}\n`);
-  if (!stdin.trim() && (isKotlin() ? /\breadl(?:n|ine)\s*\(/.test(code) : readsInput(code))) conBlock('w', '▲ Il programma legge dalla tastiera (System.in), ma il riquadro «Input del programma» è vuoto', '💡 Scrivi i valori nel riquadro (uno per riga) e premi di nuovo ▶ Esegui: senza input lo Scanner si ferma con NoSuchElementException e readLine restituisce null.');
+  if (!stdin.trim() && readsInput(code)) conBlock('w', '▲ Il programma legge dalla tastiera (System.in), ma il riquadro «Input del programma» è vuoto', '💡 Scrivi i valori nel riquadro (uno per riga) e premi di nuovo ▶ Esegui: senza input lo Scanner si ferma con NoSuchElementException e readLine restituisce null.');
   if (r.out) conAdd('o', r.out.length > 100000 ? r.out.slice(0, 100000) + '\n… (output troppo lungo, tagliato)\n' : (r.out.endsWith('\n') ? r.out : r.out + '\n'));
   if (r.err) conAdd('e', r.err.endsWith('\n') ? r.err : r.err + '\n');
   let ok = true;
@@ -798,8 +842,8 @@ function openLesson(li, opts = {}) {
   lastRun = null;
   traceUI('off');
   $('#tMod').innerHTML = `<span>${MODULES[L.m].icon || ''} Corso ${courseNo()} · Modulo ${L.m + 1} · ${esc(MODULES[L.m].t)}</span><span class="min" title="Durata pensata per una sessione di attenzione di 20 minuti">⏱ ${L.min || 20} min</span>`;
-  $('#stdinBox').hidden = !isRemote();
-  if (isRemote()) { $('#stdin').value = ''; $('#argsIn').value = ''; $('#edLive').textContent = (isKotlin() ? 'Kotlin reale' : 'JDK reale') + ' · premi ▶ Esegui per compilare'; $('#edLive').className = 'live'; }
+  $('#stdin').value = $('#argsIn').value = ''; $('#stdinBox').open = false; inputBox();
+  if (isRemote()) { $('#edLive').textContent = (isKotlin() ? 'Kotlin reale' : 'JDK reale') + ' · premi ▶ Esegui per compilare'; $('#edLive').className = 'live'; }
   $('#tTitle').textContent = `${li + 1}. ${L.t}`;
   $('#btnBadges').dataset.course = COURSE.id;
   $('#tGoal').textContent = L.goal || '';
@@ -949,13 +993,20 @@ function curControls(it, i) {
   return h;
 }
 function fb(kind, html) { const f = $('#fb'); if (!f) return; f.className = 'fb show ' + kind; f.innerHTML = html; renderMini(kind, html); }
+/* Riassunto della consegna sopra l'editor, per il telefono: lì lezione, codice e output sono schede separate.
+   CUR.unseen: il passo è stato completato da un'altra scheda e nella Lezione c'è qualcosa di nuovo da leggere prima di continuare. */
+const mustRead = i => { const it = CUR.items[i], p = CUR.items[i - 1]; return !!it && (/^(ex|quiz|lex|sfida)$/.test(it.type) || !!p && p.type === 'ex' && p.pi === it.pi); };
+const toRead = () => !!CUR.unseen && mustRead(CUR.i);
 function renderMini(kind, html) {
   const m = $('#mini'); if (!m || !CUR.L) return;
-  const it = curItem();
+  const it = curItem(), go = (t, a = 'lesson') => ` <button class="btn sm pri mini-go" data-act="${a}">${t} <span aria-hidden="true">→</span></button>`;
   if (!it) { m.innerHTML = '<b>🎉 Lezione completata!</b>'; return; }
-  if (it.type === 'ex') { m.innerHTML = `<b>📖 Leggi la spiegazione</b> nella scheda Lezione.`; return; }
-  const txt = it.type === 'quiz' ? 'Rispondi alla domanda nella scheda Lezione.' : it.type === 'lex' ? 'Leggi le parole tecniche nella scheda Lezione.' : stepText(it);
-  m.innerHTML = `<div class="mini-do"><b>${it.type === 'sfida' ? '🏆 Sfida' : 'Ora:'}</b> ${txt}</div>${kind ? `<div class="mini-fb ${kind}">${html}</div>` : ''}`;
+  m.classList.toggle('next', toRead());
+  if (toRead()) { m.innerHTML = `<div class="mini-fb ok">✅ ${CUR.okMsg || 'Passo completato!'}</div>${go('Continua la lezione')}`; return; }
+  if (it.type === 'ex') { m.innerHTML = `<b>📖 C'è una spiegazione da leggere.</b>${go('Vai alla lezione')}`; return; }
+  if (it.type === 'quiz' || it.type === 'lex') { m.innerHTML = `<b>${it.type === 'quiz' ? '❓ C\'è una domanda per te.' : '🎓 Ci sono le parole tecniche da leggere.'}</b>${go('Vai alla lezione')}`; return; }
+  m.innerHTML = `<div class="mini-do">${it.type === 'sfida' ? '<button class="btn sm pri mini-go" data-act="verify">✔ Verifica</button><b>🏆 Sfida</b>' : '<b>Ora:</b>'} ${stepText(it)}</div>${kind ? `<div class="mini-fb ${kind}">${html}</div>` : ''}${kind === 'bad' || it.type === 'code' && kind !== 'ok' ? go('Vai al codice', 'code') : ''}`;
+  m.scrollTop = kind && kind !== 'info' ? m.scrollHeight : 0;
 }
 $('#tBody').addEventListener('click', e => {
   const tb = e.target.closest('button.term'); if (tb) return showTerm(tb);
@@ -1000,9 +1051,10 @@ function advance(silent, focus) {
   const s = lesState(); s.i = CUR.i; s.k = CUR.items[CUR.i] ? CUR.items[CUR.i].key : null;
   CUR.stepStart = Date.now(); CUR.hintN = 0;
   CUR.startCode = ta.value; s.sc = CUR.startCode; s.code = ta.value;
+  CUR.unseen = isMobile() && $('#ws').dataset.pane !== 'lesson';
   save();
   if (CUR.i >= CUR.items.length) { renderTutor(true); return lessonDone(); }
-  renderTutor(focus ? 'focus' : true);
+  renderTutor(focus || isMobile() ? 'focus' : true);
   const it = curItem();
   if (focus) { const el = $('#it' + CUR.i); el && el.focus({ preventScroll: true }); }
   if (!silent) { }
@@ -1017,7 +1069,16 @@ function later(it, go, ms) {
   CUR.next = () => { clearTimeout(CUR.nextT); CUR.next = null; CUR.lock = false; if (curItem() === it) go(); };
   CUR.nextT = setTimeout(CUR.next, ms);
 }
-$('#mini').addEventListener('click', e => { if (e.target.closest('[data-act=next]') && CUR.next) CUR.next(); else if (e.target.closest('[data-act=trystep]')) tryStep(); });
+// se dopo la risposta lo studente scorre per rileggere, si aspetta che sia lui a toccare «Avanti»
+['wheel', 'touchmove', 'keydown'].forEach(e => $('#tutor').addEventListener(e, x => { if (CUR.next && curItem().type === 'quiz' && (!x.key || /^(Arrow|Page|Home|End)/.test(x.key))) clearTimeout(CUR.nextT); }, { passive: true }));
+$('#mini').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'), a = b && b.dataset.act;
+  if (a === 'next' && CUR.next) CUR.next();
+  else if (a === 'trystep') tryStep();
+  else if (a === 'lesson') setPane('lesson');
+  else if (a === 'code') setPane('code', true);
+  else if (a === 'verify') { setPane('lesson'); setTimeout(() => { verifySfida(); seeFb(); }, 80); }
+});
 function stripTags(h) { const d = document.createElement('div'); d.innerHTML = h; return d.textContent; }
 function stepDone(msg) {
   const it = curItem(); const i = CUR.i;
@@ -1031,10 +1092,12 @@ function stepDone(msg) {
   if (el) el.classList.add('done');
   const delay = it.type === 'sfida' ? 1300 : 1100;
   later(it, () => advance(), delay);
-  if (isMobile() && $('#ws').dataset.pane !== 'lesson') toast('✅ ' + stripTags(msg || it.ok || 'Passo completato'));
+  CUR.okMsg = msg || it.ok || 'Perfetto!';
+  // se dopo c'è da leggere, il messaggio resta fermo sopra l'editor con il pulsante per continuare
+  if (isMobile() && $('#ws').dataset.pane !== 'lesson' && CUR.items[i + 1] && !mustRead(i + 1)) toast('✅ ' + stripTags(CUR.okMsg));
 }
 function tutorCheck(idle) {
-  const it = curItem(); if (!it || CUR.lock) return;
+  const it = curItem(); if (!it || CUR.lock || toRead()) return;
   if (it.type !== 'code') return;
   let Q;
   try { Q = mkQ(ta.value); } catch (e) { return; }
@@ -1046,8 +1109,9 @@ function tutorCheck(idle) {
   try { msg = it.bad ? it.bad(Q) : null; } catch (e) { msg = null; }
   if (msg) fb('bad', '🤔 ' + msg);
 }
-function onRunDone() {
-  const it = curItem(); if (!it || CUR.lock) return;
+function onRunDone() { judgeRun(); seeFb(); }
+function judgeRun() {
+  const it = curItem(); if (!it || CUR.lock || toRead()) return;
   const Q = mkQ(ta.value);
   if (it.type === 'run' && (it.expectError || it.expectStop)) {
     let ok = false; try { ok = it.check ? !!it.check(Q) : true; } catch (e) { }
@@ -1109,6 +1173,7 @@ function solveStep() {
   if (it.type === 'sfida') { setTimeout(verifySfida, 100); return; }
   setTimeout(() => tutorCheck(false), 50);
 }
+function seeFb() { const f = $('#fb'); if (f && f.offsetParent && f.classList.contains('show')) f.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' }); }
 function answer(k, btn) {
   const it = curItem(); const q = it.quiz;
   if (k === q.a) {
@@ -1120,12 +1185,13 @@ function answer(k, btn) {
     fb('ok', `✅ ${first ? 'Esatto!' : 'Ora sì!'} ${q.why || ''} <button type="button" class="btn sm pri next" data-act="next">Avanti <span aria-hidden="true">→</span></button>`);
     announce('Risposta corretta. ' + stripTags(q.why || ''));
     const go = $('[data-act=next]'); if (go) go.focus({ preventScroll: true });
-    later(it, () => advance(false, true), Math.max(2000, Math.min(7000, stripTags(q.why || '').length * 50)));
+    seeFb();
+    later(it, () => advance(false, true), Math.max(2500, Math.min(9000, 1000 + stripTags(q.why || '').length * 55)));
   } else {
     it._wrong = true;
     btn.classList.add('wrong'); btn.disabled = true;
     const why = q.no && q.no[k] ? q.no[k] : 'Rileggi la spiegazione qui sopra e riprova.';
-    fb('bad', `❌ Non è corretto. ${why}`);
+    fb('bad', `❌ Non è corretto. ${why}`); seeFb();
     announce('Risposta sbagliata. ' + stripTags(why));
   }
 }
@@ -1157,7 +1223,7 @@ async function verifySfidaRemote(it) {
     if (list) list.innerHTML = h;
     if (allOk) stepDone(it.ok || 'Tutti i test superati con un vero compilatore: sfida vinta!');
     else { fb('bad', '🤔 Alcuni test non passano. Guarda i dettagli qui sopra, correggi e verifica di nuovo.'); announce('Alcuni test non sono superati.'); }
-  } finally { stop(); CUR.verifying = false; const b2 = $('[data-act=verify]'); if (b2) b2.disabled = false; }
+  } finally { stop(); CUR.verifying = false; seeFb(); const b2 = $('[data-act=verify]'); if (b2) b2.disabled = false; }
 }
 function verifySfida() {
   const it = curItem(); if (!it || it.type !== 'sfida') return;
@@ -1185,7 +1251,7 @@ function verifySfida() {
   });
   if (list) list.innerHTML = h;
   if (allOk) stepDone(it.ok || 'Tutti i test superati: sfida vinta!');
-  else { fb('bad', '🤔 Alcuni test non passano. Guarda i dettagli qui sopra, correggi e verifica di nuovo.'); announce('Alcuni test non sono superati.'); }
+  else { fb('bad', '🤔 Alcuni test non passano. Guarda i dettagli qui sopra, correggi e verifica di nuovo.'); seeFb(); announce('Alcuni test non sono superati.'); }
 }
 const norm = s => String(s).replace(/[ \t]+\n/g, '\n').replace(/\s+$/, '');
 const flat = s => String(s).replace(/\s+/g, '').toLowerCase();   // confronto che ignora spazi e maiuscole
@@ -1217,7 +1283,7 @@ $('#btnPrevL').onclick = () => gotoLesson(CUR.li - 1);
 $('#btnNextL').onclick = () => gotoLesson(CUR.li + 1);
 $('#btnReset').onclick = () => {
   if (!CUR.L) return;
-  setCode(CUR.startCode); marks = {}; renderEditor(); toast('↺ Codice ripristinato (puoi annullare con Ctrl+Z)');
+  setCode(CUR.startCode); marks = {}; renderEditor(); toast('↺ Codice ripristinato' + (isMobile() ? '' : ' (puoi annullare con Ctrl+Z)'));
 };
 
 /* ---------- viste ---------- */
@@ -1261,8 +1327,15 @@ async function openCourse(id, li, opts = {}) {
 function setPane(p, focus) {
   $('#ws').dataset.pane = p;
   $$('#mtabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.p === p ? 'true' : 'false'));
-  if (p === 'code') { renderEditor(); if (focus) setTimeout(() => ta.focus({ preventScroll: true }), 30); }
-  if (p === 'lesson') { const el = $('#it' + CUR.i); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 30); }
+  if (p !== 'code') ta.blur();
+  // con il touch non si apre subito la tastiera: prima si guarda il codice, poi si tocca il punto da modificare
+  if (p === 'code') { if (edTop) { ta.scrollTop = ta.scrollLeft = 0; edTop = false; } renderEditor(); if (focus && !matchMedia('(pointer:coarse)').matches) setTimeout(() => ta.focus({ preventScroll: true }), 30); }
+  if (p === 'lesson') {
+    const q = CUR.items[CUR.i - 1], it = curItem();
+    const el = CUR.unseen && q && it && q.type === 'ex' && q.pi === it.pi && $('#it' + (CUR.i - 1)) || $('#it' + CUR.i);
+    if (CUR.unseen) { CUR.unseen = false; renderMini(); }
+    if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 30);
+  }
   window.scrollTo(0, 0);
 }
 $('#mtabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setPane(b.dataset.p); });
@@ -1281,7 +1354,7 @@ function renderHome() {
     return `<article class="card course ${cont && cont.id === c.id ? 'now' : ''}">
       <span class="chip ${state[0]}">${esc(state[1])}</span>
       <div class="n"><span aria-hidden="true">${c.icon}</span> Corso ${i + 1}</div><h3>${esc(c.title)}</h3><p>${esc(c.desc)}</p>
-      <div class="meta">${s.n} lezioni · ~${Math.round(s.min / 60 * 10) / 10} h · ${c.engine === 'local' ? 'tutor passo-passo' : c.lang === 'kotlin' ? 'compilatore Kotlin reale' : 'JDK reale (javac)'}</div>
+      <div class="meta">${s.n} lezioni · circa ${Math.round(s.min / 60)} ore · ${c.engine === 'local' ? 'tutor passo-passo' : c.lang === 'kotlin' ? 'compilatore Kotlin reale' : 'JDK reale (javac)'}</div>
       <div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
       <details><summary>Programma (${c.modules.length} moduli)</summary><ol>${c.modules.map(m => `<li><b>${esc(m.t)}</b>: ${m.lessons.map(l => esc(l.t)).join(' · ')}</li>`).join('')}</ol></details>
       <button class="btn ${cont && cont.id === c.id ? 'pri' : ''}" data-course="${c.id}">${s.done === s.n ? 'Ripassa' : s.done ? 'Continua' : 'Inizia'} <span aria-hidden="true">→</span></button>
@@ -1361,16 +1434,19 @@ function showCert(cid) {
   const box = document.createElement('div');
   const stars = ls.reduce((a, l) => a + P.done[l.id].stars, 0);
   const skills = cid === 'c1' ? C1_SKILLS : (c.skills || []);
-  box.innerHTML = `<label for="cName" style="font-weight:600">Il tuo nome e cognome</label>
-    <input id="cName" autofocus style="width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 .7em;margin:.3em 0 14px;background:var(--panel2)" value="${esc(P.name)}">
+  box.innerHTML = `<label for="cName" class="no-print" style="font-weight:600">Il tuo nome e cognome</label>
+    <input id="cName" class="no-print" autofocus style="width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 .7em;margin:.3em 0 14px;background:var(--panel2)" value="${esc(P.name)}">
     <div class="cert" id="certPrint"><div class="logo" aria-hidden="true">Java</div><div style="letter-spacing:.2em;font-size:.8rem;text-transform:uppercase;color:#555">Attestato di completamento</div>
     <h2>Java Academy · Corso ${courseNo(cid)}</h2><div>si certifica che</div><div class="who" id="cWho">${esc(P.name || '________')}</div>
     <div>ha completato il corso <b>${esc(c.title)}</b><br>(${s.n} lezioni, ${c.modules.length} moduli, circa ${Math.round(s.min / 60)} ore) con ${stars} stelle su ${s.n * 3}.</div>
     <ul>${skills.map(k => `<li>${esc(k)}</li>`).join('')}</ul>
     <div class="meta">${new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })} · Mind the lab</div></div>`;
   $('#cName', box).addEventListener('input', e => { P.name = e.target.value; $('#cWho', box).textContent = P.name || '________'; save(); });
-  openDlg('Il tuo attestato', box, [{ t: 'Chiudi' }, { t: '🖨️ Stampa o salva PDF', pri: true, keep: true, f: () => window.print() }]);
+  openDlg('Il tuo attestato', box, [{ t: 'Chiudi' }, { t: '🖨️ Stampa o salva PDF', pri: true, keep: true, f: () => { printMode(); window.print(); } }]);
 }
+// con l'attestato aperto si stampa solo quello
+function printMode() { document.body.classList.toggle('print-cert', dlg.open && !!$('#certPrint')); }
+addEventListener('beforeprint', printMode);
 
 /* ---------- timer di attenzione: sessioni da 20 minuti ---------- */
 const FOCUS = 20 * 60, BREAK = 5 * 60;
@@ -1452,7 +1528,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'F9' || ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !$('#ws').classList.contains('hidden') && document.activeElement !== ta && !dlg.open)) { e.preventDefault(); runProgram(); }
 });
 let wasMobile = isMobile();
-window.addEventListener('resize', () => { const m = isMobile(); if (m !== wasMobile) { wasMobile = m; if (CUR.L) renderTutor(false); } syncScroll(); });
+window.addEventListener('resize', () => { const m = isMobile(); if (m !== wasMobile) { wasMobile = m; CUR.unseen = false; if (CUR.L) renderTutor(false); } syncScroll(); });
 const params = new URLSearchParams(location.search);
 if (params.has('l') || params.has('c')) {
   // link diretto a una lezione, per esempio assegnata dal docente: si apre anche se le precedenti non sono state fatte.

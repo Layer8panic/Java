@@ -5,22 +5,22 @@
    FILES è l'elenco dei file con l'impronta del contenuto, scritto da tools/build.mjs. Ogni file è in cache con la sua
    impronta: dopo un aggiornamento si scaricano solo quelli cambiati, e versioni diverse non si mescolano. */
 const FILES = {
-  'index.html': 'ecc90c4a1cb68e35',
-  'css/app.css': 'd1b9d1cc958a7e19',
-  'js/app.js': 'c0d507874952e221',
+  'index.html': 'dd97ecbc23f87320',
+  'css/app.css': '213dd82ed80baa2c',
+  'js/app.js': '166ca25d8d61017e',
   'js/catalog.js': '4e6f52285afe8075',
   'js/interpreter.js': '6b0fde50542e771d',
   'js/remote.js': '46619c3b45114b26',
   'js/dizionario.js': '74168b284539fd7f',
   'js/content/c1.js': '7cc7994ac71defdf',
-  'js/content/c2.js': 'ac1baaca8dc04e81',
+  'js/content/c2.js': '100e2a3423e2d9ac',
   'js/content/c3.js': '65724b2fcf31f88e',
   'js/content/c4.js': '445f39c501d51b59',
   'js/content/c5.js': 'da5824cffe34a36b',
   'js/content/c6.js': '199f9f08cef78daa',
   'js/content/c7.js': '2fc71deb349d6eda',
   'js/content/c8.js': 'a33dc26fdebc8d96',
-  'manifest.webmanifest': '59c1464c8cd5547f',
+  'manifest.webmanifest': 'c6029205f1c272bf',
   'assets/icon.svg': '20a9cf508ef626cf'
 };
 const CACHE = 'javaacademy-files';
